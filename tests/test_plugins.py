@@ -49,10 +49,9 @@ class PackageTests(unittest.TestCase):
 
     def test_packaged_references_and_invocation_policy(self):
         skills = [s for p in PLUGINS for s in p.glob('skills/*/SKILL.md')]
-        self.assertEqual(len(skills), 16)
+        self.assertEqual(len(skills), 13)
         self.assertEqual({s.parent.name for s in skills if s.parents[2].name == 'auto-flow'},
-                         {'create-issue', 'run-issue', 'plan-issue', 'resolve-issue', 'fix-issue', 'close-issue',
-                          'review-issue'})
+                         {'plan-issue', 'resolve-issue', 'verify-pr', 'fix-pr'})
         for skill in skills:
             with self.subTest(skill=str(skill.relative_to(ROOT))):
                 text = skill.read_text()
@@ -88,7 +87,7 @@ class PackageTests(unittest.TestCase):
         template = record.split('```markdown\n', 1)[1].split('\n```', 1)[0]
         lines = template.splitlines()
         # Skills find whose turn it is in the first line of the body.
-        self.assertEqual(lines[0], '상태(검토중, 검토완료, 개발완료, 완료): 검토중')
+        self.assertEqual(lines[0], '상태(검토중, 검토완료, 개발완료): 검토중')
         sections = ['요청', '완료 조건', '미결 사항', '진행', '할 일', '확인 방법과 근거', '세부 담당자 정보',
                     '관련 자료']
         self.assertEqual([line[3:] for line in lines if line.startswith('## ')], sections)
@@ -120,18 +119,20 @@ class PackageTests(unittest.TestCase):
     def test_auto_flow_each_status_is_owned_by_one_skill(self):
         # The status line decides whose turn it is: each owning skill names its status,
         # and the shared procedure lists the same owner for it.
-        owners = {'plan-issue': '검토중', 'resolve-issue': '검토완료', 'close-issue': '개발완료'}
+        owners = {'plan-issue': '검토중', 'resolve-issue': '검토완료'}
         common = (ROOT / 'auto-flow/references/common.md').read_text()
         for name, status in owners.items():
             with self.subTest(skill=name):
                 text = (ROOT / 'auto-flow/skills' / name / 'SKILL.md').read_text()
                 self.assertIn(f'상태가 {status}', text)
                 self.assertIn(f'| {status} | `{name}` |', common)
-        # Review findings and fix replies are told apart by their prefix, not by the author.
-        for path in ('references/common.md', 'references/stage-fix.md', 'references/stage-review.md'):
+        # 개발완료 is the last value of the status line; no skill edits the body after it.
+        self.assertIn('| 개발완료 | 없음 |', common)
+        # Verification findings and fix replies are told apart by their prefix, not by the author.
+        for path in ('references/common.md', 'references/stage-verify.md', 'references/stage-pr-fix.md'):
             with self.subTest(path=path):
                 text = (ROOT / 'auto-flow' / path).read_text()
-                self.assertIn('[auto-flow 리뷰]', text)
+                self.assertIn('[auto-flow 검증]', text)
                 self.assertIn('[auto-flow 수정]', text)
 
     def test_auto_flow_plan_stage_reflects_policy_changes_to_the_wiki(self):
@@ -152,27 +153,16 @@ class PackageTests(unittest.TestCase):
                     continue
                 with self.subTest(document=str(document.relative_to(ROOT)), ref=ref):
                     self.assertTrue((document.parent / ref.split('#')[0]).exists())
-        # Each stage skill runs the shared start procedure and only its own stage documents;
-        # creating an issue happens before any state exists, so it reads the template and environment only.
-        # run-issue plans and develops in one session and never reviews.
-        entries = {'create-issue': {'issue-template.md', 'environment.md'},
-                   'run-issue': {'common.md', 'stage-plan.md', 'stage-resolve.md'},
-                   'plan-issue': {'common.md', 'stage-plan.md'},
+        # Each skill reads the shared procedure and only its own stage document.
+        # The two PR skills work from a PR alone and never enter the planning or development stage.
+        entries = {'plan-issue': {'common.md', 'stage-plan.md'},
                    'resolve-issue': {'common.md', 'stage-resolve.md'},
-                   'fix-issue': {'common.md', 'stage-fix.md'},
-                   'close-issue': {'common.md', 'stage-close.md'},
-                   'review-issue': {'common.md', 'stage-review.md'}}
+                   'verify-pr': {'common.md', 'stage-verify.md'},
+                   'fix-pr': {'common.md', 'stage-pr-fix.md'}}
         for name, expected in entries.items():
             with self.subTest(skill=name):
                 text = (ROOT / 'auto-flow/skills' / name / 'SKILL.md').read_text()
                 self.assertEqual({Path(ref).name for ref in re.findall(r'\]\(([^)]+)\)', text)}, expected)
-
-    def test_auto_flow_creation_questions_are_marked_for_planning(self):
-        # create-issue writes these rows without deciding to ask; planning finds them by this marker.
-        for path in ('skills/create-issue/SKILL.md', 'references/issue-template.md',
-                     'references/stage-plan.md', 'references/common.md'):
-            with self.subTest(path=path):
-                self.assertIn('"생성 시 확인"', (ROOT / 'auto-flow' / path).read_text())
 
     def test_auto_flow_environment_sections_are_the_replaceable_contract(self):
         text = (ROOT / 'auto-flow/references/environment.md').read_text()
