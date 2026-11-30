@@ -177,6 +177,34 @@ class PackageTests(unittest.TestCase):
         self.assertIn('**확인하지 못한 사실**', plan)
         self.assertIn('**권장안을 고른 답**', common)
 
+    def test_auto_flow_a_persons_own_words_outrank_every_rule_in_every_stage(self):
+        # Only a person's own words are a decision, and within what they decided they outrank specs, wiki, the
+        # safety line and the skill's own rules. A relayed constraint the person never said was recorded as their
+        # answer next to their later answer, and development asked the same topic again (DEVCENTER-1377 Q-8).
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        common = (ROOT / 'auto-flow/references/common.md').read_text()
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        resolve = (ROOT / 'auto-flow/references/stage-resolve.md').read_text()
+        verify = (ROOT / 'auto-flow/references/stage-verify.md').read_text()
+        answer = common.split('- **답으로 보는 것**')[1].split('\n')[0]
+        self.assertIn('결정으로 보는 것은 사람이 직접 쓴 말뿐임', answer)
+        self.assertIn('옮긴 실행자가 덧붙인 설명·요약·조건은 결정으로 보지 않음', answer)
+        content = template.split('- **내용**')[1].split('\n')[0]
+        self.assertIn('하나만 둠', content)
+        self.assertIn('주어를 적고', content)
+        ask = plan.split('## 4. 사람에게 물을 것과 에이전트가 정할 것')[1].split('## 5. 끝내는 조건')[0]
+        decided = ask.split('- **사람이 정한 것**')[1].split('\n')[0]
+        self.assertIn('이 스킬의 다른 규칙보다 먼저 따름', decided)
+        self.assertIn('사람의 답끼리 부딪히면 나중 답을 따르고', decided)
+        self.assertIn('결정이 다른 규칙이나 기준과 부딪히는 것은 들지 않음', decided)
+        self.assertIn('개발 단계가 올린 미결 사항도 이미 받은 답으로 정해지면', decided)
+        self.assertNotIn('사람이 정한 것으로도 바꾸지 않음', plan)
+        done = plan.split('## 5. 끝내는 조건')[1].split('### 위키 반영')[0]
+        self.assertIn('동시에 지킬 수 없는 것이 없고', done)
+        mismatch = resolve.split('## 3. 어긋났을 때')[1].split('## 4. 레포 행')[0]
+        self.assertIn('**사람의 답이 먼저**', mismatch)
+        self.assertIn('- **사람이 정한 것**', verify.split('## 3. 코드 리뷰')[1])
+
     def test_auto_flow_plan_stage_reflects_policy_changes_to_the_wiki(self):
         # Policies a plan changes or newly sets reach the wiki before the issue moves to 검토완료.
         # The shared procedure points at that step and the template names the record line it leaves.
@@ -186,6 +214,34 @@ class PackageTests(unittest.TestCase):
         common = (ROOT / 'auto-flow/references/common.md').read_text()
         self.assertIn('[검토](stage-plan.md) 5절', common.split('## 7. 위키')[1])
         self.assertIn('`위키 반영:`', (ROOT / 'auto-flow/references/issue-template.md').read_text())
+
+    def test_auto_flow_plan_keeps_wiki_policies_as_acceptance_criteria(self):
+        # Verification reads only the acceptance criteria, so a wiki policy the change could break becomes
+        # a criterion even when the request does not mention it. Such rows are not reflected back to the wiki.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        keep = "`계획 근거: 위키 '{문서}'를 지킴`"
+        writing = plan.split('### 계획 쓰기')[1].split('## 3. 할 일별 계획')[0]
+        self.assertIn('**바뀌는 정책과 지킬 위키 정책**', writing)
+        self.assertIn(keep, writing)
+        self.assertIn(keep, template)
+        self.assertIn('지킬 위키 정책', template)
+        self.assertIn(keep, plan.split('### 위키 반영')[1].split('## 6.')[0])
+
+    def test_auto_flow_user_requests_before_the_pr_are_separate_rows(self):
+        # A repository row that stops inside to wait for a person stays 진행 중, so the wait never shows
+        # in the progress table. Anything a person must do before the PR is its own user row ahead of that PR.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        resolve = (ROOT / 'auto-flow/references/stage-resolve.md').read_text()
+        self.assertIn('**PR 전 사람의 일**', template)
+        self.assertIn('PR 게시보다 앞에 둠', template)
+        scope = plan.split('### 계획의 범위')[1].split('### 요청에 적힌 질문')[0]
+        self.assertIn('"PR 전 사람의 일"', scope)
+        done = plan.split('## 5. 끝내는 조건')[1].split('### 위키 반영')[0]
+        self.assertIn('사람의 회신을 기다리며 멈추는 단계가 없고', done)
+        branch = resolve.split('1. **브랜치**')[1].split('\n')[0]
+        self.assertIn('앞 행이 PR 없이 완료한 작업 브랜치', branch)
 
     def test_auto_flow_decisions_need_evidence_and_changes_are_run_before_the_pr(self):
         # A plan does not settle how a value reaches its runtime from general practice alone, and it keeps
