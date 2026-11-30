@@ -145,6 +145,27 @@ class PackageTests(unittest.TestCase):
         self.assertIn('[검토](stage-plan.md) 5절', common.split('## 7. 위키')[1])
         self.assertIn('`위키 반영:`', (ROOT / 'auto-flow/references/issue-template.md').read_text())
 
+    def test_auto_flow_decisions_need_evidence_and_changes_are_run_before_the_pr(self):
+        # A plan does not settle how a value reaches its runtime from general practice alone, and it keeps
+        # what can be run before the PR out of later rows. The development stage then runs the change itself.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        ask = plan.split('## 4. 사람에게 물을 것과 에이전트가 정할 것')[1].split('## 5. 끝내는 조건')[0]
+        self.assertIn('**근거 없는 결정**', ask)
+        self.assertIn('사용자 행에서 사람이 넣는 값·설정이 기대는 경우', ask)
+        self.assertIn('**설정과 시크릿이 실행 환경에 들어가는 경로**', plan)
+        done = plan.split('## 5. 끝내는 조건')[1].split('### 위키 반영')[0]
+        self.assertIn('일반 관행이나 추측에 기대지 않음', done)
+        self.assertIn('직접 실행해 볼 수 있는 확인이 뒤 행이나 사용자 확인으로 미뤄져 있지 않고', done)
+        resolve = (ROOT / 'auto-flow/references/stage-resolve.md').read_text()
+        rows = resolve.split('## 4. 레포 행')[1].split('## 5. 사용자 행')[0]
+        steps = re.findall(r'^(\d+)\. \*\*(.+?)\*\*', rows, re.M)
+        names = [name for _, name in steps]
+        self.assertEqual([int(number) for number, _ in steps], list(range(1, len(steps) + 1)))
+        self.assertLess(names.index('검증'), names.index('실제로 실행해 보기'))
+        self.assertLess(names.index('실제로 실행해 보기'), names.index('게시'))
+        self.assertIn('**실제로 실행해 볼 수 없으면**', rows)
+        self.assertIn('실제로 실행해 본 것과 본 결과', (ROOT / 'auto-flow/references/common.md').read_text())
+
     def test_auto_flow_stage_documents_resolve_and_are_entered_by_skills(self):
         references = ROOT / 'auto-flow/references'
         for document in references.rglob('*.md'):
