@@ -179,6 +179,11 @@ class PackageTests(unittest.TestCase):
         self.assertLess(names.index('검증'), names.index('실제로 실행해 보기'))
         self.assertLess(names.index('실제로 실행해 보기'), names.index('게시'))
         self.assertIn('**실제로 실행해 볼 수 없으면**', rows)
+        # Use cases are run and judged by a fresh context that sees the requirements, not the implementation.
+        blind = rows.split('### use case 검증')[1]
+        for row in ('| 넘기는 것 |', '| 넘기지 않는 것 |', '| 돌려받는 것 |'):
+            self.assertIn(row, blind)
+        self.assertIn('[환경](environment.md) 6절', blind)
         self.assertIn('실제로 실행해 본 것과 본 결과', (ROOT / 'auto-flow/references/common.md').read_text())
 
     def test_auto_flow_stage_documents_resolve_and_are_entered_by_skills(self):
@@ -204,13 +209,13 @@ class PackageTests(unittest.TestCase):
         text = (ROOT / 'auto-flow/references/environment.md').read_text()
         # Other distributions replace only this file, and the documents cite it by section number.
         self.assertEqual(re.findall(r'^## (.+)$', text, re.M),
-                         ['1. 이슈', '2. PR', '3. 대화', '4. 관계자', '5. 이슈 상태'])
+                         ['1. 이슈', '2. PR', '3. 대화', '4. 관계자', '5. 이슈 상태', '6. 실행 확인'])
         cited = set()
         for document in (ROOT / 'auto-flow').rglob('*.md'):
             for sections in re.findall(r'\]\([^)]*environment\.md\) ((?:\d·)*\d)절', document.read_text()):
                 cited |= {int(number) for number in sections.split('·')}
         self.assertTrue(cited)
-        self.assertLessEqual(cited, {1, 2, 3, 4, 5})
+        self.assertLessEqual(cited, {1, 2, 3, 4, 5, 6})
 
     def test_plan_codex_events_do_not_misidentify_approval(self):
         manifest = json.loads((FLOW / '.codex-plugin/plugin.json').read_text())
