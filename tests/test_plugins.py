@@ -184,7 +184,16 @@ class PackageTests(unittest.TestCase):
         for row in ('| 넘기는 것 |', '| 넘기지 않는 것 |', '| 돌려받는 것 |'):
             self.assertIn(row, blind)
         self.assertIn('[환경](environment.md) 6절', blind)
-        self.assertIn('실제로 실행해 본 것과 본 결과', (ROOT / 'auto-flow/references/common.md').read_text())
+        common = (ROOT / 'auto-flow/references/common.md').read_text()
+        # The PR body follows one form: its headings in order, the issue link always under 연결,
+        # and one verification line per use case.
+        form = common.split('### PR 양식')[1].split('## 6. 멈춤과 알림')[0]
+        self.assertIn('`[{이슈 키}] {사실 요약}`', form)
+        body = form.split('```markdown\n', 1)[1].split('\n```', 1)[0]
+        self.assertEqual(re.findall(r'^## (.+)$', body, re.M), ['개요', '작업 내역', '영향도', '검증 결과', '연결'])
+        self.assertIn('- **이슈**: {이슈 링크}', body)
+        self.assertIn('- **{완료 조건 번호} {use case}({방식})**:', body)
+        self.assertIn('5절의 PR 양식', rows)
 
     def test_auto_flow_stage_documents_resolve_and_are_entered_by_skills(self):
         references = ROOT / 'auto-flow/references'
