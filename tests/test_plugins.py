@@ -200,6 +200,21 @@ class PackageTests(unittest.TestCase):
         self.assertIn('지킬 위키 정책', template)
         self.assertIn(keep, plan.split('### 위키 반영')[1].split('## 6.')[0])
 
+    def test_auto_flow_user_requests_before_the_pr_are_separate_rows(self):
+        # A repository row that stops inside to wait for a person stays 진행 중, so the wait never shows
+        # in the progress table. Anything a person must do before the PR is its own user row ahead of that PR.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        resolve = (ROOT / 'auto-flow/references/stage-resolve.md').read_text()
+        self.assertIn('**PR 전 사람의 일**', template)
+        self.assertIn('PR 게시보다 앞에 둠', template)
+        scope = plan.split('### 계획의 범위')[1].split('### 요청에 적힌 질문')[0]
+        self.assertIn('"PR 전 사람의 일"', scope)
+        done = plan.split('## 5. 끝내는 조건')[1].split('### 위키 반영')[0]
+        self.assertIn('사람의 회신을 기다리며 멈추는 단계가 없고', done)
+        branch = resolve.split('1. **브랜치**')[1].split('\n')[0]
+        self.assertIn('앞 행이 PR 없이 완료한 작업 브랜치', branch)
+
     def test_auto_flow_decisions_need_evidence_and_changes_are_run_before_the_pr(self):
         # A plan does not settle how a value reaches its runtime from general practice alone, and it keeps
         # what can be run before the PR out of later rows. The development stage then runs the change itself.
