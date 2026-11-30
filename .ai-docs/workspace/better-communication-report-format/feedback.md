@@ -12,7 +12,7 @@
   - evidence: 같은 폴더 `responses.json`의 before·after 조건
 - `why` better-communication 4.5.0은 긴 완료 보고 예시(약 830자)를 규칙에 남김 — 예시를 뺀 판도 Opus 5.5 2건에서 같은 네 섹션과 최상단 `확인·조치 필요`가 나왔지만, 지침이 묻히기 쉬운 긴 세션에서의 효과를 확인하지 못해 에이전트가 유지하기로 정했고 사용자 확인 전이며, 규칙 본문은 2,773자에서 5,382자가 됨
   - evidence: 같은 폴더 `responses.json`의 after-v2·after-v2-noex 조건
-- `why` better-communication 4.5.0의 인라인 코드 규칙은 GitHub·GitLab에 올리는 PR 본문과 코멘트의 PR·이슈 번호를 예외로 둠 — 코드로 감싼 `#123`은 자동 링크와 `Closes #123` 같은 닫기 키워드가 동작하지 않기 때문이며, 사용자 요청에는 없던 예외를 에이전트가 더했고 사용자 확인 전임
+- `why` better-communication 4.5.0의 인라인 코드 규칙은 PR 호스트(GitHub·GitLab·Bitbucket 등)에 올리는 PR 본문과 코멘트의 PR·이슈 번호를 예외로 둠 — 코드로 감싼 `#123`은 자동 링크와 `Closes #123` 같은 닫기 키워드가 동작하지 않기 때문이며, 사용자 요청에는 없던 예외를 에이전트가 더했고 사용자 확인 전임
   - evidence: better-communication/rules/agent-guide.md의 `인라인 코드` 항목
 - `constraint` 개인판 better-communication과 사내판 devcenter-comms를 한 세션에서 함께 켜면 응답 규칙이 두 벌 주입되고, 사내판이 구버전이면 "고정 보고 목차나 모든 불릿의 굵은 라벨을 만들지 않습니다"가 4.5.0의 긴 보고 형식과 엇갈림 — 이 저장소의 `.claude/settings.json`은 개인판을, 사용자 설정은 `devcenter-comms@onestore-devcenter`를 켜 두어 이 저장소 세션에 두 벌이 주입됨
   - evidence: .claude/settings.json, ~/.claude/settings.json의 enabledPlugins, 2026-11-30 세션의 SessionStart 훅 출력
