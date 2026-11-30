@@ -18,7 +18,7 @@ argon1025의 개인 Claude Code·Codex 플러그인 마켓플레이스입니다.
 
 | 플러그인 | 설명 | 요구 사항 |
 | --- | --- | --- |
-| [better-communication](./better-communication/README.md) | 간결하고 이해하기 쉬운 한국어 응답 규칙을 세션에 자동 주입 | `python3` |
+| [better-communication](./better-communication/README.md) | 간결하고 이해하기 쉬운 한국어 응답 규칙과 작업 중 질문 규칙을 세션에 자동 주입 | `python3` |
 | [pr-workflow](./pr-workflow/README.md) | PR 생성·AI 코드리뷰·리뷰 반영 스킬 3종(create·review·fix), 스킬 호출 시에만 동작 | `gh`·`glab`·PR 호스트 MCP 중 1종 |
 | [plan-workflow](./plan-workflow/README.md) | 이슈 여러 개를 분류해 한 결정씩 합의하고 이슈별 계획 승인 뒤 실행까지 잇는 planning·execute 스킬, 기록은 `.ai-docs/workspace/{이슈 키}/` | `python3`, `git` |
 | [auto-flow](./auto-flow/README.md) | 이슈 하나를 검토중·검토완료·개발완료 순서로 진행하고 요청받은 PR을 검증·수정하는 스킬 4종(plan-issue·resolve-issue·verify-pr·fix-pr). 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하며 스킬 호출 시에만 동작 | 이슈·PR 호스트 도구(MCP, `gh`, `glab` 등), `git` |
