@@ -187,6 +187,19 @@ class PackageTests(unittest.TestCase):
         self.assertIn('[검토](stage-plan.md) 5절', common.split('## 7. 위키')[1])
         self.assertIn('`위키 반영:`', (ROOT / 'auto-flow/references/issue-template.md').read_text())
 
+    def test_auto_flow_plan_keeps_wiki_policies_as_acceptance_criteria(self):
+        # Verification reads only the acceptance criteria, so a wiki policy the change could break becomes
+        # a criterion even when the request does not mention it. Such rows are not reflected back to the wiki.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        keep = "`계획 근거: 위키 '{문서}'를 지킴`"
+        writing = plan.split('### 계획 쓰기')[1].split('## 3. 할 일별 계획')[0]
+        self.assertIn('**바뀌는 정책과 지킬 위키 정책**', writing)
+        self.assertIn(keep, writing)
+        self.assertIn(keep, template)
+        self.assertIn('지킬 위키 정책', template)
+        self.assertIn(keep, plan.split('### 위키 반영')[1].split('## 6.')[0])
+
     def test_auto_flow_decisions_need_evidence_and_changes_are_run_before_the_pr(self):
         # A plan does not settle how a value reaches its runtime from general practice alone, and it keeps
         # what can be run before the PR out of later rows. The development stage then runs the change itself.
