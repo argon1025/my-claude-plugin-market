@@ -22,13 +22,11 @@
   | 댓글 | `gh issue comment {번호} --body-file {파일}` |
   | 검색 | `gh issue list --state open --search "{검색어}"` |
   | 라벨 | `gh issue edit {번호} --add-label auto-flow` |
-  | 만들기 | `gh issue create --title "{제목}" --body-file {파일} --label auto-flow` |
 
 - **라벨**: 저장소에 `auto-flow` 라벨이 없으면 `gh label create auto-flow`로 만든 뒤 붙임
 - **루프가 다루는 이슈**: `auto-flow` 라벨이 붙고 담당자가 자기 자신인 열린 이슈(`gh issue list --label auto-flow --assignee @me --state open`). 누가 다룰 차례인지는 본문 첫 줄의 상태로 가림
 - **담당자 확인**: `gh issue view {번호} --json assignees`의 계정에 `gh api user --jq .login`이 있는지 봄
 - **본문 서식**: 마크다운. 표의 칸 안에서 줄을 나눌 때는 `<br>`을 씀
-- **이슈를 만들 곳**: 호출할 때 받은 저장소. 받지 않았으면 현재 체크아웃의 원본 저장소(2절). 이슈 유형은 없음
 
 ## 2. PR
 
@@ -66,4 +64,4 @@
 
 ## 5. 이슈 상태
 
-- 스킬이 바꾸는 것은 본문 첫 줄의 상태임. 이슈를 닫거나 다시 열지 않으며, 본문의 상태가 완료가 되면 사람이 닫음
+- 스킬이 바꾸는 것은 본문 첫 줄의 상태임. 이슈를 닫거나 다시 열지 않으며, 이슈를 닫는 일은 사람이 함
