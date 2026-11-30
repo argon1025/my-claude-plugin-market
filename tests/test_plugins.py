@@ -232,8 +232,7 @@ class HookTests(HookFixture):
         for source in ('startup', 'resume', 'clear', 'compact', 'fork'):
             result = self.invoke(plugin, event={'source': source})
             self.assertEqual(result['hookSpecificOutput']['additionalContext'],
-                             '\n\n'.join((plugin / 'rules' / name).read_text().strip()
-                                         for name in ('agent-guide.md', 'question-guide.md')))
+                             (plugin / 'rules' / 'agent-guide.md').read_text().strip())
         reminder = self.invoke(plugin, script='user_prompt_submit.sh')['hookSpecificOutput']
         self.assertEqual(reminder['hookEventName'], 'UserPromptSubmit')
         self.assertIn('COMMUNICATION RULES ACTIVE', reminder['additionalContext'])
