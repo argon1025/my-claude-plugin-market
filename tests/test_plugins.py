@@ -116,6 +116,21 @@ class PackageTests(unittest.TestCase):
                        '| 내용 | 근거 |'):
             self.assertIn(header, record)
 
+    def test_auto_flow_confirmations_are_use_cases_with_a_method(self):
+        # Each acceptance row is checked by use cases a verifier without the implementation can run:
+        # a method, a condition and the expected result. Only the plan may settle a test-only check
+        # for a behavior it could not run, and it records why.
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        self.assertIn('`개발({방식}): {조건} → {기대 결과}`', template)
+        for method in ('호출', '브라우저', '테스트'):
+            self.assertIn(f'    | {method} | ', template)
+        self.assertIn('| `실행 불가:` |', template)
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        self.assertIn('**실제로 실행할 수 없는 확인**', plan)
+        done = plan.split('## 5. 끝내는 조건')[1].split('### 위키 반영')[0]
+        self.assertIn('구현을 모르는 검증자가 그 줄만 읽고 실행하고 판정할 수 있음', done)
+        self.assertIn('`실행 불가:`', done)
+
     def test_auto_flow_each_status_is_owned_by_one_skill(self):
         # The status line decides whose turn it is: each owning skill names its status,
         # and the shared procedure lists the same owner for it.
