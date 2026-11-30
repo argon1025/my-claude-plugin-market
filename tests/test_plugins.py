@@ -116,6 +116,21 @@ class PackageTests(unittest.TestCase):
                        '| 내용 | 근거 |'):
             self.assertIn(header, record)
 
+    def test_auto_flow_confirmations_are_use_cases_with_a_method(self):
+        # Each acceptance row is checked by use cases a verifier without the implementation can run:
+        # a method, a condition and the expected result. Only the plan may settle a test-only check
+        # for a behavior it could not run, and it records why.
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        self.assertIn('`개발({방식}): {조건} → {기대 결과}`', template)
+        for method in ('호출', '브라우저', '테스트'):
+            self.assertIn(f'    | {method} | ', template)
+        self.assertIn('| `실행 불가:` |', template)
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        self.assertIn('**실제로 실행할 수 없는 확인**', plan)
+        done = plan.split('## 5. 끝내는 조건')[1].split('### 위키 반영')[0]
+        self.assertIn('구현을 모르는 검증자가 그 줄만 읽고 실행하고 판정할 수 있음', done)
+        self.assertIn('`실행 불가:`', done)
+
     def test_auto_flow_each_status_is_owned_by_one_skill(self):
         # The status line decides whose turn it is: each owning skill names its status,
         # and the shared procedure lists the same owner for it.
@@ -164,7 +179,21 @@ class PackageTests(unittest.TestCase):
         self.assertLess(names.index('검증'), names.index('실제로 실행해 보기'))
         self.assertLess(names.index('실제로 실행해 보기'), names.index('게시'))
         self.assertIn('**실제로 실행해 볼 수 없으면**', rows)
-        self.assertIn('실제로 실행해 본 것과 본 결과', (ROOT / 'auto-flow/references/common.md').read_text())
+        # Use cases are run and judged by a fresh context that sees the requirements, not the implementation.
+        blind = rows.split('### use case 검증')[1]
+        for row in ('| 넘기는 것 |', '| 넘기지 않는 것 |', '| 돌려받는 것 |'):
+            self.assertIn(row, blind)
+        self.assertIn('[환경](environment.md) 6절', blind)
+        common = (ROOT / 'auto-flow/references/common.md').read_text()
+        # The PR body follows one form: its headings in order, the issue link always under 연결,
+        # and one verification line per use case.
+        form = common.split('### PR 양식')[1].split('## 6. 멈춤과 알림')[0]
+        self.assertIn('`[{이슈 키}] {사실 요약}`', form)
+        body = form.split('```markdown\n', 1)[1].split('\n```', 1)[0]
+        self.assertEqual(re.findall(r'^## (.+)$', body, re.M), ['개요', '작업 내역', '영향도', '검증 결과', '연결'])
+        self.assertIn('- **이슈**: {이슈 링크}', body)
+        self.assertIn('- **{완료 조건 번호} {use case}({방식})**:', body)
+        self.assertIn('5절의 PR 양식', rows)
 
     def test_auto_flow_stage_documents_resolve_and_are_entered_by_skills(self):
         references = ROOT / 'auto-flow/references'
@@ -189,13 +218,13 @@ class PackageTests(unittest.TestCase):
         text = (ROOT / 'auto-flow/references/environment.md').read_text()
         # Other distributions replace only this file, and the documents cite it by section number.
         self.assertEqual(re.findall(r'^## (.+)$', text, re.M),
-                         ['1. 이슈', '2. PR', '3. 대화', '4. 관계자', '5. 이슈 상태'])
+                         ['1. 이슈', '2. PR', '3. 대화', '4. 관계자', '5. 이슈 상태', '6. 실행 확인'])
         cited = set()
         for document in (ROOT / 'auto-flow').rglob('*.md'):
             for sections in re.findall(r'\]\([^)]*environment\.md\) ((?:\d·)*\d)절', document.read_text()):
                 cited |= {int(number) for number in sections.split('·')}
         self.assertTrue(cited)
-        self.assertLessEqual(cited, {1, 2, 3, 4, 5})
+        self.assertLessEqual(cited, {1, 2, 3, 4, 5, 6})
 
     def test_plan_codex_events_do_not_misidentify_approval(self):
         manifest = json.loads((FLOW / '.codex-plugin/plugin.json').read_text())
