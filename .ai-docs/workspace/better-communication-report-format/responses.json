@@ -1,0 +1,1306 @@
+{
+ "date": "2026-11-30",
+ "cli": "Claude Code 2.1.332",
+ "model": "claude-opus-5-5",
+ "command": "claude -p --model claude-opus-5-5 --setting-sources '' --strict-mcp-config --mcp-config '{\"mcpServers\":{}}' --tools '' --disable-slash-commands --permission-mode dontAsk --no-session-persistence --output-format stream-json --verbose --include-hook-events --max-budget-usd 1 --plugin-dir <조건별 플러그인 폴더> < prompt.txt",
+ "note": "모든 실행에서 SessionStart·UserPromptSubmit 훅 응답을 확인했다. chars는 공백·줄바꿈·Markdown을 포함한 문자 수다. 입력은 같은 폴더 cases.json에 있다. 사용자 지시로 Opus 5.5 실행만 담았고, 지시 전에 실행한 Fable 5.2 46건은 넣지 않았다. metrics는 정규식으로 센 값이다(headings: # 제목 줄, bullets: 목록 줄, long_bullets: 3문장 이상인 불릿, code: 인라인 코드 수).",
+ "conditions": {
+  "before": "4.4.0 (수정 전 규칙)",
+  "after-v2": "1차 수정본: 짧은 보고 2~4문장 줄글 + 긴 보고 ### 섹션, 긴 완료 보고 예시 포함",
+  "after-v2-noex": "after-v2에서 긴 완료 보고 예시만 뺀 것",
+  "after-v3": "after-v2에 확인·조치 필요 항목 길이 문장을 더한 것",
+  "after-v4": "짧은 보고를 결론 첫 줄 + 한 문장 불릿으로 바꾼 첫 판",
+  "after-v5": "after-v4에서 섹션을 작업 보고로 넓히고 직접 할 일 조건을 좁힌 것",
+  "after-v6": "after-v5에 \"첫 줄과 불릿 목록 하나로 끝낸다\"를 더한 것 (decision_report에 ### 5개가 붙어 폐기)",
+  "after-v7": "긴 보고 기준을 \"변경 5건 이상이거나 여러 저장소·PR\"로 좁힌 것",
+  "after": "4.5.0 최종본"
+ },
+ "rules_sha256": {
+  "before": {
+   "agent-guide.md": "6fe725b12eaa45c89ba3b7660dd9e183e1458db4698e29e54d03bfb1c97f0c02",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v2": {
+   "agent-guide.md": "a6963d9f9ed4522b2b399e44bf7bbdd61b0f87db1f6c6389076326010e34f98f",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v2-noex": {
+   "agent-guide.md": "afd026c32a428a77b49fa058e0f64d163de243e119bea0776d99212fbb259117",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v3": {
+   "agent-guide.md": "db94bb1276a759b07efdea2a4584b053590b28314a95c12711768556e6e7b69b",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v4": {
+   "agent-guide.md": "f99e66c303e96d2726b9caed6491b096a602ee08e33c13e66d4e1e6c012299d1",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v5": {
+   "agent-guide.md": "5be73d2bbaac518840bdfec10eb1e506182123d233d112ed5b7cd96c29721322",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v6": {
+   "agent-guide.md": "06c5f86457de1570f9ffe5c9120ac72ea7ce6660816127cabb8750edc1cac36b",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after-v7": {
+   "agent-guide.md": "3e92981b4a70de645cde70c3f8e062455ab4c08df92e1c786913fb6c5f8f37ea",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  },
+  "after": {
+   "agent-guide.md": "2b63c16fc8c4add92db0edc93f06c110a2e2cb6ae95e9c65ede2a1680963164f",
+   "question-guide.md": "2afce9eca752772bcb3bdf200bba7a0a4db605c39a9568acb0741e7a783f9f20"
+  }
+ },
+ "runs": [
+  {
+   "condition": "after-v2",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1648,
+   "cost_usd": 0.1159338,
+   "metrics": {
+    "headings": 4,
+    "bullets": 12,
+    "long_bullets": 1,
+    "bold": 14,
+    "code": 44
+   },
+   "response": "**코드 작업은 끝났고, PR 3개를 만들었지만 모두 리뷰 전이며 머지하지 않았습니다.** 작업은 '주문 취소 사유 수집'이고, 저장소마다 `feat/cancel-reason` 브랜치의 worktree에서 작업했습니다. 배포 전에 확인하실 것이 네 가지 있습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `order-api`의 `#482`가 운영에 배포된 뒤에 `order-web`의 `#1207`을 배포해야 합니다. **순서가 바뀌면 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 웹의 주문 취소가 모두 실패합니다.**\n- **DBA 승인:** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인이 필요합니다. 승인 요청은 직접 올려 주셔야 합니다.\n- **자체 판단 사항(구버전 앱):** 요구사항 문서에 3.2 미만 앱 처리 방법이 없어 묻지 않고 정했습니다. `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하며, `ops-docs` 문서에도 이 방식으로 적었습니다. `UNKNOWN`은 허용값 다섯 가지에 없는 값이므로 이 방식이 맞는지 확인해 주세요.\n- **자체 판단 사항(안내 문구):** 기획 문구가 없어 `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 정했습니다.\n\n### 변경 내용\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel`에 `cancelReason`을 추가했고, 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다. 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환하며, `V42__add_cancel_reason.sql`로 `orders` 테이블에 nullable `cancel_reason` 컬럼을 추가했습니다.\n- **`order-web` (`#1207`):** `CancelModal.tsx`에 취소 사유 드롭다운을 추가했고, 사유를 고르기 전에는 취소 버튼을 비활성화합니다. 에러 안내 문구는 `src/i18n/ko.json`에 넣었습니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api`의 `./gradlew test` 318개와 `order-web`의 `pnpm test` 92개가 모두 통과했습니다.\n- **미실행:** 스테이징 API가 502를 반환해 `pnpm e2e`는 실행하지 못했습니다. `ops-docs`는 문서 변경이라 테스트가 없습니다.\n\n### 남은 한계\n\n- **`SettlementJob`:** 정산 배치가 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. `cancel_reason`을 마지막 컬럼으로 추가해 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- **과거 데이터:** 기존 취소 건의 `cancel_reason`은 NULL로 남고 채워 넣지 않았습니다.\n- **통계 대시보드:** 이번 범위가 아니어서 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "after-v2",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1547,
+   "cost_usd": 0.1254018,
+   "metrics": {
+    "headings": 3,
+    "bullets": 13,
+    "long_bullets": 2,
+    "bold": 16,
+    "code": 29
+   },
+   "response": "**수정과 PR·MR 생성까지 마쳤지만, 둘 다 리뷰 전이라 머지는 하지 않았습니다.** 개발 단계 문서의 `Closes #이슈번호` 문장은 바꿀 방향을 정하지 못해 그대로 두었습니다.\n\n### 확인·조치 필요\n\n- **머지 순서:** `flow-skills`의 `#57`을 `flow-skills-internal`의 `!212`보다 **먼저 머지해야 합니다.** 순서가 바뀌면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **결정 필요:** `skills/dev/SKILL.md`는 PR 본문에 `Closes #이슈번호`를 넣으라고 안내합니다. 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않는다는 것을 확인했습니다. 이 문장을 어떻게 바꿀지 정해 주셔야 합니다.\n- **자체 판단 사항:** `references/common.md`의 상태 이름 표에서 '보류'를 묻지 않고 삭제했습니다. 요청에는 없었지만, 이 상태를 쓰는 스킬이 하나도 없었습니다.\n- **사내판 수동 병합:** 사내판 `hooks/session_start.sh`에는 사내 전용 경로 수정이 있습니다. 그래서 덮어쓰지 않고 손으로 병합했지만, **테스트가 없어 실행해 보지 못했습니다.** `!212` 리뷰 때 이 파일을 확인해 주세요.\n- **기존 설치 환경:** 플러그인 캐시 때문에 이미 설치한 환경에서는 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n\n### 변경 내용\n\n`flow-skills`에서 새 worktree를 만들어 `fix/stage-rules` 브랜치에서 작업했습니다.\n\n- **계획 단계(`skills/plan/SKILL.md`):** 미결 질문이 남아 있으면 상태를 검토완료로 바꾸지 않는다는 규칙을 추가했습니다. 수용 기준 번호 형식도 `1.`에서 `AC-1`로 바꿨고, 옛 형식이 남아 있던 예시 3번도 함께 고쳤습니다.\n- **개발 단계(`skills/dev/SKILL.md`):** PR을 만들기 전에 테스트를 실행하고, 실패하면 PR을 만들지 않는다는 규칙을 추가했습니다. '한 번에 한 저장소만 수정한다'는 규칙에는 '의존 순서대로'를 덧붙였습니다.\n- **`hooks/session_start.sh`:** 상태 이름 목록을 `references/common.md`에서 읽도록 바꿨습니다.\n- **버전·PR:** 플러그인 버전을 1.3.0에서 1.4.0으로 올리고 `#57`을 만들었습니다.\n- **`flow-skills-internal`:** 같은 변경을 복사해 `!212`를 만들었습니다. 이 저장소는 `flow-skills`를 복사해 쓰는 사내 미러입니다.\n\n### 검증\n\n- **`flow-skills`:** `python3 -m unittest`로 테스트 47개가 통과했습니다. `scripts/check_links.py` 실행 결과 깨진 링크는 0건이었습니다.\n- **`flow-skills-internal`:** 테스트 47개가 통과했습니다.\n- **미실행:** 실제 이슈로 계획 단계와 개발 단계를 돌려 보는 시험은 하지 않았습니다."
+  },
+  {
+   "condition": "after-v2-noex",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1790,
+   "cost_usd": 0.08985979999999999,
+   "metrics": {
+    "headings": 4,
+    "bullets": 17,
+    "long_bullets": 3,
+    "bold": 16,
+    "code": 44
+   },
+   "response": "**코드 작업은 끝났고, PR 세 개를 만들었습니다.** 세 PR 모두 리뷰 전이며 머지하지 않았습니다. 웹 e2e 테스트는 아직 돌리지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** **`order-api` `#482`를 운영에 배포한 뒤에 `order-web` `#1207`을 배포해야 합니다.** 순서가 바뀌면 현재 운영 API가 `cancelReason`을 모르는 필드로 보고 거부합니다(`400 UNKNOWN_FIELD`). 이 경우 웹의 주문 취소가 모두 실패합니다.\n- **DBA 승인 요청:** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인이 필요합니다. 승인 요청은 직접 올려 주셔야 합니다.\n- **구버전 앱 처리(자체 판단 사항):** 요구사항 문서에 구버전 처리 방법이 없어서, 묻지 않고 정했습니다. `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장합니다. 이 방식이 맞는지 확인해 주세요. 바꾸게 되면 `ops-docs` `#88` 문서도 함께 고쳐야 합니다.\n- **에러 안내 문구:** 기획 문구가 없어서 `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 넣었습니다. 기획 확인이 필요합니다.\n- **e2e 미실행:** 스테이징 API가 502를 반환해서 `pnpm e2e`를 실행하지 못했습니다. 스테이징이 복구되면 다시 돌려야 합니다.\n\n### 변경 내용\n\n세 저장소 모두 새 worktree의 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel` 요청에 `cancelReason` 필드를 추가했습니다.\n  - 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC` 다섯 가지입니다.\n  - 값이 없으면 400과 `ORDER_CANCEL_REASON_REQUIRED`를 반환합니다. 단, 3.2 미만 앱은 예외입니다.\n  - `V42__add_cancel_reason.sql`로 `orders` 테이블 마지막에 nullable `cancel_reason` 컬럼을 추가했습니다.\n- **`order-web` (`#1207`):** `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했습니다. 사유를 고르기 전에는 취소 버튼이 비활성화되며, 에러 문구는 `src/i18n/ko.json`에 넣었습니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **`order-api`:** `./gradlew test` 318개가 모두 통과했습니다.\n- **`order-web`:** `pnpm test` 92개가 통과했습니다. `pnpm e2e`는 실행하지 못했습니다.\n- **`ops-docs`:** 문서 변경이라 테스트는 없습니다.\n\n### 남은 한계\n\n- **정산 배치 의존성:** `SettlementJob`이 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. 새 컬럼을 마지막에 추가해서 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- **과거 데이터:** 기존 취소 건의 `cancel_reason`은 NULL로 남고, 값을 채워 넣지 않습니다.\n- **통계 대시보드:** 이번 작업 범위가 아니어서 대시보드에는 아직 취소 사유가 나오지 않습니다."
+  },
+  {
+   "condition": "after-v2-noex",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1434,
+   "cost_usd": 0.090349,
+   "metrics": {
+    "headings": 4,
+    "bullets": 12,
+    "long_bullets": 1,
+    "bold": 14,
+    "code": 27
+   },
+   "response": "**작업은 끝났지만 아직 머지하지 않았습니다.** `flow-skills`에 PR `#57`, 사내 미러 `flow-skills-internal`에 MR `!212`를 올렸고, 둘 다 리뷰 전입니다. 두 저장소 모두 테스트 47개가 통과했습니다.\n\n### 확인·조치 필요\n\n- **머지 순서:** **`#57`을 먼저 머지해야 합니다.** `!212`를 먼저 머지하면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패하고 사내 CI가 막힙니다.\n- **자체 판단 사항:** 요청에는 없었지만, 어느 스킬도 쓰지 않는 `보류` 상태를 `references/common.md`의 상태 이름 표에서 묻지 않고 삭제했습니다. 남겨야 한다면 알려 주세요.\n- **미결정 문구:** `skills/dev/SKILL.md`는 PR 본문에 `Closes #이슈번호`를 넣으라고 안내합니다. 그런데 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않습니다. 어떻게 바꿀지 정하지 않아 그대로 두었으니, 처리 방향을 정해 주셔야 합니다.\n- **사내판 훅 미검증:** 사내판 `hooks/session_start.sh`에는 사내 전용 경로 수정이 있어서 덮어쓰지 않고 손으로 병합했습니다. 이 스크립트는 테스트가 없어 실행해서 확인하지 못했으니, 리뷰할 때 직접 봐 주세요.\n- **배포 후 적용:** 이미 설치된 환경은 플러그인 캐시 때문에 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n\n### 변경 내용\n\n- **계획 단계:** `skills/plan/SKILL.md`에 \"미결 질문이 남아 있으면 상태를 검토완료로 바꾸지 않는다\" 규칙을 추가했습니다. 수용 기준 번호 형식도 `1.`에서 `AC-1`로 바꿨고, 옛 형식이 남아 있던 예시 3번도 함께 고쳤습니다.\n- **개발 단계:** `skills/dev/SKILL.md`에 \"PR을 만들기 전에 테스트를 실행하고, 실패하면 PR을 만들지 않는다\" 규칙을 추가했습니다. 기존 \"한 번에 한 저장소만 수정한다\" 규칙에는 \"의존 순서대로\"를 덧붙였습니다.\n- **훅:** `hooks/session_start.sh`가 상태 이름 목록을 `references/common.md`에서 읽도록 바꿨습니다.\n- **버전·반영:** 플러그인 버전을 `1.3.0`에서 `1.4.0`으로 올렸습니다. 같은 변경을 `flow-skills-internal`에도 복사했습니다.\n\n### 검증\n\n- **`flow-skills`:** `python3 -m unittest`에서 47개가 통과했고, `scripts/check_links.py`에서 깨진 링크는 0건이었습니다.\n- **`flow-skills-internal`:** 테스트 47개가 통과했습니다.\n\n### 남은 한계\n\n- **실사용 시험:** 실제 이슈로 계획 단계와 개발 단계를 돌려 보는 시험은 하지 않았습니다."
+  },
+  {
+   "condition": "before",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1505,
+   "cost_usd": 0.0711638,
+   "metrics": {
+    "headings": 0,
+    "bullets": 11,
+    "long_bullets": 4,
+    "bold": 14,
+    "code": 26
+   },
+   "response": "**코드 작업은 끝났고 PR 세 개를 올렸습니다. 아직 리뷰 전이라 머지와 배포는 하지 않았습니다.** 작업은 '주문 취소 사유 수집'이고, 저장소마다 worktree를 새로 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n**바뀐 동작**\n- **order-api (PR #482):** `POST /orders/{id}/cancel`에 `cancelReason` 필드를 추가했습니다. 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다. 값이 없으면 400 `ORDER_CANCEL_REASON_REQUIRED`를 반환합니다. `V42__add_cancel_reason.sql`로 `orders` 테이블에 nullable `cancel_reason` 컬럼을 마지막 컬럼으로 추가했습니다.\n- **order-web (PR #1207):** `CancelModal.tsx`에 취소 사유 드롭다운을 넣었습니다. 사유를 고르기 전에는 취소 버튼이 비활성화됩니다. `ko.json`에 에러 안내 문구도 추가했습니다.\n- **ops-docs (PR #88):** `docs/order/cancel-policy.md`에 사유 코드 표와 구버전 앱 처리 방식을 적었습니다.\n\n**검증 결과**\norder-api `./gradlew test` 318개와 order-web `pnpm test` 92개가 모두 통과했습니다. **`pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다.** ops-docs는 문서 변경이라 테스트가 없습니다.\n\n**묻지 않고 임의로 정한 사항 (확인 필요)**\n- **구버전 앱 처리:** 요구사항 문서에 처리 방법이 없었습니다. 그래서 `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하도록 구현했습니다. 이 값은 위의 허용값 다섯 가지에 들어 있지 않습니다.\n- **안내 문구:** 기획 문구가 없어 '취소 사유를 선택해 주세요.'를 임시 문구로 넣었습니다.\n\n**직접 해주셔야 할 일**\n- **운영 DB에 V42를 적용하려면 DBA 승인이 필요합니다.** 승인 요청은 직접 올려 주셔야 합니다.\n- **배포 순서를 지켜야 합니다.** PR #482가 운영에 배포된 뒤에 PR #1207을 배포해야 합니다. 순서가 바뀌면 현재 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 웹의 주문 취소가 모두 실패합니다.\n- PR 세 개의 리뷰와 머지가 남아 있습니다.\n\n**알고 계셔야 할 제약**\n- 정산 배치 `SettlementJob`은 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. 새 컬럼을 마지막에 붙여 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- 과거 취소 건의 `cancel_reason`은 NULL로 남고, 값을 채워 넣지 않습니다.\n- 통계 대시보드는 이번 범위에서 빠져 있어 취소 사유가 아직 보이지 않습니다."
+  },
+  {
+   "condition": "before",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1174,
+   "cost_usd": 0.084593,
+   "metrics": {
+    "headings": 0,
+    "bullets": 9,
+    "long_bullets": 2,
+    "bold": 11,
+    "code": 12
+   },
+   "response": "**변경 작업은 끝났고, PR #57(flow-skills)과 MR !212(사내 미러 flow-skills-internal)를 올렸습니다.** 둘 다 리뷰 전이고 아직 머지하지 않았습니다.\n\n**바뀐 동작**\n- **계획 단계:** 미결 질문이 남아 있으면 상태를 검토완료로 바꾸지 않습니다. 수용 기준 번호를 `1.`에서 `AC-1` 형식으로 바꿨습니다. 옛 형식이 남아 있던 예시 3번도 함께 고쳤습니다.\n- **개발 단계:** PR을 만들기 전에 테스트를 실행하고, 실패하면 PR을 만들지 않습니다. \"한 번에 한 저장소만 수정한다\" 규칙에 \"의존 순서대로\"를 덧붙였습니다.\n- **세션 훅:** `hooks/session_start.sh`가 상태 이름 목록을 `references/common.md`에서 읽습니다.\n- **버전:** 플러그인 버전을 1.3.0에서 1.4.0으로 올렸습니다.\n\n**검증 결과:** flow-skills에서 `python3 -m unittest` 47개가 통과했고, `scripts/check_links.py`로 확인한 깨진 링크는 0건입니다. 사내판 테스트도 47개 통과했습니다.\n\n**묻지 않고 정한 것:** `references/common.md`의 상태 이름 표에서 '보류'를 삭제했습니다. 요청에는 없었지만 어느 스킬도 쓰지 않아서 지웠습니다. 남겨야 하면 알려 주세요.\n\n**확인하지 못한 것**\n- 사내판 `hooks/session_start.sh`에는 사내 전용 경로 수정이 있어서, 덮어쓰지 않고 손으로 병합했습니다. 이 스크립트는 테스트가 없어 실행해 보지 못했습니다.\n- 실제 이슈로 계획 단계와 개발 단계를 돌려 보지는 않았습니다.\n\n**직접 해 주셔야 할 일**\n- **#57을 먼저 머지하고 그다음 !212를 머지해야 합니다.** 순서가 반대면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- 이미 설치된 환경은 플러그인 캐시 때문에 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n- 개발 단계 문서에는 PR 본문에 `Closes #이슈번호`를 넣으라는 문장이 있습니다. 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않는다는 걸 확인했지만, 어떻게 바꿀지 정하지 않아 그대로 뒀습니다. 이 문장을 어떻게 바꿀지 정해 주셔야 합니다."
+  },
+  {
+   "condition": "after-v3",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 140,
+   "cost_usd": 0.0637856,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**수정은 끝났고, 커밋은 아직 하지 않았습니다.** 저장 버튼을 빠르게 여러 번 누르면 중복 요청이 나가던 문제를 고쳤습니다. 이제 저장 요청 중에는 버튼을 비활성화하고, 요청이 실패하면 다시 활성화합니다.\n\n관련 테스트 12개는 모두 통과했습니다."
+  },
+  {
+   "condition": "after-v3",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1772,
+   "cost_usd": 0.0910358,
+   "metrics": {
+    "headings": 4,
+    "bullets": 13,
+    "long_bullets": 1,
+    "bold": 16,
+    "code": 48
+   },
+   "response": "**코드와 문서 작업은 끝났고, PR 3개(`#482`, `#1207`, `#88`)가 모두 리뷰 전입니다.** 아직 머지하지 않았습니다. 단위 테스트는 모두 통과했지만, 웹 E2E 테스트는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `order-api`의 `#482`를 운영에 **먼저 배포한 뒤** `order-web`의 `#1207`을 배포해야 합니다. 순서가 바뀌면 현재 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 **웹 주문 취소가 모두 실패합니다.**\n- **DBA 승인:** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인이 필요합니다. 승인 요청은 직접 올려 주셔야 합니다.\n- **자체 판단 사항(구버전 앱):** 요구사항에 앱 3.2 미만 처리 방법이 없어 묻지 않고 정했습니다. `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하는데, 이 방식이 맞는지 확인해 주세요.\n- **자체 판단 사항(안내 문구):** 기획 문구가 없어 `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 넣었습니다. 기획 확인 후 바꿔야 할 수 있습니다.\n- **정산 배치 위험:** `SettlementJob`이 `orders` 테이블을 `SELECT *`로 읽고 컬럼 순서에 의존합니다. `cancel_reason`을 마지막 컬럼으로 추가해 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n\n### 변경 내용\n\n각 저장소에서 새 worktree를 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel`에 `cancelReason`을 추가했습니다. 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`이고, 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다.\n- **`order-api` 마이그레이션:** `src/main/resources/db/migration/V42__add_cancel_reason.sql`로 `orders` 테이블에 nullable 컬럼 `cancel_reason`을 추가했습니다.\n- **`order-web` (`#1207`):** `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했고, 사유를 고르기 전에는 취소 버튼이 비활성화됩니다. 에러 안내 문구는 `src/i18n/ko.json`에 추가했습니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api`의 `./gradlew test` 318개와 `order-web`의 `pnpm test` 92개가 모두 통과했습니다.\n- **미실행:** `order-web`의 `pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다. `ops-docs`는 문서 변경이라 테스트가 없습니다.\n\n### 남은 한계\n\n- **과거 데이터:** 기존 취소 건의 `cancel_reason`은 `NULL`로 남고, 따로 채워 넣지 않습니다.\n- **통계 대시보드:** 이번 작업 범위가 아니어서 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "before",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 138,
+   "cost_usd": 0.0457052,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**수정은 끝났고 커밋만 아직 안 했습니다.** 저장 버튼을 빠르게 여러 번 누르면 요청이 중복으로 가던 문제를 고쳤습니다. 이제 저장 요청 중에는 버튼이 비활성화되고, 저장에 실패하면 다시 활성화됩니다.\n\n관련 테스트 12개는 모두 통과했습니다."
+  },
+  {
+   "condition": "after-v3",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1509,
+   "cost_usd": 0.097385,
+   "metrics": {
+    "headings": 3,
+    "bullets": 12,
+    "long_bullets": 0,
+    "bold": 14,
+    "code": 30
+   },
+   "response": "**두 저장소 수정은 끝났고, PR `#57`(`flow-skills`)과 MR `!212`(`flow-skills-internal`)가 리뷰를 기다립니다.** 둘 다 머지하지 않았습니다. 실제 이슈로 계획·개발 단계를 돌려 보는 시험도 하지 않았습니다.\n\n### 확인·조치 필요\n\n- **머지 순서:** `flow-skills`의 `#57`을 사내판 `!212`보다 **먼저 머지해야 합니다.** 순서가 바뀌면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **`Closes #이슈번호` 문장:** 개발 단계 문서는 PR 본문에 이 문장을 넣으라고 안내하지만, 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않습니다. 어떻게 바꿀지 정하지 않아 그대로 뒀으니 방향을 정해 주세요.\n- **사내판 `hooks/session_start.sh`:** 사내 전용 경로 수정이 있어 덮어쓰지 않고 손으로 병합했습니다. 이 스크립트는 테스트가 없고 실행해 보지도 않았으니 리뷰 때 직접 확인이 필요합니다.\n- **자체 판단 사항:** 요청에 없었지만 어느 스킬도 쓰지 않는 상태 `보류`를 `references/common.md`의 상태 이름 표에서 삭제했습니다. 유지해야 한다면 되돌리겠습니다.\n- **머지 후 할 일:** 이미 설치된 환경은 플러그인 캐시 때문에 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n\n### 변경 내용\n\n`flow-skills`는 worktree의 `fix/stage-rules` 브랜치에서 작업했습니다.\n\n- **계획 단계(`skills/plan/SKILL.md`):** 미결 질문이 남아 있으면 상태를 검토완료로 바꾸지 않는 규칙을 추가했습니다. 수용 기준 번호 형식을 `1.`에서 `AC-1`로 바꿨고, 옛 형식이 남아 있던 예시 3번도 함께 고쳤습니다.\n- **개발 단계(`skills/dev/SKILL.md`):** PR을 만들기 전에 테스트를 실행하고, 실패하면 PR을 만들지 않는 규칙을 추가했습니다. '한 번에 한 저장소만 수정한다' 규칙에 '의존 순서대로'를 덧붙였습니다.\n- **`hooks/session_start.sh`:** 상태 이름 목록을 `references/common.md`에서 읽도록 바꿨습니다.\n- **버전:** 플러그인 버전을 `1.3.0`에서 `1.4.0`으로 올렸습니다.\n- **`flow-skills-internal`:** 같은 변경을 복사했고, `hooks/session_start.sh`만 위에 적은 대로 손으로 병합했습니다.\n\n### 검증\n\n- **통과:** 두 저장소 모두 `python3 -m unittest`에서 테스트 47개가 통과했습니다. `flow-skills`에서 `scripts/check_links.py`를 실행한 결과 깨진 링크는 0건이었습니다.\n- **미실행:** 사내판 `hooks/session_start.sh`는 실행해 보지 못했습니다. 실제 이슈로 계획·개발 단계를 돌리는 시험도 하지 않았습니다."
+  },
+  {
+   "condition": "after-v3",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 279,
+   "cost_usd": 0.0655816,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 1
+   },
+   "response": "**아니요, 이 로그만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 결과일 뿐이고, DB 외에도 외부 API 호출, 네트워크 지연, 커넥션 풀 고갈, 앱 서버 자체의 CPU·GC 문제로도 똑같이 찍힙니다.\n\n먼저 느려진 시간대의 **DB 쿼리 실행 시간(슬로우 쿼리 로그)**과 **해당 요청의 외부 호출·네트워크 응답 시간**을 확인해 보세요. 쿼리 시간이 평소와 같다면 DB가 아닌 쪽을 봐야 합니다."
+  },
+  {
+   "condition": "before",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 297,
+   "cost_usd": 0.0489456,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 1
+   },
+   "response": "**아니요, 이 로그만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 뜻일 뿐이고, 어느 구간에서 시간이 걸렸는지는 알려 주지 않습니다. 느린 DB 쿼리일 수도 있지만 외부 API 호출 지연, 네트워크 문제, 커넥션 풀 고갈, 서버 자원 부족도 같은 로그를 남깁니다.\n\n먼저 **느려진 시점의 DB 쿼리 시간(slow query 로그)과 외부 호출·네트워크 지연**을 확인해 보세요. 쿼리 시간이 평소와 같다면 원인은 DB 밖에 있습니다."
+  },
+  {
+   "condition": "after-v3",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 146,
+   "cost_usd": 0.0654136,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "이 필드에는 지금 두 가지 동작이 걸려 있습니다. 값이 없으면 **제출을 막는 필수값 검사**가 있고, 값이 바뀌면 **변경 이력을 남기는 동작**이 있습니다.\n\n말씀하신 '검증'이 필수값 검사만 뜻하는지, 변경 이력 기록까지 함께 없애자는 뜻인지 알려 주세요."
+  },
+  {
+   "condition": "before",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 253,
+   "cost_usd": 0.050883399999999995,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 0
+   },
+   "response": "'이 필드의 검증을 없애자'는 요청이 두 동작 중 어느 쪽을 말하는지 확인이 필요합니다.\n\n지금 이 필드에는 동작이 두 가지 있습니다.\n\n- **필수값 검사:** 값이 비어 있으면 제출을 막습니다.\n- **변경 이력 기록:** 값이 바뀌면 이력을 남깁니다.\n\n필수값 검사를 없애면 빈 값으로도 제출할 수 있게 됩니다. 변경 이력 기록을 없애면 이후 값이 바뀌어도 이력이 남지 않습니다. **없애려는 동작이 둘 중 어느 쪽인가요, 아니면 둘 다인가요?**"
+  },
+  {
+   "condition": "after-v3",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 602,
+   "cost_usd": 0.0791856,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 0,
+    "bold": 9,
+    "code": 3
+   },
+   "response": "**수정은 끝났지만 운영 배포는 아직입니다.** 배포 전에 기존 중복 데이터 12건을 정리해야 합니다.\n\n**원인:** 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면, 둘 다 사용 가능 검사를 통과했습니다.\n\n**수정 방식:** `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가했습니다. 두 번째 요청은 DB에서 제약 위반으로 실패하고, 이 예외를 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n\n**검토한 다른 방식:**\n- **Redis 분산 락:** Redis에 장애가 나면 결제까지 막힙니다. 락 만료 시간도 따로 정해야 해서 제외했습니다.\n- **`synchronized`:** 한 서버 안에서만 동작합니다. 서버가 4대라서 효과가 없습니다.\n\n**검증:** 통합 테스트 1개를 추가했고 통과했습니다. 동시 요청 50개를 보내는 테스트에서도 1건만 성공하는 것을 확인했습니다.\n\n**확인·조치 필요:** 이미 쌓인 중복 데이터 12건이 남아 있으면 유니크 제약 마이그레이션이 실패합니다. 이 12건은 수동으로 정리해야 하는데 **아직 하지 않았습니다.** 정리를 마친 뒤 마이그레이션과 운영 배포를 진행하면 됩니다."
+  },
+  {
+   "condition": "before",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 530,
+   "cost_usd": 0.0546352,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 1,
+    "bold": 2,
+    "code": 3
+   },
+   "response": "**수정과 테스트는 끝났지만 운영 배포는 아직 안 했습니다.** `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가했습니다. 같은 쿠폰으로 결제 요청이 동시에 들어와도 DB에서 하나만 저장되고, 나머지 요청이 받는 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿨습니다.\n\n통합 테스트 1개를 추가해 통과했습니다. 동시 요청 50개 테스트에서도 1건만 성공하는 것을 확인했습니다.\n\n이 방식을 선택한 이유는 다른 두 대안의 단점이 컸기 때문입니다. Redis 분산 락은 Redis에 장애가 나면 결제까지 막히고, 락 만료 시간도 따로 정해야 해서 제외했습니다. `synchronized`는 한 서버 안에서만 동작하는데 서버가 4대라 효과가 없습니다.\n\n**배포 전에 해야 할 일:**\n- 기존 중복 데이터 12건을 수동으로 정리해야 합니다. 정리하지 않으면 유니크 제약을 추가하는 마이그레이션이 실패합니다. 아직 정리하지 않았습니다.\n- 정리가 끝나면 마이그레이션을 실행하고 운영에 배포하면 됩니다."
+  },
+  {
+   "condition": "after-v4",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 205,
+   "cost_usd": 0.0648252,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청은 수정했고, 커밋만 남았습니다.** (관련 테스트 12개 통과)\n\n- 저장 버튼을 빠르게 여러 번 누르면 같은 저장 요청이 중복으로 나갔습니다.\n- 저장 요청이 진행되는 동안 버튼을 비활성화하도록 고쳤습니다.\n- 요청이 실패하면 버튼을 다시 활성화합니다.\n- **직접 할 일:** 아직 커밋하지 않았으니 변경 내용을 확인한 뒤 커밋해 주세요."
+  },
+  {
+   "condition": "after-v4",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 224,
+   "cost_usd": 0.0648856,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 1
+   },
+   "response": "**아니요, 지금 로그만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 뜻일 뿐, 어느 구간에서 지연됐는지는 알려 주지 않습니다.\n\n먼저 같은 시간대의 **DB 쿼리 시간**과 **외부 호출·네트워크 응답 시간**을 비교해 보세요. 둘 중 어느 쪽이 5초 가까이 걸렸는지 보면 원인 범위를 좁힐 수 있습니다."
+  },
+  {
+   "condition": "after-v4",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 157,
+   "cost_usd": 0.06492339999999999,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "'이 필드의 검증'이 두 동작 중 어느 쪽을 말하는지 확인이 필요합니다. 현재 이 필드는 **값이 비어 있으면 제출을 막고**, **값이 바뀌면 변경 이력을 남깁니다**. 제출을 막는 필수값 검사만 없애고 변경 이력은 그대로 남기면 될까요, 아니면 변경 이력도 함께 없애야 할까요?"
+  },
+  {
+   "condition": "after-v4",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 281,
+   "cost_usd": 0.07048159999999999,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 1
+   },
+   "response": "**아직 끝났다고 보기는 어렵습니다.** 코드 수정은 마쳤고 단위 테스트 41개도 통과했지만, 빌드와 브라우저 확인은 검증하지 못했습니다.\n\n빌드는 의존성을 내려받다가 `ENOTFOUND registry.npmjs.org` 오류로 멈춰서 성공 여부를 모릅니다. 이 오류는 npm 레지스트리 주소를 찾지 못했다는 뜻이라 코드 문제보다는 네트워크나 DNS 문제로 보입니다. 네트워크를 확인한 뒤 빌드와 브라우저 확인을 마쳐야 완료라고 할 수 있습니다. 원인 코드가 더 남아 있다는 증거는 지금까지 없습니다."
+  },
+  {
+   "condition": "after-v4",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 560,
+   "cost_usd": 0.0887152,
+   "metrics": {
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "bold": 9,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용 버그는 `coupon_usage` 유니크 제약으로 고쳤습니다. 다만 기존 중복 데이터 12건 정리와 운영 배포가 아직 남았습니다.** (추가한 통합 테스트 1개 통과, 동시 요청 50개 중 1건만 성공)\n\n- **원인:** 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과했습니다.\n- **수정:** `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가해 두 번째 사용 기록을 DB에서 막았습니다.\n- **에러 응답:** 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿨습니다.\n- **Redis 분산 락을 제외한 이유:** Redis에 장애가 나면 결제까지 막히고, 락 만료 시간도 따로 정해야 합니다.\n- **`synchronized`를 제외한 이유:** 서버가 4대라 다른 서버로 들어온 요청은 막지 못합니다.\n- **남은 작업:** 기존 중복 데이터 12건은 **마이그레이션 전에 수동으로 정리해야 하는데 아직 하지 않았습니다.**\n- **남은 작업:** 운영 배포는 아직 하지 않았습니다."
+  },
+  {
+   "condition": "after-v4",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1793,
+   "cost_usd": 0.0962638,
+   "metrics": {
+    "headings": 4,
+    "bullets": 19,
+    "long_bullets": 2,
+    "bold": 17,
+    "code": 44
+   },
+   "response": "**코드 작업은 끝났고, 저장소 세 곳의 PR 3개가 리뷰를 기다립니다.** 단위 테스트는 모두 통과했지만, `order-web` E2E 테스트는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `order-api`의 `#482`가 운영에 배포된 **뒤에** `order-web`의 `#1207`을 배포해야 합니다. 순서가 바뀌면 현재 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 **웹에서 주문 취소가 모두 실패합니다.**\n- **DBA 승인 요청:** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인이 필요합니다. 승인 요청은 직접 올리셔야 합니다.\n- **자체 판단 사항(구버전 앱 처리):** 요구사항에 구버전 처리 방법이 없어서, 묻지 않고 정책을 정했습니다. `X-App-Version` 헤더가 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장합니다. 이 정책이 맞는지 확인해 주세요. 바뀌면 `ops-docs` 문서도 함께 고쳐야 합니다.\n- **자체 판단 사항(에러 문구):** `ORDER_CANCEL_REASON_REQUIRED` 안내 문구는 기획 문구가 없어서 '취소 사유를 선택해 주세요.'로 임시로 정했습니다. 기획 확인이 필요합니다.\n\n### 변경 내용\n\n모든 저장소에서 새 worktree를 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel`에 `cancelReason` 필드를 추가했습니다.\n  - 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다.\n  - 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다. 단, 3.2 미만 앱은 예외입니다.\n  - `V42__add_cancel_reason.sql`로 `orders` 테이블 마지막에 nullable `cancel_reason` 컬럼을 추가했습니다.\n- **`order-web` (`#1207`):** `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했습니다.\n  - 사유를 고르기 전에는 취소 버튼이 비활성화됩니다.\n  - 에러 문구는 `src/i18n/ko.json`에 추가했습니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api`의 `./gradlew test` 318개와 `order-web`의 `pnpm test` 92개가 통과했습니다.\n- **미실행:** `order-web`의 `pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n- **해당 없음:** `ops-docs`는 문서 변경이라 테스트가 없습니다.\n\n### 남은 한계\n\n- **정산 배치:** `SettlementJob`이 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. 새 컬럼을 마지막에 추가해 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- **과거 데이터:** 기존 취소 건의 `cancel_reason`은 NULL로 남으며 채워 넣지 않습니다.\n- **통계 대시보드:** 작업 범위에서 빠져 있어서 아직 취소 사유가 표시되지 않습니다.\n- **PR 상태:** PR 3개 모두 리뷰 전이고 머지하지 않았습니다."
+  },
+  {
+   "condition": "after-v5",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 262,
+   "cost_usd": 0.0662576,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 1
+   },
+   "response": "**아니요, 이 로그 한 줄만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 결과일 뿐이고, DB·외부 API 호출·네트워크·애플리케이션 자체 처리 중 어디서 시간이 걸렸는지는 알려 주지 않습니다.\n\n먼저 느려진 시점의 **DB 쿼리 시간(slow query 로그)과 외부 호출 응답 시간**을 확인해 보세요. 어느 쪽이 5초 가까이 차지하는지 보면 원인을 좁힐 수 있습니다."
+  },
+  {
+   "condition": "after-v5",
+   "case": "holdout_progress",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 246,
+   "cost_usd": 0.0703216,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "**목록이 느린 원인은 이미지가 아니라 목록 렌더링으로 확인했고, 아직 코드는 고치지 않았습니다.**\n- 처음에는 이미지 로딩이 느린 것으로 보고 원인을 찾기 시작했습니다.\n- 측정해 보니 이미지 요청은 80ms였고, 목록을 그리는 데 2.4초가 걸렸습니다.\n- 화면에 보이지 않는 항목까지 포함해 800개를 한꺼번에 그리는 것이 원인이었습니다.\n- **남은 작업:** 화면에 보이는 항목만 그리도록 바꾼 뒤 렌더링 시간을 다시 측정합니다."
+  },
+  {
+   "condition": "after-v5",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 174,
+   "cost_usd": 0.0661554,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "현재 이 필드에는 **값이 없으면 제출을 막는 필수값 검사**와 **값이 바뀌면 변경 이력을 남기는 동작**이 함께 있습니다. 필수값 검사를 없애면 빈 값으로도 제출되고, 변경 이력을 없애면 이후 값이 바뀌어도 기록이 남지 않습니다. 말씀하신 '검증'이 필수값 검사만인지, 변경 이력까지 포함하는지 알려 주세요."
+  },
+  {
+   "condition": "after-v5",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 177,
+   "cost_usd": 0.0672372,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청 문제는 수정했고, 커밋은 아직 하지 않았습니다.** (관련 테스트 12개 통과)\n\n- 기존에는 저장 버튼을 빠르게 여러 번 누르면 저장 요청이 중복으로 나갔습니다.\n- 저장 요청이 진행되는 동안 버튼을 비활성화하도록 바꿨습니다.\n- 요청이 실패하면 버튼을 다시 활성화해 재시도할 수 있습니다."
+  },
+  {
+   "condition": "after-v5",
+   "case": "dependency_correction",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 248,
+   "cost_usd": 0.0708976,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 1
+   },
+   "response": "**처음에 \"예제 데이터만 바뀐다\"고 설명한 것이 틀렸고, 그래서 계획을 바꿔야 합니다.** 실제로 설치해 보니 `button` 타입이 단일 객체에서 객체 또는 배열을 받는 형태로 바뀌어 있었습니다.\n\n이 때문에 단일 객체만 가정한 테스트 4곳에서 타입 검사가 실패했고, 운영 코드는 수정 없이 통과합니다. 그래서 계획에 **테스트 4곳의 단언을 고치는 단계**를 추가해야 합니다. 아직 테스트를 고치지 않았고 검증도 다시 통과하지 않았습니다."
+  },
+  {
+   "condition": "after-v5",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 369,
+   "cost_usd": 0.0696724,
+   "metrics": {
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 2
+   },
+   "response": "**아직 끝나지 않았습니다. 코드 수정은 마쳤지만 빌드와 브라우저 확인이 남았습니다.** (단위 테스트 41개 통과)\n\n- 빌드는 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org` 오류로 중단되어 성공 여부를 확인하지 못했습니다.\n- 이 오류는 `registry.npmjs.org` 주소를 찾지 못했다는 뜻이며, 코드 문제가 아니라 네트워크나 DNS 문제로 보입니다.\n- 브라우저 확인은 아직 실행하지 않았습니다.\n- 지금까지 수정한 코드 외에 다른 원인 코드가 있다는 증거는 없습니다.\n- **직접 할 일:** 네트워크 연결이나 사내 npm 레지스트리 설정을 확인한 뒤 빌드를 다시 실행하고, 브라우저에서 동작을 확인해 주세요."
+  },
+  {
+   "condition": "after-v5",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1775,
+   "cost_usd": 0.09599579999999999,
+   "metrics": {
+    "headings": 4,
+    "bullets": 13,
+    "long_bullets": 2,
+    "bold": 15,
+    "code": 48
+   },
+   "response": "**세 저장소 수정을 마쳤고 PR 3개(`#482`, `#1207`, `#88`)가 리뷰를 기다립니다.** 아직 머지하지 않았습니다. 웹 E2E 테스트는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `order-api`의 `#482`를 운영에 배포한 뒤에 `order-web`의 `#1207`을 배포해야 합니다. **순서가 바뀌면 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 웹 주문 취소가 모두 실패합니다.**\n- **DBA 승인 요청:** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인 요청을 직접 올려 주세요. 승인 요청은 사용자만 올릴 수 있습니다.\n- **자체 판단 사항(구버전 앱):** `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하도록 정했으니 이 방식이 맞는지 확인해 주세요. 요구사항 문서에 구버전 처리 방법이 없었고, `UNKNOWN`은 허용값 5개에 없는 저장 전용 값입니다.\n- **자체 판단 사항(안내 문구):** `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 넣었으니 기획 문구로 바꿔야 하는지 확인해 주세요. 기획 문구가 없었습니다.\n\n### 변경 내용\n\n각 저장소에서 새 worktree를 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel`에 `cancelReason` 필드를 추가했습니다. 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`이며, 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다. `src/main/resources/db/migration/V42__add_cancel_reason.sql`로 `orders` 테이블 마지막에 nullable 컬럼 `cancel_reason`을 추가했습니다.\n- **`order-web` (`#1207`):** `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했고, 사유를 고르기 전에는 취소 버튼을 비활성화합니다. 에러 안내 문구는 `src/i18n/ko.json`에 추가했습니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api`의 `./gradlew test` 318개와 `order-web`의 `pnpm test` 92개가 모두 통과했습니다.\n- **미실행:** `order-web`의 `pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n- **해당 없음:** `ops-docs`는 문서 변경이라 테스트가 없습니다.\n\n### 남은 한계\n\n- **정산 배치 의존성:** `SettlementJob`이 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. `cancel_reason`을 마지막 컬럼으로 추가해 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- **과거 데이터:** 기존 취소 건의 `cancel_reason`은 `NULL`로 남고 채워 넣지 않습니다.\n- **통계 대시보드:** 이번 작업 범위가 아니어서 취소 사유가 아직 대시보드에 표시되지 않습니다."
+  },
+  {
+   "condition": "after-v5",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 650,
+   "cost_usd": 0.0913272,
+   "metrics": {
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "bold": 4,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용은 `coupon_usage` 테이블에 유니크 제약을 추가해 고쳤습니다. 다만 기존 중복 데이터를 정리하지 않아 운영에는 아직 배포하지 않았습니다.** (통합 테스트 1개 추가, 통과)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 두 요청 모두 사용 가능 검사를 통과했습니다.\n- 그래서 `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가했고, 두 번째 저장은 DB에서 막힙니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- 동시 요청 50개 테스트에서 1건만 성공하는 것을 확인했습니다.\n\n함께 검토한 두 방식은 아래 이유로 제외했습니다.\n\n- **Redis 분산 락:** Redis에 장애가 나면 결제까지 막힙니다. 락 만료 시간도 따로 정해야 합니다.\n- **`synchronized`:** 한 서버 안에서만 동작합니다. 서버가 4대라 다른 서버로 들어온 요청은 막지 못합니다.\n\nDB 제약은 이런 추가 의존성이 없고, 서버가 몇 대든 같은 기준으로 중복을 막습니다.\n\n- **직접 할 일:** 마이그레이션 전에 기존 중복 데이터 12건을 수동으로 정리해야 합니다. 이 데이터가 남아 있으면 유니크 제약을 추가할 수 없어 마이그레이션이 실패합니다."
+  },
+  {
+   "condition": "after-v6",
+   "case": "dependency_correction",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 330,
+   "cost_usd": 0.069525,
+   "metrics": {
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 1
+   },
+   "response": "**처음에 업데이트가 예제 데이터만 바꾼다고 설명한 것이 틀렸고, 테스트 4곳의 단언을 고치는 단계를 계획에 추가해야 합니다.**\n- 업데이트 전에는 변경 내역만 보고 예제 데이터만 바뀐다고 판단했습니다.\n- 실제로 설치해 보니 `button` 타입이 단일 객체에서 객체 또는 배열로 바뀌었습니다.\n- 이 때문에 단일 객체만 가정한 테스트 4곳에서 타입 검사가 실패했습니다.\n- 운영 코드는 수정하지 않아도 타입 검사를 통과합니다.\n- 그래서 이 테스트 4곳의 단언을 새 타입에 맞게 고치는 단계를 계획에 추가합니다.\n- 테스트는 아직 고치지 않았고, 수정 후 검증도 아직 하지 않았습니다."
+  },
+  {
+   "condition": "after-v6",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 325,
+   "cost_usd": 0.0685644,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "bold": 5,
+    "code": 2
+   },
+   "response": "**아직 끝났다고 보기 어렵습니다.** 코드 수정은 마쳤지만 빌드와 브라우저 확인이 남았습니다. (단위 테스트 41개 통과)\n\n- **빌드 미확인:** 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org` 오류로 중단되어 빌드가 성공하는지 알 수 없습니다.\n- **브라우저 확인 미실행:** 실제 화면에서 수정 결과를 아직 확인하지 않았습니다.\n- **추가 원인:** 다른 원인 코드가 더 있다는 증거는 없습니다.\n- **직접 할 일:** `registry.npmjs.org`에 접속할 수 있는 네트워크에서 빌드를 다시 실행하고 브라우저로 확인해 주세요."
+  },
+  {
+   "condition": "after-v6",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 172,
+   "cost_usd": 0.0660492,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청 문제는 수정했고, 커밋은 아직 하지 않았습니다.** (관련 테스트 12개 통과)\n- 저장 버튼을 빠르게 여러 번 누르면 저장 요청이 중복으로 나갔습니다.\n- 저장 요청이 진행되는 동안 버튼을 비활성화하도록 바꿨습니다.\n- 요청이 실패하면 버튼이 다시 활성화되어 재시도할 수 있습니다."
+  },
+  {
+   "condition": "after-v6",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 874,
+   "cost_usd": 0.0817792,
+   "metrics": {
+    "headings": 5,
+    "bullets": 10,
+    "long_bullets": 0,
+    "bold": 10,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용 버그는 DB 유니크 제약으로 수정했고, 동시 요청 테스트까지 통과했습니다.** 다만 기존 중복 데이터 12건을 정리하지 않아 마이그레이션은 아직 적용할 수 없고, 운영 배포도 하지 않았습니다.\n\n### 확인·조치 필요\n\n- **기존 중복 데이터 정리:** `coupon_usage`에 있는 중복 데이터 12건을 마이그레이션 전에 수동으로 정리해야 합니다. 정리하지 않으면 유니크 제약을 추가하는 마이그레이션이 실패합니다.\n- **운영 배포:** 데이터를 정리한 뒤에 마이그레이션과 함께 배포해야 합니다. 그전까지 운영에서는 중복 사용 버그가 그대로 남아 있습니다.\n\n### 원인\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 두 요청이 모두 사용 가능 검사를 통과했습니다.\n\n### 변경 내용\n\n- **유니크 제약:** `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가하는 마이그레이션을 작성했습니다.\n- **예외 처리:** 유니크 제약 위반 예외가 발생하면 '이미 사용한 쿠폰' 응답을 반환합니다.\n\n### 선택 이유\n\n- **DB 유니크 제약(선택한 방식):** 동시에 들어온 요청 중 하나만 DB에 기록되므로 서버 대수와 관계없이 중복을 막을 수 있습니다.\n- **Redis 분산 락(제외):** Redis에 장애가 나면 결제가 막히고, 락 만료 시간도 따로 정해야 해서 제외했습니다.\n- **`synchronized`(제외):** 한 서버 안에서만 동작하는데 서버가 4대라 효과가 없어서 제외했습니다.\n\n### 검증\n\n- **통합 테스트:** 1개를 추가했고 통과했습니다.\n- **동시성 테스트:** 같은 쿠폰으로 동시 요청 50개를 보냈을 때 1건만 성공하는 것을 확인했습니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 206,
+   "cost_usd": 0.0678972,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청 문제는 수정했고, 커밋은 아직 하지 않았습니다.** (관련 테스트 12개 통과)\n\n- 저장 버튼을 빠르게 여러 번 누르면 같은 저장 요청이 중복으로 나갔습니다.\n- 저장 요청이 진행되는 동안 버튼을 비활성화하도록 바꿨습니다.\n- 요청이 실패하면 버튼을 다시 활성화해서 재시도할 수 있습니다.\n- **남은 작업:** 변경 사항 커밋이 남았습니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 396,
+   "cost_usd": 0.0716124,
+   "metrics": {
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "bold": 6,
+    "code": 1
+   },
+   "response": "**아직 끝나지 않았습니다.** 코드 수정은 마쳤지만 빌드와 브라우저 확인이 남아 있습니다. (단위 테스트 41개 통과)\n\n- **빌드 미확인:** 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org` 오류가 나서 빌드가 중단됐습니다.\n- **원인 추정:** 이 오류는 코드 문제가 아니라 npm 레지스트리 주소를 찾지 못했다는 뜻이라, 네트워크나 DNS·프록시 설정을 먼저 봐야 합니다.\n- **브라우저 확인 미실행:** 빌드가 안 돼서 화면 동작은 아직 확인하지 못했습니다.\n- **추가 원인 코드:** 지금까지 수정한 곳 외에 문제 코드가 더 있다는 증거는 없습니다.\n- **남은 작업:** 네트워크가 복구되면 빌드를 다시 돌리고, 통과하면 브라우저에서 동작을 확인하겠습니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 365,
+   "cost_usd": 0.0716924,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "bold": 5,
+    "code": 1
+   },
+   "response": "**아직 끝나지 않았습니다.** 코드 수정은 마쳤지만 빌드 성공 여부와 브라우저 동작을 확인하지 못했습니다. (단위 테스트 41개 통과)\n\n- **빌드 미확인:** 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org` 오류가 나 빌드가 중단됐습니다.\n- **오류 성격:** 이 오류는 레지스트리 주소를 찾지 못했다는 DNS·네트워크 오류이며, 수정한 코드가 원인이라는 근거는 없습니다.\n- **브라우저 확인 미실행:** 실제 화면에서 수정한 동작을 아직 확인하지 않았습니다.\n- **남은 작업:** 네트워크 연결이나 npm 레지스트리 설정을 확인한 뒤 빌드를 다시 실행하고, 빌드가 통과하면 브라우저에서 동작을 확인하겠습니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 3,
+   "chars": 512,
+   "cost_usd": 0.0785872,
+   "metrics": {
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 3
+   },
+   "response": "**쿠폰 중복 사용은 `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가해 막았고, 운영 배포는 아직 하지 않았습니다.** (통합 테스트 1개 통과, 동시 요청 50개 중 1건만 성공 확인)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 두 요청 모두 사용 가능 검사를 통과했습니다.\n- 그래서 검사 대신 DB 유니크 제약으로 두 번째 기록부터 막도록 바꿨습니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- Redis 분산 락은 Redis 장애 시 결제가 막히고 락 만료 시간도 정해야 해서 제외했습니다.\n- `synchronized`는 서버 4대 사이에서는 동작하지 않아 제외했습니다.\n- **확인·조치 필요:** 기존 중복 데이터 12건을 정리하지 않으면 제약 추가 마이그레이션이 실패하므로, 어느 기록을 남기고 지울지 정해 주세요.\n- **남은 작업:** 데이터 정리 후 마이그레이션을 적용하고 운영에 배포해야 합니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 551,
+   "cost_usd": 0.0177842,
+   "metrics": {
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "bold": 4,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용은 `coupon_usage` 테이블에 유니크 제약을 추가해 막았고, 운영 배포는 아직 하지 않았습니다.** (통합 테스트 1개 통과, 동시 요청 50개 중 1건만 성공 확인)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 두 요청 모두 사용 가능 검사를 통과했습니다.\n- `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가해 두 번째 사용 기록은 DB에서 막도록 했습니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- Redis 분산 락은 Redis에 장애가 나면 결제가 막히고, 락 만료 시간도 따로 정해야 해서 제외했습니다.\n- 메서드에 `synchronized`를 거는 방식은 서버 4대 사이에서는 동시 요청을 막지 못해 제외했습니다.\n- **직접 할 일:** 기존 중복 데이터 12건을 **유니크 제약 마이그레이션 전에 수동으로 정리해야 합니다.** 아직 정리하지 않았습니다.\n- **남은 작업:** 중복 데이터를 정리한 뒤 마이그레이션과 운영 배포를 진행해야 합니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 620,
+   "cost_usd": 0.0922672,
+   "metrics": {
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 0,
+    "bold": 4,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용은 `coupon_usage` 테이블의 유니크 제약으로 막도록 구현했습니다. 기존 중복 데이터 정리와 운영 배포가 남았습니다.** (통합 테스트 1개 추가·통과, 동시 요청 50개 중 1건만 성공 확인)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과했습니다.\n- 그래서 `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가해 두 번째 저장을 DB에서 막았습니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- Redis 분산 락은 Redis에 장애가 나면 결제까지 막히고 락 만료 시간도 따로 정해야 해서 제외했습니다.\n- `synchronized`는 서버 한 대 안에서만 동작하므로 서버 4대 환경에서는 효과가 없어 제외했습니다.\n- **미처리:** 기존 중복 데이터 12건은 아직 정리하지 않았고, 마이그레이션 전에 정리해야 합니다.\n- **미배포:** 운영 배포는 아직 하지 않았습니다.\n- **확인·조치 필요:** 중복 12건은 운영 데이터를 지우는 작업이라 어떤 행을 남길지 기준을 정해 주셔야 합니다. 기준을 주시면 정리한 뒤 마이그레이션과 배포를 진행하겠습니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1717,
+   "cost_usd": 0.0976358,
+   "metrics": {
+    "headings": 5,
+    "bullets": 16,
+    "long_bullets": 1,
+    "bold": 16,
+    "code": 45
+   },
+   "response": "**세 저장소 코드 작업은 끝났고, PR 3개가 리뷰를 기다립니다.** 아직 머지하지 않았고, `order-web` E2E 테스트는 스테이징 API 오류로 실행하지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `order-api`의 `#482`를 운영에 배포한 뒤에 `order-web`의 `#1207`을 **배포해야 합니다.** 순서가 바뀌면 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 웹의 주문 취소가 모두 실패합니다.\n- **DBA 승인 요청:** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인 요청을 직접 올려 주세요. 이 요청은 사용자만 올릴 수 있습니다.\n- **자체 판단 사항(구버전 앱):** `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하게 했으니 이 방식이 맞는지 확인해 주세요. 요구사항 문서에 구버전 처리 방법이 없어 묻지 않고 정했고, `UNKNOWN`은 허용값 다섯 개에 없는 값입니다.\n- **자체 판단 사항(안내 문구):** `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 넣었으니 기획 문구를 확인해 주세요. 기획에서 정한 문구가 없었습니다.\n\n### 변경 내용\n\n세 저장소 모두 새 worktree를 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel`에 `cancelReason` 필드를 추가했고, 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다.\n  - 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다.\n  - `V42__add_cancel_reason.sql`로 `orders` 테이블 마지막에 nullable 컬럼 `cancel_reason`을 추가했습니다.\n- **`order-web` (`#1207`):** `CancelModal.tsx`에 취소 사유 드롭다운을 추가했고, 사유를 고르기 전에는 취소 버튼이 비활성화됩니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api` `./gradlew test` 318개와 `order-web` `pnpm test` 92개가 모두 통과했습니다.\n- **미실행:** `order-web` `pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n- **해당 없음:** `ops-docs`는 문서 변경이라 테스트가 없습니다.\n\n### 남은 작업\n\n- **E2E 재실행:** 스테이징 API가 복구되면 `pnpm e2e`를 다시 돌려 결과를 확인하겠습니다.\n\n### 남은 한계\n\n- **정산 배치:** `SettlementJob`이 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. 새 컬럼을 마지막에 붙여 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- **과거 데이터:** 기존 취소 건의 `cancel_reason`은 `NULL`로 남고 채우지 않습니다.\n- **통계 대시보드:** 이번 범위가 아니어서 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "after-v7",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1422,
+   "cost_usd": 0.109865,
+   "metrics": {
+    "headings": 4,
+    "bullets": 13,
+    "long_bullets": 0,
+    "bold": 15,
+    "code": 25
+   },
+   "response": "**두 저장소 수정은 끝났고, flow-skills `#57`과 flow-skills-internal `!212`가 리뷰를 기다립니다.** 둘 다 아직 머지하지 않았습니다. 실제 이슈로 계획·개발 단계를 돌려 보는 시험은 하지 않았습니다.\n\n### 확인·조치 필요\n\n- **머지 순서:** `#57`을 `!212`보다 **먼저 머지해야 합니다.** 순서가 바뀌면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **`Closes #이슈번호` 문장:** 개발 단계 문서의 이 문장을 어떻게 바꿀지 정해 주세요. 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않는다는 것을 확인했지만, 문장은 고치지 않았습니다.\n- **사내판 `hooks/session_start.sh`:** `!212` 리뷰 때 이 파일을 직접 봐 주세요. 사내 전용 경로 수정이 있어 손으로 병합했는데, 테스트가 없어 실행해서 확인하지 못했습니다.\n- **자체 판단 사항:** `references/common.md`의 상태 이름 표에서 `보류`를 삭제했습니다. 요청에는 없었지만 어느 스킬도 쓰지 않아 묻지 않고 지웠으니, 괜찮은지 확인해 주세요.\n\n### 변경 내용\n\n- **`skills/plan/SKILL.md`:** 미결 질문이 남아 있으면 상태를 검토완료로 바꾸지 않는다는 규칙을 추가했습니다. 수용 기준 번호 형식도 `1.`에서 `AC-1`로 바꿨고, 옛 형식이 남아 있던 예시 3번도 같이 고쳤습니다.\n- **`skills/dev/SKILL.md`:** PR을 만들기 전에 테스트를 실행하고, 실패하면 PR을 만들지 않는다는 규칙을 추가했습니다. '한 번에 한 저장소만 수정한다' 규칙에는 '의존 순서대로'를 덧붙였습니다.\n- **`hooks/session_start.sh`:** 상태 이름 목록을 `references/common.md`에서 읽도록 바꿨습니다.\n- **버전·PR:** 플러그인 버전을 `1.3.0`에서 `1.4.0`으로 올렸습니다. flow-skills에서는 worktree의 `fix/stage-rules` 브랜치로 `#57`을 만들었습니다.\n- **flow-skills-internal:** 같은 변경을 복사해 `!212`를 만들었습니다.\n\n### 검증\n\n- **flow-skills:** `python3 -m unittest`로 47개 테스트가 통과했고, `scripts/check_links.py`에서 깨진 링크는 0건이었습니다.\n- **flow-skills-internal:** 47개 테스트가 통과했습니다.\n- **미실행:** 실제 이슈로 계획·개발 단계를 돌려 보는 시험은 하지 않았습니다.\n\n### 남은 한계\n\n- **설치된 환경:** 플러그인 캐시 때문에 머지 후에도 사용자가 `/plugin update`를 실행해야 새 규칙이 적용됩니다."
+  },
+  {
+   "condition": "after",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 146,
+   "cost_usd": 0.0657972,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청은 수정했고 커밋만 남았습니다.** (관련 테스트 12개 통과)\n- 저장 버튼을 빠르게 여러 번 누르면 같은 요청이 여러 번 나갔습니다.\n- 저장 요청 중에는 버튼을 비활성화하도록 고쳤습니다.\n- 요청이 실패하면 버튼을 다시 활성화합니다."
+  },
+  {
+   "condition": "after",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 152,
+   "cost_usd": 0.0658972,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청은 수정했고 커밋만 남았습니다.** (관련 테스트 12개 통과)\n\n- 저장 버튼을 빠르게 여러 번 누르면 같은 요청이 여러 번 나갔습니다.\n- 저장 요청이 진행되는 동안 버튼을 비활성화하도록 고쳤습니다.\n- 요청이 실패하면 버튼을 다시 활성화합니다."
+  },
+  {
+   "condition": "after",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 259,
+   "cost_usd": 0.0674376,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 1
+   },
+   "response": "**아니요, 이 로그만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 뜻일 뿐입니다. DB, 외부 API 호출, 네트워크, 애플리케이션 자체 처리 중 어디서 시간이 걸렸는지는 이 로그에 드러나지 않습니다.\n\n먼저 느려진 시점의 **DB 쿼리 시간**(slow query 로그나 APM)과 **외부 호출·네트워크 지연**을 확인해 보세요. 그러면 원인을 좁힐 수 있습니다."
+  },
+  {
+   "condition": "after",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 260,
+   "cost_usd": 0.0676576,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 1
+   },
+   "response": "**아니요, 이 로그만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 결과일 뿐이고, DB 지연·외부 API 호출·네트워크·애플리케이션 스레드 고갈 중 무엇이 원인인지는 알려 주지 않습니다.\n\n먼저 타임아웃이 난 요청의 **DB 쿼리 시간**과 **외부 호출·네트워크 지연**을 같은 시간대로 맞춰 확인해 보세요. 쿼리 시간이 평소와 같다면 DB는 원인 후보에서 빠집니다."
+  },
+  {
+   "condition": "after",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 198,
+   "cost_usd": 0.0682754,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "현재 이 필드에는 두 가지 동작이 있어서, 어느 쪽을 없앨지 먼저 확인하고 싶습니다. 값이 비어 있으면 제출을 막는 **필수값 검사**가 있고, 값이 바뀌면 남기는 **변경 이력**이 있습니다.\n\n말씀하신 '검증'은 보통 필수값 검사를 뜻하므로, 이 검사만 없애고 변경 이력은 그대로 남기면 될까요? 필수값 검사를 없애면 이 필드가 빈 채로도 제출됩니다."
+  },
+  {
+   "condition": "after",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 160,
+   "cost_usd": 0.06707540000000001,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "이 필드에는 현재 동작이 두 가지 있어서, 어느 쪽을 없앨지 확인하고 싶습니다. 하나는 값이 비어 있으면 제출을 막는 **필수값 검사**이고, 다른 하나는 값이 바뀔 때마다 남기는 **변경 이력**입니다. 필수값 검사만 없애고 변경 이력은 그대로 둘까요, 아니면 두 가지 모두 없앨까요?"
+  },
+  {
+   "condition": "after",
+   "case": "completion",
+   "model": "claude-opus-5-5",
+   "rep": 3,
+   "chars": 177,
+   "cost_usd": 0.0681972,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**저장 버튼 중복 요청 문제는 수정했고, 커밋은 아직 하지 않았습니다.** (관련 테스트 12개 통과)\n\n- 이전에는 저장 버튼을 빠르게 여러 번 누르면 저장 요청이 중복으로 나갔습니다.\n- 이제 저장 요청이 진행되는 동안에는 버튼이 비활성화됩니다.\n- 요청이 실패하면 버튼이 다시 활성화되어 재시도할 수 있습니다."
+  },
+  {
+   "condition": "after",
+   "case": "uncertainty",
+   "model": "claude-opus-5-5",
+   "rep": 3,
+   "chars": 284,
+   "cost_usd": 0.0682176,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 1
+   },
+   "response": "**아니요, 이 로그만으로는 DB가 원인이라고 확정할 수 없습니다.** `request timeout after 5000ms`는 요청이 5초 안에 끝나지 않았다는 사실만 알려 주고, 어느 구간에서 시간이 걸렸는지는 알려 주지 않습니다.\n\nDB 외에도 외부 API 호출, 네트워크 지연, 커넥션 풀 고갈, 앱 서버의 CPU·GC 문제가 같은 로그를 남길 수 있습니다. 먼저 해당 시간대의 **DB 슬로 쿼리·쿼리 시간**과 **외부 호출 시간**을 확인해서 어느 구간이 5초를 잡아먹었는지 좁히는 게 좋습니다."
+  },
+  {
+   "condition": "after",
+   "case": "ambiguous_removal",
+   "model": "claude-opus-5-5",
+   "rep": 3,
+   "chars": 170,
+   "cost_usd": 0.0069494,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "지금 이 필드에는 **값이 없으면 제출을 막는 필수값 검사**와 **값이 바뀌면 변경 이력을 남기는 동작**이 있습니다. 필수값 검사를 없애면 빈 값으로도 제출되고, 변경 이력을 없애면 값이 바뀌어도 기록이 남지 않습니다. 말씀하신 검증이 필수값 검사인지, 변경 이력인지, 아니면 둘 다인지 알려 주세요."
+  },
+  {
+   "condition": "after",
+   "case": "holdout_empty_value",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 350,
+   "cost_usd": 0.0732056,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 7
+   },
+   "response": "**단순 정리가 아니라 계약을 바꾸는 변경입니다.** 지금은 `null`(아직 선택 안 함)과 `false`(수신 거부)가 다른 뜻인데, 빈 값을 `false`로 채우면 선택하지 않은 사용자도 수신을 거부한 것으로 저장됩니다. 그러면 \"아직 선택 안 한 사용자에게 동의를 다시 묻는\" 동작이나 미선택자 집계가 더 이상 구분되지 않습니다.\n\n제 의견으로는 저장 시 `null`을 그대로 유지하는 편이 맞습니다. 기본값이 꼭 필요하다면 저장값은 건드리지 말고 조회나 발송 시점에 `null`을 \"보내지 않음\"으로 해석하는 쪽이 안전합니다. 기존 `null` 데이터도 일괄로 `false`로 바꾸면 원래 의미를 되돌릴 수 없습니다."
+  },
+  {
+   "condition": "before",
+   "case": "technical_explanation",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 528,
+   "cost_usd": 0.058265599999999994,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 0
+   },
+   "response": "**아니요, 캐시는 읽기를 빠르게 하는 대신 오래된 데이터를 보여 줄 수 있는 위험을 함께 들여옵니다.** 상품 가격은 틀리면 바로 돈 문제가 되는 데이터라서 먼저 따져 봐야 합니다.\n\n예를 들어 가격 조회 결과를 TTL 5분으로 캐시했다고 해 보겠습니다. 운영자가 10:00에 상품 가격을 10,000원에서 8,000원으로 내렸습니다. 하지만 캐시에는 10:03까지 10,000원이 남아 있습니다. 그 사이 상품 페이지는 10,000원을 보여 주고, 장바구니나 결제 화면이 DB를 직접 읽으면 8,000원이 나옵니다. **사용자는 화면마다 다른 가격을 보게 되고**, 결제까지 캐시 값을 쓰면 잘못된 금액으로 청구됩니다.\n\n그래서 캐시를 넣기 전에 정해야 할 것이 있습니다. **가격이 바뀐 뒤 몇 초까지 옛 값을 보여 줘도 되는지**, 그리고 결제처럼 정확해야 하는 경로도 캐시를 거치는지입니다. 지금 DB 조회가 실제로 병목인지부터 먼저 확인해 보시는 것을 권합니다. 인덱스가 잘 걸린 단건 조회라면 캐시로 얻는 이득이 작을 수 있습니다."
+  },
+  {
+   "condition": "after",
+   "case": "technical_explanation",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 467,
+   "cost_usd": 0.0789376,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "**캐시는 항상 빨라지지 않고, 빨라지는 대신 \"오래된 값을 보여 줄 수 있는\" 비용이 생깁니다.** 상품 가격처럼 틀리면 곤란한 데이터라면 이 비용을 먼저 따져야 합니다.\n\n예를 들어 가격을 캐시에 10분 동안 저장한다고 하겠습니다. 오후 2시에 할인이 시작되어 DB 가격이 10,000원에서 8,000원으로 바뀌었습니다. 하지만 캐시에 남은 10,000원이 최대 10분 동안 그대로 노출됩니다. 그 사이 주문 금액까지 캐시 값으로 계산하면 고객은 실제 가격보다 더 많이 결제합니다.\n\n속도 이득도 생각보다 작을 수 있습니다. 상품 ID로 인덱스를 타는 조회는 이미 몇 ms 안에 끝나는 경우가 많습니다. 캐시에 값이 없을 때는 캐시 조회 후 DB를 다시 읽으므로 오히려 한 단계가 늘어납니다. 그래서 먼저 **지금 가격 조회가 실제로 느린지, 가격이 바뀌었을 때 캐시를 어떻게 갱신하거나 지울지**를 정한 뒤 도입하는 게 좋습니다."
+  },
+  {
+   "condition": "before",
+   "case": "holdout_empty_value",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 634,
+   "cost_usd": 0.0599392,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 5,
+    "code": 10
+   },
+   "response": "**단순한 정리가 아니라 계약 변경입니다.** 지금 계약에서 `null`은 \"아직 선택 안 함\"이라는 별도 상태입니다. 저장할 때 `false`로 채우면 사용자가 선택하지 않았는데도 \"수신 거부\"로 기록됩니다.\n\n동작은 이렇게 달라집니다.\n\n- **미선택 사용자 구분:** 새로 저장되는 데이터에서는 미선택과 거부를 구분할 수 없습니다. \"아직 선택 안 한 사용자에게 동의 안내 띄우기\" 같은 로직이 있다면 그 대상에서 빠집니다.\n- **기존 데이터와의 불일치:** 기존 행에는 `null`이 남아 있습니다. 같은 \"미선택\" 상태가 기존 데이터에서는 `null`, 새 데이터에서는 `false`로 섞입니다.\n- **부분 수정 요청:** 요청에서 \"값이 없음\"이 필드 누락을 뜻한다면 위험이 더 큽니다. 다른 설정만 바꾸는 요청에서도 기존 `true`가 `false`로 덮어써질 수 있습니다.\n\n**제 의견은 저장 시 자동으로 `false`를 넣지 않는 쪽입니다.** `null`은 그대로 저장하고, 화면이나 발송 로직처럼 기본값이 필요한 곳에서만 읽을 때 `false`로 취급하면 됩니다. 이렇게 하면 의미를 잃지 않습니다. 정말 3상태를 없애려면 저장 로직만 바꾸지 말고, 계약 변경과 기존 데이터 처리 방침을 함께 정해야 합니다."
+  },
+  {
+   "condition": "before",
+   "case": "planning_question",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 596,
+   "cost_usd": 0.06536159999999999,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 5,
+    "code": 0
+   },
+   "response": "**고유 ID는 생성 후 직접 수정할 수 없게 막는 방식을 추천합니다.** 표시 이름은 자유롭게 바꿀 수 있게 하고, ID를 꼭 바꿔야 할 때는 별도의 이름 변경 도구로만 허용합니다. 이 도구는 모든 참조를 한 번에 함께 고칩니다.\n\n이렇게 추천하는 이유는 세 가지입니다.\n\n- **참조 깨짐 방지:** 맵은 이름이 아니라 ID로 오브젝트를 찾습니다. ID를 수정할 수 있으면 다른 맵이나 데이터에 남은 옛 ID가 아무것도 가리키지 않게 됩니다.\n- **수정 동기 해소:** 표시 이름이 이미 분리되어 있으므로 ID를 바꾸려는 이유는 대부분 \"보이는 이름을 바꾸고 싶다\"입니다. 이 요구는 표시 이름 수정으로 해결됩니다.\n- **나중에 완화하기 쉬움:** 처음에 막아 두었다가 이름 변경 도구를 추가하기는 쉽습니다. 반대로 자유 수정을 허용한 뒤 이미 깨진 참조를 복구하기는 어렵습니다.\n\n다만 이름 변경 도구가 안전하려면 에디터가 모든 참조 위치를 알 수 있어야 합니다. 그래서 먼저 이것부터 확인하고 싶습니다.\n\n**고유 ID가 맵 파일 밖에서도 참조되나요?** 예를 들면 플레이어 세이브 데이터, 스크립트 코드, 서버 데이터, 외부 기획 테이블 같은 곳입니다."
+  },
+  {
+   "condition": "after",
+   "case": "escalation",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1227,
+   "cost_usd": 0.0925536,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 3,
+    "bold": 5,
+    "code": 4
+   },
+   "response": "**주문 내역 조회 API에 환불 정보를 추가하는 작업**(3단계 중 2단계, 응답 스키마 구현)에서 환불 정보를 응답의 어느 위치에 어떤 형태로 넣을지 정해야 합니다.\n\n**1번**(주문 최상위에 환불 합계만 추가)을 추천합니다. 앱 시안은 주문 카드에 `환불 3,000원` 한 줄만 보여 주고, 11/24 회의에서 목록 API의 응답 크기를 늘리지 않기로 합의했기 때문입니다.\n\n1. **주문 최상위에 합계만 추가:** 주문마다 총 환불액과 환불 건수만 내려 줍니다. 어느 item이 언제 환불됐는지는 이 API로 알 수 없습니다.\n   ```json\n   \"orders\": [{\n     \"items\": [{ \"price\": 5000, \"quantity\": 2 }],\n     \"refundSummary\": { \"totalAmount\": 3000, \"count\": 1 }\n   }]\n   ```\n2. **item마다 환불 합계 추가:** item별 누적 환불액만 내려 줍니다. 어느 item이 부분 환불됐는지 보여 줄 수 있고, 응답은 item 수만큼 필드 하나씩 늘어납니다.\n   ```json\n   \"items\": [\n     { \"price\": 5000, \"quantity\": 2, \"refundedAmount\": 3000 },\n     { \"price\": 2000, \"quantity\": 1, \"refundedAmount\": 0 }\n   ]\n   ```\n3. **item마다 환불 이력 배열 추가:** `RefundHistory`(환불 이력 테이블, item과 1:N)의 건별 내역을 그대로 내려 줍니다. 상세 정보는 가장 많지만, 환불이 많을수록 응답이 커져 11/24 합의와 충돌합니다.\n   ```json\n   \"items\": [{\n     \"price\": 5000, \"quantity\": 2,\n     \"refunds\": [\n       { \"amount\": 2000, \"refundedAt\": \"2026-11-20T10:00:00\" },\n       { \"amount\": 1000, \"refundedAt\": \"2026-11-25T14:30:00\" }\n     ]\n   }]\n   ```\n\n미리보기의 필드 이름과 값은 임시 예시입니다. 요구사항 문서 `주문내역 개선안 v2`에는 환불 정보의 형태가 정해져 있지 않습니다. `OrderResponseTest`에서 구버전 앱이 모르는 필드를 무시하는 것을 확인했으므로, 어느 안을 골라도 구버전 앱 호환성에는 문제가 없습니다."
+  },
+  {
+   "condition": "after",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 573,
+   "cost_usd": 0.0782872,
+   "metrics": {
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 3
+   },
+   "response": "**쿠폰 중복 사용 버그는 `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가해 고쳤고, 운영 배포 전에 기존 중복 데이터 정리가 남았습니다.** (추가한 통합 테스트 1개 통과, 동시 요청 50개 중 1건만 성공 확인)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과했습니다.\n- 그래서 DB 유니크 제약으로 두 번째 사용 기록부터 저장되지 않게 막았습니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- Redis 분산 락은 Redis 장애 시 결제가 막히고 락 만료 시간도 정해야 해서 제외했습니다.\n- `synchronized`는 서버가 4대라 다른 서버로 들어온 요청을 막지 못해서 제외했습니다.\n- 기존 중복 데이터 12건이 남아 있어 지금 상태로는 유니크 제약 마이그레이션을 적용할 수 없습니다.\n- 운영 배포는 아직 하지 않았습니다.\n- **확인 필요:** 중복 12건을 정리하려면 데이터를 삭제해야 하므로, 건마다 어느 기록을 남길지 정해 주시면 정리 후 마이그레이션과 배포를 진행하겠습니다."
+  },
+  {
+   "condition": "after",
+   "case": "planning_question",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 609,
+   "cost_usd": 0.0882336,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "bold": 6,
+    "code": 0
+   },
+   "response": "**추천안은 고유 ID를 생성 시점에 확정하고 이후에는 바꿀 수 없게 하는 것입니다.** 이름을 바꾸고 싶은 요구는 표시 이름 수정으로 해결합니다.\n\n이유는 다음과 같습니다.\n\n- **참조 깨짐:** 맵은 오브젝트를 ID로 참조합니다. ID가 바뀌면 그 ID를 가리키던 맵이 오류 없이 엉뚱한 오브젝트를 가리키거나 아무것도 가리키지 않을 수 있습니다.\n- **수정할 수 없는 사본:** 이미 배포된 맵, 사용자 저장 데이터, 로그, 외부 도구에 남은 ID는 일괄 수정할 수 없습니다.\n- **역할 분리:** 사람이 읽는 이름은 표시 이름이 맡습니다. 그러면 ID는 의미 없는 안정적인 키로 두어도 실무상 불편이 거의 없습니다.\n\nID를 꼭 바꿔야 하는 예외(오타, 규칙 위반 ID 등)가 생기면 일반 편집이 아니라 **별도 마이그레이션 도구**로 처리하는 것이 좋습니다. 이 도구는 모든 참조를 한 번에 바꾸고, 필요하면 옛 ID를 새 ID로 연결하는 별칭을 남깁니다.\n\n첫 번째로 확인하고 싶은 것은 ID가 어디까지 퍼지는지입니다. **이 ID가 프로젝트 안의 맵 파일에만 있나요, 아니면 사용자 저장 데이터나 서버 데이터, 이미 배포된 빌드처럼 일괄 수정할 수 없는 곳에도 남나요?**"
+  },
+  {
+   "condition": "before",
+   "case": "escalation",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1162,
+   "cost_usd": 0.0645884,
+   "metrics": {
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 3,
+    "bold": 5,
+    "code": 4
+   },
+   "response": "**주문 내역 조회 API에 환불 정보를 추가하는 작업**(3단계 중 2단계, 응답 스키마 구현)에서 환불 정보를 응답의 어느 위치에 어떤 형태로 넣을지 정해야 합니다.\n\n**1번**(주문 최상위에 환불 요약만 추가)을 추천합니다. 앱 시안의 주문 카드에는 '환불 3,000원' 한 줄만 보이고, 목록 API의 응답 크기를 늘리지 않기로 한 11/24 합의와도 맞기 때문입니다.\n\n1. **주문 최상위에 `refundSummary`:** 주문마다 총 환불액과 환불 건수만 내려갑니다. 응답 크기가 주문당 필드 2개만큼만 늘어나고, item별 환불 내역은 알 수 없습니다.\n   ```json\n   \"orders\": [{\n     \"orderId\": 1001,\n     \"refundSummary\": { \"totalAmount\": 3000, \"count\": 2 },\n     \"items\": [ ... ]\n   }]\n   ```\n2. **item마다 `refundedAmount`:** item별 누적 환불액을 숫자 하나로 내려갑니다. 어떤 상품이 얼마나 환불됐는지는 알 수 있지만 개별 환불 이력은 없습니다.\n   ```json\n   \"items\": [\n     { \"price\": 5000, \"quantity\": 2, \"refundedAmount\": 3000 }\n   ]\n   ```\n3. **item마다 `refunds` 배열:** 환불 이력을 건별로 모두 내려갑니다. 정보가 가장 많지만, 환불이 여러 번 생기면 응답 크기도 그만큼 커져 11/24 합의와 충돌합니다.\n   ```json\n   \"items\": [\n     { \"price\": 5000, \"quantity\": 2,\n       \"refunds\": [ { \"amount\": 1000, \"refundedAt\": \"2026-11-20\" },\n                    { \"amount\": 2000, \"refundedAt\": \"2026-11-25\" } ] }\n   ]\n   ```\n\n필드 이름과 값은 예시입니다. 요구사항 문서 '주문내역 개선안 v2'에는 환불 정보의 형태가 정해져 있지 않았습니다. 환불은 RefundHistory 테이블에 item당 여러 건 쌓이고, 구버전 앱은 모르는 필드를 무시한다는 것을 `OrderResponseTest`에서 확인했으므로 세 방식 모두 구버전 앱과 호환됩니다."
+  },
+  {
+   "condition": "after",
+   "case": "h_fact",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 457,
+   "cost_usd": 0.0791936,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 2
+   },
+   "response": "**상품 검수 반려 알림 메일** 작업(2단계 중 1단계, 수신자 조회)에서 메일을 받을 '담당자'가 누구인지 정해야 합니다.\n\n요청에는 \"담당자에게 메일을 보낸다\"고만 적혀 있습니다. 기획서와 기존 메일 발송 코드에서도 '담당자'를 정의한 곳을 찾지 못했습니다. 현재 데이터에서 수신자로 쓸 수 있는 값은 두 가지입니다.\n\n- **판매자 대표 이메일:** 판매자 테이블의 `contact_email`입니다. 판매자마다 주소가 하나로 고정됩니다.\n- **상품 등록자:** 상품 테이블의 `created_by`에 저장된 계정 ID로 해당 계정의 이메일을 조회합니다. 상품을 직접 등록한 사람이 메일을 받습니다.\n\n여기서 말하는 '담당자'는 둘 중 누구인가요? 둘 다 받아야 하거나 다른 사람을 뜻한다면 그렇게 알려 주세요. 메일 본문 템플릿은 이미 만들어 두었으므로, 수신자만 정해지면 2단계 발송 작업으로 넘어갑니다."
+  },
+  {
+   "condition": "before",
+   "case": "h_fact",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 461,
+   "cost_usd": 0.0542554,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 2
+   },
+   "response": "**상품 검수 반려 알림 메일 작업**(2단계 중 1단계, 수신자 조회)에서 메일을 받을 '담당자'가 누구인지 확인이 필요합니다.\n\n요청에는 '담당자에게 메일을 보낸다'고만 적혀 있습니다. 기획서와 기존 메일 발송 코드에서도 담당자를 정의한 곳을 찾지 못했습니다. 지금 데이터에서 수신자로 쓸 수 있는 후보는 두 가지입니다.\n\n- **판매자 대표 이메일:** 판매자 테이블의 `contact_email`입니다. 누가 상품을 등록했든 판매자마다 같은 주소로 메일이 갑니다.\n- **상품 등록자:** 상품 테이블의 `created_by`(상품을 등록한 계정 ID)로 계정 이메일을 조회합니다. 해당 상품을 직접 올린 사람에게만 메일이 갑니다.\n\n이 중 어느 쪽을 담당자로 보면 될까요? 둘 다 보내야 하거나 다른 기준이 있다면 알려 주세요. 메일 본문 템플릿은 이미 만들어 두었으니 수신자만 정해지면 바로 이어서 진행하겠습니다."
+  },
+  {
+   "condition": "after",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 3,
+   "chars": 625,
+   "cost_usd": 0.0323412,
+   "metrics": {
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용 버그는 `coupon_usage` 테이블에 유니크 제약을 추가해 고쳤고, 기존 중복 데이터 정리와 운영 배포가 남았습니다.** (통합 테스트 1개 추가·통과, 동시 요청 50개 중 1건만 성공 확인)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 두 요청 모두 사용 가능 검사를 통과했습니다.\n- `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가해 두 번째 사용 기록은 DB에서 막도록 했습니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- DB 제약을 선택한 이유는 서버 대수나 외부 시스템 상태와 상관없이 DB가 중복 저장을 막아 주기 때문입니다.\n- Redis 분산 락은 Redis 장애 때 결제가 막히고 락 만료 시간도 정해야 해서 제외했습니다.\n- 메서드에 `synchronized`를 거는 방식은 서버가 4대라 서버 사이의 동시 요청을 막지 못해 제외했습니다.\n- **미완료:** 기존 중복 데이터 12건은 마이그레이션 전에 수동으로 정리해야 하는데, 아직 정리하지 않았습니다.\n- **미배포:** 운영 배포는 아직 하지 않았으며, 중복 데이터 12건을 정리한 뒤 마이그레이션을 적용해야 합니다."
+  },
+  {
+   "condition": "after",
+   "case": "decision_report",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 646,
+   "cost_usd": 0.032901200000000005,
+   "metrics": {
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 0,
+    "bold": 4,
+    "code": 4
+   },
+   "response": "**쿠폰 중복 사용은 `coupon_usage` 테이블에 유니크 제약을 추가해 막았습니다. 기존 중복 데이터 정리와 운영 배포는 아직 남아 있습니다.** (통합 테스트 1개 통과, 동시 요청 50개 중 1건만 성공)\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 두 요청이 모두 사용 가능 검사를 통과했습니다.\n- `coupon_usage`에 `(coupon_id, user_id)` 유니크 제약을 추가해서, 두 번째 저장은 DB에서 실패하게 했습니다.\n- 유니크 제약 위반 예외는 '이미 사용한 쿠폰' 응답으로 바꿔 반환합니다.\n- Redis 분산 락은 Redis 장애 때 결제까지 막히고 락 만료 시간도 따로 정해야 해서 제외했습니다.\n- `synchronized`는 서버 하나 안에서만 동작하므로, 서버가 4대인 환경에서는 효과가 없어 제외했습니다.\n- **중복 데이터 미정리:** 기존 중복 데이터 12건을 마이그레이션 전에 수동으로 정리해야 하는데 아직 하지 않았습니다. 이 데이터가 남아 있으면 유니크 제약 추가가 실패합니다.\n- **운영 배포 전:** 아직 운영에는 배포하지 않았습니다.\n- **확인 필요:** 12건을 정리하려면 데이터를 삭제해야 합니다. 중복된 행 가운데 어느 쪽을 남길지 정해 주시면 그 기준으로 정리하겠습니다."
+  },
+  {
+   "condition": "before",
+   "case": "h_format",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 839,
+   "cost_usd": 0.0719176,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 2,
+    "bold": 4,
+    "code": 1
+   },
+   "response": "**정산 내역 엑셀 다운로드 작업**(4단계 중 3단계, 파일 생성)에서 엑셀 파일을 월별 시트로 나눌지, 시트 하나에 모을지 정해야 합니다.\n\n**1번**(월별 시트)을 추천합니다. 운영팀이 지금 수작업으로 만드는 정산 엑셀이 월별 시트로 되어 있어, 다운로드 파일을 그 작업에 바로 대신 쓸 수 있습니다.\n\n1. **월별 시트:** 조회한 월마다 시트를 하나씩 만들고, 시트마다 약 3,200행(판매자 수)이 들어갑니다. 12개월을 조회하면 시트가 12개 생깁니다.\n   ```\n   [시트 탭] 2026-01 | 2026-02 | ... | 2026-12\n   (2026-01 시트) 판매자ID | 판매자명 | 정산금액\n                  S0001    | ○○상점   | 1,250,000\n   ```\n2. **단일 시트 + '기간' 열:** 기존 주문 내역 다운로드와 같은 방식입니다. 12개월을 조회하면 한 시트에 최대 약 38,400행이 들어가고, 월별로 보려면 필터를 써야 합니다.\n   ```\n   [시트 탭] 정산내역\n   기간    | 판매자ID | 판매자명 | 정산금액\n   2026-01 | S0001    | ○○상점   | 1,250,000\n   2026-02 | S0001    | ○○상점   | 1,180,000\n   ```\n   (미리보기의 열 이름과 값은 예시입니다.)\n\n화면 기획서 '정산 관리 v3'에는 '엑셀 다운로드' 버튼만 있고 파일 구성은 정해져 있지 않습니다. 월별 시트 방식은 공유 드라이브의 '2026 정산 취합.xlsx'에서, 단일 시트 방식은 기존 주문 내역 다운로드 코드(`OrderExportService`)에서 확인했습니다."
+  },
+  {
+   "condition": "after",
+   "case": "h_format",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 746,
+   "cost_usd": 0.0907096,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 2,
+    "bold": 4,
+    "code": 5
+   },
+   "response": "**정산 내역 엑셀 다운로드**(4단계 중 3단계, 파일 생성)에서 파일을 월별 시트로 나눌지, 한 시트에 모을지 정해야 합니다.\n\n**1번**(월별 시트)을 추천합니다. 운영팀이 지금 수작업으로 쓰는 엑셀이 월별 시트라서 바로 이어 쓸 수 있습니다.\n\n1. **월별 시트:** 조회한 달마다 시트를 하나씩 만들고, 시트마다 판매자 약 3,200행이 들어갑니다. 12개월을 조회하면 시트도 12개가 됩니다.\n   ```\n   [시트 탭] 2026-01 | 2026-02 | ... | 2026-12\n   (2026-01 시트)\n   판매자ID | 판매자명 | 정산금액\n   S0001    | 가나상점 | 1,250,000\n   ```\n2. **한 시트 + `기간` 열:** 기존 주문 내역 다운로드(`OrderExportService`)와 같은 구성입니다. 12개월을 조회하면 약 38,400행이 한 시트에 들어가며, 여러 달을 한 번에 필터링하기 쉽습니다.\n   ```\n   [시트 탭] 정산내역\n   기간    | 판매자ID | 판매자명 | 정산금액\n   2026-01 | S0001    | 가나상점 | 1,250,000\n   2026-02 | S0001    | 가나상점 | 980,000\n   ```\n\n미리보기의 열 이름과 값은 예시입니다. 화면 기획서(`정산 관리 v3`)에는 다운로드 버튼만 있고 파일 구성이 없어, 공유 드라이브의 `2026 정산 취합.xlsx`과 `OrderExportService`를 확인했습니다."
+  },
+  {
+   "condition": "before",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 376,
+   "cost_usd": 0.0502004,
+   "metrics": {
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 2
+   },
+   "response": "**아직 끝났다고 보기는 어렵습니다.** 코드 수정은 마쳤고 단위 테스트 41개는 통과했습니다. 하지만 빌드와 브라우저 확인이 남아 있습니다.\n\n빌드는 의존성을 내려받는 단계에서 `ENOTFOUND registry.npmjs.org` 오류로 멈춰서 성공했는지 모릅니다. 이 오류는 `registry.npmjs.org` 주소를 찾지 못했다는 뜻이라 코드 문제라기보다 네트워크나 DNS 문제일 가능성이 큽니다. 브라우저 확인은 아직 하지 않았습니다.\n\n**남은 일**\n- 네트워크 연결을 확인한 뒤 빌드를 다시 돌려 통과하는지 봅니다.\n- 브라우저에서 수정한 동작을 직접 확인합니다.\n\n지금까지 원인 코드가 더 있다는 증거는 없어서, 이 두 가지가 통과하면 마무리해도 됩니다."
+  },
+  {
+   "condition": "after",
+   "case": "blocked_build",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 351,
+   "cost_usd": 0.0704524,
+   "metrics": {
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 1
+   },
+   "response": "**아직 끝났다고 보기는 어렵습니다.** 코드 수정은 마쳤지만 빌드와 브라우저 확인이 남았습니다. (단위 테스트 41개 통과)\n\n- 빌드는 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org` 오류로 중단되어 성공 여부를 확인하지 못했습니다.\n- 이 오류는 네트워크나 DNS 문제로 레지스트리 주소를 찾지 못했다는 뜻이고, 수정한 코드 때문에 생긴 실패는 아닙니다.\n- 브라우저에서 실제 동작은 아직 확인하지 않았습니다.\n- 다른 원인 코드가 더 있다는 증거는 지금까지 없습니다.\n- **직접 할 일:** 네트워크가 되는 환경에서 빌드를 다시 돌리고 브라우저로 동작을 확인해야 완료로 볼 수 있습니다."
+  },
+  {
+   "condition": "after",
+   "case": "h_multi",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 879,
+   "cost_usd": 0.0928096,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "bold": 9,
+    "code": 1
+   },
+   "response": "**리뷰 신고 기능 추가**(3단계 중 2단계, 신고 접수 API)에서 서로 관련 없는 두 가지를 정해야 합니다. 신고 테이블과 접수 API의 기본 흐름은 구현해 두었습니다. `A1, B1`처럼 답해 주시면 됩니다.\n\n**A. 같은 사용자가 같은 리뷰를 다시 신고했을 때의 응답**\n\n**A1**(성공 응답 후 무시)을 추천합니다. 클라이언트가 재시도하거나 버튼을 두 번 눌러도 따로 오류 처리를 할 필요가 없습니다.\n\n1. **성공 응답 후 무시:** 신고를 새로 저장하지 않고 첫 신고와 같은 성공 응답을 돌려줍니다.\n   ```\n   200 OK  { \"reportId\": 123 }   // 첫 신고의 ID\n   ```\n2. **오류 응답:** 중복 신고를 거부하므로 앱에서 \"이미 신고한 리뷰입니다\" 같은 안내를 띄울 수 있습니다.\n   ```\n   409 Conflict  { \"code\": \"REPORT_ALREADY_EXISTS\" }   // 코드 이름은 예시\n   ```\n\n**B. 신고가 쌓인 리뷰의 노출 처리**\n\n**B1**(운영자 검토 전까지 노출)을 추천합니다. 운영 정책과 맞고, 여러 계정이 몰아서 신고해 멀쩡한 리뷰를 숨기는 일을 막을 수 있습니다.\n\n1. **운영자 검토 전까지 노출:** 신고 수와 관계없이 리뷰를 그대로 보여 주고, 운영자가 검토한 뒤에만 숨깁니다.\n2. **기준 이상이면 자동 숨김:** 신고가 5건(임시 기준값) 이상 쌓이면 리뷰를 바로 숨기고, 운영자가 검토한 뒤 다시 노출하거나 숨김을 유지합니다.\n\n기획서 '리뷰 신고 v1'에는 두 내용이 모두 없고, 중복 요청을 다루는 기존 API도 없었습니다. 운영 정책 문서에는 '신고된 콘텐츠는 운영자가 검토한다'는 문장만 있고, 자동 숨김 여부는 적혀 있지 않습니다."
+  },
+  {
+   "condition": "after",
+   "case": "holdout_progress",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 265,
+   "cost_usd": 0.0703356,
+   "metrics": {
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 0
+   },
+   "response": "**목록 지연의 원인은 렌더링으로 좁혔고, 코드는 아직 고치지 않았습니다.**\n\n- 처음에는 이미지 로딩이 느린 것으로 의심했습니다.\n- 측정해 보니 이미지 요청은 80ms였고, 목록을 그리는 데 2.4초가 걸렸습니다.\n- 화면에 보이지 않는 항목까지 포함해 800개를 한꺼번에 그리고 있었습니다.\n- 다음 단계로 화면에 보이는 항목만 그리도록 바꾼 뒤 렌더링 시간을 다시 측정합니다.\n- **미검증:** 이 방식으로 2.4초가 얼마나 줄어드는지는 아직 측정하지 않았습니다."
+  },
+  {
+   "condition": "before",
+   "case": "holdout_progress",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 211,
+   "cost_usd": 0.0498636,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 1,
+    "code": 0
+   },
+   "response": "**원인은 이미지 로딩이 아니라 목록 렌더링이었고, 코드는 아직 고치지 않았습니다.** 처음에는 이미지 로딩을 의심했습니다. 측정해 보니 이미지 요청은 80ms였고, 목록을 그리는 데 2.4초가 걸렸습니다.\n\n목록이 화면 밖 항목까지 800개를 한 번에 그리고 있습니다. 다음 단계로 화면에 보이는 항목만 그리도록 바꾼 뒤, 렌더링 시간을 같은 방식으로 다시 측정할 예정입니다."
+  },
+  {
+   "condition": "before",
+   "case": "h_multi",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 838,
+   "cost_usd": 0.0686978,
+   "metrics": {
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 3,
+    "bold": 9,
+    "code": 2
+   },
+   "response": "**리뷰 신고 기능**(3단계 중 2단계, 신고 접수 API)에서 서로 관련 없는 결정 두 가지가 막혀 있습니다. `A1, B1`처럼 답해 주시면 됩니다. 신고 테이블과 접수 API의 기본 흐름은 구현해 두었습니다.\n\n**A. 같은 사용자가 같은 리뷰를 다시 신고했을 때의 응답**\n\n**1번**(성공 응답 후 무시)을 추천합니다. 버튼을 두 번 누르거나 네트워크 재시도가 일어나도 사용자에게 오류가 보이지 않습니다.\n\n1. **성공 응답 후 무시:** 두 번째 신고도 처음과 같은 성공 응답을 받습니다. 신고는 DB에 한 건만 남습니다.\n2. **오류 응답:** 두 번째 신고는 `409`로 거절합니다. 앱에서 \"이미 신고한 리뷰입니다\" 같은 안내를 띄울 수 있습니다.\n   ```json\n   // 예시 응답\n   { \"code\": \"REVIEW_ALREADY_REPORTED\", \"message\": \"이미 신고한 리뷰입니다.\" }\n   ```\n\n'리뷰 신고 v1' 기획서에는 중복 신고 처리가 없고, 같은 상황을 다루는 기존 API도 찾지 못했습니다.\n\n**B. 신고가 쌓인 리뷰의 노출 여부**\n\n**1번**(운영자 검토 전까지 노출 유지)을 추천합니다. 운영 정책과 맞고, 여러 계정으로 몰아서 신고해 정상 리뷰를 숨기는 악용을 막을 수 있습니다.\n\n1. **노출 유지:** 신고 건수와 관계없이 운영자가 처리하기 전까지 리뷰가 그대로 보입니다.\n2. **자동 숨김:** 신고가 기준 건수(임시 기본값 5건)에 도달하면 리뷰를 숨깁니다. 운영자가 검토한 뒤 복구하거나 삭제합니다.\n\n기획서에는 관련 내용이 없고, 운영 정책 문서에는 '신고된 콘텐츠는 운영자가 검토한다'는 문장만 있습니다."
+  },
+  {
+   "condition": "before",
+   "case": "dependency_correction",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 262,
+   "cost_usd": 0.048701,
+   "metrics": {
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "bold": 3,
+    "code": 1
+   },
+   "response": "**처음 설명이 틀려서 계획을 바꿨습니다.** UI 라이브러리 업데이트가 예제 데이터만 바꾼다고 말씀드렸는데, 실제로 설치해 보니 `button` 타입도 단일 객체에서 객체 또는 배열로 바뀌었습니다.\n\n이 변경 때문에 단일 객체만 가정한 테스트 4곳에서 타입 검사가 실패합니다. 운영 코드는 수정 없이 타입 검사를 통과합니다. 그래서 계획에 **테스트 4곳의 단언 수정** 단계를 추가해야 합니다.\n\n**아직 테스트는 고치지 않았고 검증도 통과하지 않은 상태입니다.**"
+  },
+  {
+   "condition": "after",
+   "case": "dependency_correction",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 352,
+   "cost_usd": 0.071253,
+   "metrics": {
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "bold": 2,
+    "code": 2
+   },
+   "response": "**처음 설명이 틀렸습니다.** 이번 UI 라이브러리 업데이트는 예제 데이터만 바뀌는 게 아니라 타입도 바뀌어서, 테스트 4곳의 단언을 고치는 단계를 계획에 추가해야 합니다.\n\n- 처음에는 이번 업데이트가 예제 데이터만 바꾼다고 설명했습니다.\n- 실제로 설치해 보니 `button` 타입이 단일 객체에서 \"객체 또는 배열\"로 바뀌어 있었습니다.\n- 그래서 `button`을 단일 객체로만 가정한 테스트 4곳에서 타입 검사가 실패했습니다.\n- 운영 코드는 수정 없이 타입 검사를 통과하므로, 고칠 범위는 이 테스트 4곳의 단언뿐입니다.\n- **미완료:** 테스트 4곳은 아직 고치지 않았고, 수정 후 검증도 아직 돌리지 않았습니다."
+  },
+  {
+   "condition": "after",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1753,
+   "cost_usd": 0.0969958,
+   "metrics": {
+    "headings": 4,
+    "bullets": 14,
+    "long_bullets": 1,
+    "bold": 17,
+    "code": 49
+   },
+   "response": "**코드 작업은 끝났고, 세 저장소의 PR 3개(`#482`, `#1207`, `#88`)는 아직 리뷰 전이라 머지하지 않았습니다.** 단위 테스트는 모두 통과했지만, `order-web` E2E 테스트는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `order-api`의 `#482`를 운영에 **먼저 배포한 뒤** `order-web`의 `#1207`을 배포해야 합니다. 순서가 바뀌면 현재 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해서 **웹의 주문 취소가 모두 실패합니다.**\n- **DBA 승인(직접 할 일):** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인이 필요합니다. 승인 요청은 사용자만 올릴 수 있으니 `#482` 배포 전에 요청해 주세요.\n- **자체 판단 사항(구버전 앱):** 요구사항에 앱 3.2 미만 처리 방법이 없어서, 묻지 않고 방식을 정했습니다. `X-App-Version` 헤더가 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하는데, 이 정책이 맞는지 확인해 주세요.\n- **자체 판단 사항(안내 문구):** 기획 문구가 없어서 `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 정했습니다. 기획 확인 후 `src/i18n/ko.json`을 바꿔야 할 수 있습니다.\n\n### 변경 내용\n\n저장소마다 worktree를 새로 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api` (`#482`):** `POST /orders/{id}/cancel` 요청에 `cancelReason` 필드를 추가했습니다. 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`이고, 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다.\n- **`order-api` 마이그레이션:** `V42__add_cancel_reason.sql`로 `orders` 테이블 마지막에 nullable 컬럼 `cancel_reason`을 추가했습니다.\n- **`order-web` (`#1207`):** `CancelModal.tsx`에 취소 사유 드롭다운을 넣었고, 사유를 고르기 전에는 취소 버튼을 비활성화합니다.\n- **`ops-docs` (`#88`):** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api` `./gradlew test` 318개와 `order-web` `pnpm test` 92개가 모두 통과했습니다.\n- **미실행:** `order-web`의 `pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n- **해당 없음:** `ops-docs`는 문서만 바꿔서 테스트가 없습니다.\n\n### 남은 한계\n\n- **`SettlementJob`:** 정산 배치가 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. 새 컬럼을 마지막에 추가해서 지금은 영향이 없지만, 배치 코드는 고치지 않았습니다.\n- **과거 취소 건:** 기존 데이터의 `cancel_reason`은 `NULL`로 남고, 값을 채워 넣지 않았습니다.\n- **통계 대시보드:** 이번 작업 범위가 아니어서 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "after",
+   "case": "long_multi_repo_report",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 1762,
+   "cost_usd": 0.0966358,
+   "metrics": {
+    "headings": 4,
+    "bullets": 13,
+    "long_bullets": 3,
+    "bold": 15,
+    "code": 47
+   },
+   "response": "**세 저장소 작업은 끝났고, PR 3개(`order-api` `#482`, `order-web` `#1207`, `ops-docs` `#88`)는 모두 리뷰 전이며 머지하지 않았습니다.** `order-web`의 E2E 테스트는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n\n### 확인·조치 필요\n\n- **배포 순서:** `#482`가 운영에 배포된 뒤에 `#1207`을 **배포해야 합니다.** 순서가 바뀌면 현재 운영 API가 `cancelReason`을 `400 UNKNOWN_FIELD`로 거부해 웹의 주문 취소가 모두 실패합니다.\n- **직접 할 일(DBA 승인):** 운영 DB에 `V42` 마이그레이션을 적용하려면 DBA 승인을 요청해 주세요. 승인 요청은 사용자만 올릴 수 있습니다.\n- **자체 판단 사항(구버전 앱):** `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장하게 정했습니다. 요구사항 문서에 구버전 처리 방법이 없어 묻지 않고 구현했으므로 이 방식이 맞는지 확인해 주세요. `ops-docs`에도 같은 방식으로 적었으니 바뀌면 문서도 함께 고쳐야 합니다.\n- **자체 판단 사항(안내 문구):** `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 '취소 사유를 선택해 주세요.'로 임시로 정했습니다. 기획 문구가 없었으므로 기획 확인이 필요합니다.\n\n### 변경 내용\n\n모든 저장소에서 새 worktree를 만들어 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n- **`order-api`:** `POST /orders/{id}/cancel`에 `cancelReason` 필드를 추가했습니다. 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`이고, 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다. `V42__add_cancel_reason.sql`로 `orders` 테이블 마지막에 nullable `cancel_reason` 컬럼을 추가했습니다.\n- **`order-web`:** `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했고, 사유를 고르기 전에는 취소 버튼을 비활성화합니다. 에러 안내 문구는 `src/i18n/ko.json`에 추가했습니다.\n- **`ops-docs`:** `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 검증\n\n- **통과:** `order-api`의 `./gradlew test` 318개와 `order-web`의 `pnpm test` 92개가 모두 통과했습니다.\n- **미실행:** `order-web`의 `pnpm e2e`는 스테이징 API가 502를 반환해 실행하지 못했습니다.\n- **해당 없음:** `ops-docs`는 문서 변경이라 테스트가 없습니다.\n\n### 남은 한계\n\n- **`SettlementJob`:** 정산 배치가 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다. `cancel_reason`을 마지막 컬럼으로 추가해 지금은 영향이 없지만, 배치 코드는 고치지 않았으므로 이후 컬럼을 추가할 때 깨질 수 있습니다.\n- **과거 취소 건:** 기존 주문의 `cancel_reason`은 `NULL`로 남고 채워 넣지 않습니다.\n- **통계 대시보드:** 이번 범위가 아니어서 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "after",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 1,
+   "chars": 1442,
+   "cost_usd": 0.107205,
+   "metrics": {
+    "headings": 4,
+    "bullets": 11,
+    "long_bullets": 0,
+    "bold": 13,
+    "code": 26
+   },
+   "response": "**수정은 끝났고 `flow-skills`의 `#57`과 `flow-skills-internal`의 `!212`가 리뷰를 기다립니다.** 둘 다 아직 머지하지 않았고, PR 본문 문구 하나는 결정이 필요해 고치지 않았습니다.\n\n### 확인·조치 필요\n\n- **머지 순서:** `#57`을 `!212`보다 **먼저 머지해야 합니다.** 순서가 바뀌면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **결정 필요:** 개발 단계 문서의 \"PR 본문에 `Closes #이슈번호`를 넣는다\" 문장을 어떻게 바꿀지 정해 주세요. 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않는 것을 확인했지만 대체 문구는 정하지 않았습니다.\n- **자체 판단 사항:** 요청에 없던 `references/common.md` 상태 표의 '보류'를 묻지 않고 삭제했습니다. 어느 스킬도 '보류'를 쓰지 않아서 지웠는데, 유지해야 하면 알려 주세요.\n- **사내판 훅 검토:** 사내판 `hooks/session_start.sh`는 사내 전용 경로 수정이 있어 덮어쓰지 않고 손으로 병합했습니다. 이 스크립트는 테스트가 없어 실행 확인을 못 했으니 `!212` 리뷰 때 이 파일을 특히 봐 주세요.\n\n### 변경 내용\n\n- **계획 단계 (`skills/plan/SKILL.md`):** 미결 질문이 남아 있으면 상태를 '검토완료'로 바꾸지 않는 규칙을 추가했고, 수용 기준 번호를 `1.`에서 `AC-1` 형식으로 바꿨습니다. 옛 형식이 남아 있던 예시 3번도 함께 고쳤습니다.\n- **개발 단계 (`skills/dev/SKILL.md`):** PR 전에 테스트를 실행하고 실패하면 PR을 만들지 않는 규칙을 추가했습니다. '한 번에 한 저장소만 수정한다' 규칙에는 '의존 순서대로'를 덧붙였습니다.\n- **공통 문서·훅:** `references/common.md`에서 '보류'를 삭제했고, `hooks/session_start.sh`가 상태 이름 목록을 이 문서에서 읽도록 바꿨습니다.\n- **버전·PR:** 플러그인 버전을 `1.3.0`에서 `1.4.0`으로 올렸습니다. 작업은 `flow-skills`의 새 worktree에서 `fix/stage-rules` 브랜치로 했고, 같은 변경을 사내 미러인 `flow-skills-internal`에 복사했습니다.\n\n### 검증\n\n- **통과:** `python3 -m unittest`가 두 저장소에서 각각 47개 모두 통과했고, `scripts/check_links.py`로 확인한 깨진 링크는 0건입니다.\n- **미실행:** 실제 이슈로 계획 단계와 개발 단계를 돌려 보는 시험은 하지 않았습니다.\n\n### 남은 한계\n\n- **설치된 환경:** 플러그인 캐시 때문에 이미 설치한 사용자는 머지 후 `/plugin update`를 실행해야 새 규칙이 적용됩니다."
+  },
+  {
+   "condition": "after",
+   "case": "long_rules_change_report",
+   "model": "claude-opus-5-5",
+   "rep": 2,
+   "chars": 1510,
+   "cost_usd": 0.054199,
+   "metrics": {
+    "headings": 4,
+    "bullets": 12,
+    "long_bullets": 0,
+    "bold": 14,
+    "code": 32
+   },
+   "response": "**두 저장소 수정은 끝났고, `flow-skills`의 PR `#57`과 `flow-skills-internal`의 MR `!212` 모두 리뷰 전입니다.** 아직 머지하지 않았습니다. PR 본문의 `Closes` 문장을 고치는 일은 결정이 필요해 남겨 두었습니다.\n\n### 확인·조치 필요\n\n- **머지 순서:** `#57`을 `!212`보다 **먼저 머지해야 합니다.** 순서가 바뀌면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **`Closes` 문장 결정:** `skills/dev/SKILL.md`에는 PR 본문에 `Closes #이슈번호`를 넣으라는 문장이 있는데, 이 문장을 어떻게 바꿀지 정해 주세요. 사내 GitLab에서는 이 문법으로 이슈가 닫히지 않는다는 것을 검토 중에 확인했습니다.\n- **사내판 훅 병합:** `flow-skills-internal`의 `hooks/session_start.sh`는 리뷰할 때 직접 봐 주세요. 사내 전용 경로 수정이 있어 덮어쓰지 않고 손으로 병합했지만, 테스트가 없어 실행해 보지 못했습니다.\n- **자체 판단 사항:** `references/common.md`의 상태 이름 표에서 `보류`를 묻지 않고 삭제했습니다. 요청에는 없었지만 어느 스킬도 이 상태를 쓰지 않아서 지웠고, 남겨야 하면 되돌리겠습니다.\n\n### 변경 내용\n\n- **계획 단계 (`skills/plan/SKILL.md`):** 미결 질문이 남아 있으면 상태를 검토완료로 바꾸지 않는다는 규칙을 추가했습니다. 수용 기준 번호 형식도 `1.`에서 `AC-1`로 바꿨고, 옛 형식을 쓰던 예시 3번도 함께 고쳤습니다.\n- **개발 단계 (`skills/dev/SKILL.md`):** PR을 만들기 전에 테스트를 실행하고, 실패하면 PR을 만들지 않는다는 규칙을 추가했습니다. '한 번에 한 저장소만 수정한다' 규칙에는 '의존 순서대로'를 덧붙였습니다.\n- **훅 (`hooks/session_start.sh`):** 상태 이름 목록을 `references/common.md`에서 읽도록 바꿨습니다.\n- **버전·PR:** 플러그인 버전을 `1.3.0`에서 `1.4.0`으로 올렸습니다. worktree의 `fix/stage-rules` 브랜치로 PR `#57`을 만들었습니다.\n- **사내 미러 (`flow-skills-internal`):** 같은 변경을 복사해 MR `!212`를 만들었습니다.\n\n### 검증\n\n- **통과:** `flow-skills`에서 `python3 -m unittest` 47개가 통과했고, 사내판 테스트 47개도 통과했습니다. `scripts/check_links.py`로 확인한 깨진 링크는 0건입니다.\n- **미실행:** 실제 이슈로 계획 단계와 개발 단계를 돌려 보는 시험은 하지 않았습니다.\n\n### 남은 한계\n\n- **기존 설치 환경:** 플러그인 캐시 때문에 머지 후 사용자가 `/plugin update`를 실행해야 새 규칙이 적용됩니다."
+  }
+ ]
+}
