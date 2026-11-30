@@ -150,6 +150,33 @@ class PackageTests(unittest.TestCase):
                 self.assertIn('[auto-flow 검증]', text)
                 self.assertIn('[auto-flow 수정]', text)
 
+    def test_auto_flow_plan_ends_at_the_pr(self):
+        # Development ends when the PR is up. A deploy or a check after deploy has no owner and leaves
+        # no record, so it is a person's use case and never a row the issue waits on.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
+        resolve = (ROOT / 'auto-flow/references/stage-resolve.md').read_text()
+        common = (ROOT / 'auto-flow/references/common.md').read_text()
+        for text in (plan, template):
+            self.assertIn('(배포 뒤)', text)
+        # A start condition names only what a bot can check: a row's merge or completion.
+        for form in ('`N번 머지`', '`N번 완료`', '`{이슈 키} N번 머지`', '`{이슈 키} N번 완료`'):
+            self.assertIn(form, plan)
+            self.assertIn(form, template)
+        # User steps no repository row waits on are reported when development completes, not awaited.
+        for text in (template, resolve):
+            self.assertIn('후속 사용자 행', text)
+        self.assertIn('후속 사용자 행은 기다리지 않음', common)
+
+    def test_auto_flow_does_not_ask_again_what_a_person_decided(self):
+        # A person's explicit decision outranks specs and the safety line, an answer that picks the
+        # recommendation covers the whole row, and a fact the plan cannot confirm is narrowed first.
+        plan = (ROOT / 'auto-flow/references/stage-plan.md').read_text()
+        common = (ROOT / 'auto-flow/references/common.md').read_text()
+        self.assertIn('**사람이 정한 것**', plan)
+        self.assertIn('**확인하지 못한 사실**', plan)
+        self.assertIn('**권장안을 고른 답**', common)
+
     def test_auto_flow_plan_stage_reflects_policy_changes_to_the_wiki(self):
         # Policies a plan changes or newly sets reach the wiki before the issue moves to 검토완료.
         # The shared procedure points at that step and the template names the record line it leaves.
