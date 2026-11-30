@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Claude Code·Codex 공용 플러그인 마켓플레이스",
-    "version": "4.21.1"
+    "version": "4.22.1"
   },
   "plugins": [
     {
       "name": "better-communication",
       "source": "./better-communication",
-      "description": "간결하고 이해하기 쉬운 한국어 응답 — 결론·구체적인 동작·검증 상태를 자연스러운 문장으로 전달",
+      "description": "간결하고 이해하기 쉬운 한국어 응답과, 그 메시지만 읽고 답할 수 있는 작업 중 질문 — 응답·질문 규칙을 세션에 자동 주입",
       "category": "productivity",
       "tags": [
         "communication",
