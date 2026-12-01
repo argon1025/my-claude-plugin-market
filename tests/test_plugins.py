@@ -36,8 +36,8 @@ def write_json(path, value):
 
 class PackageTests(unittest.TestCase):
     def test_catalog_and_manifest_identity(self):
-        self.assertEqual(len(PLUGINS), 5)
-        self.assertEqual(len({p.name for p in PLUGINS}), 5)
+        self.assertEqual(len(PLUGINS), 6)
+        self.assertEqual(len({p.name for p in PLUGINS}), 6)
         claude = json.loads((ROOT / '.claude-plugin/marketplace.json').read_text())
         self.assertEqual(CATALOG['name'], claude['name'])
         for item, plugin in zip(CATALOG['plugins'], PLUGINS):
@@ -55,7 +55,7 @@ class PackageTests(unittest.TestCase):
 
     def test_packaged_references_and_invocation_policy(self):
         skills = [s for p in PLUGINS for s in p.glob('skills/*/SKILL.md')]
-        self.assertEqual(len(skills), 11)
+        self.assertEqual(len(skills), 12)
         self.assertEqual({s.parent.name for s in skills if s.parents[2].name == 'auto-flow'},
                          {'plan-issue', 'resolve-issue'})
         for skill in skills:
