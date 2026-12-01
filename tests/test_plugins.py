@@ -49,9 +49,9 @@ class PackageTests(unittest.TestCase):
 
     def test_packaged_references_and_invocation_policy(self):
         skills = [s for p in PLUGINS for s in p.glob('skills/*/SKILL.md')]
-        self.assertEqual(len(skills), 13)
+        self.assertEqual(len(skills), 11)
         self.assertEqual({s.parent.name for s in skills if s.parents[2].name == 'auto-flow'},
-                         {'plan-issue', 'resolve-issue', 'verify-pr', 'fix-pr'})
+                         {'plan-issue', 'resolve-issue'})
         for skill in skills:
             with self.subTest(skill=str(skill.relative_to(ROOT))):
                 text = skill.read_text()
@@ -143,12 +143,12 @@ class PackageTests(unittest.TestCase):
                 self.assertIn(f'| {status} | `{name}` |', common)
         # 개발완료 is the last value of the status line; no skill edits the body after it.
         self.assertIn('| 개발완료 | 없음 |', common)
-        # Verification findings and fix replies are told apart by their prefix, not by the author.
-        for path in ('references/common.md', 'references/stage-verify.md', 'references/stage-pr-fix.md'):
-            with self.subTest(path=path):
-                text = (ROOT / 'auto-flow' / path).read_text()
-                self.assertIn('[auto-flow 검증]', text)
-                self.assertIn('[auto-flow 수정]', text)
+        # The plugin stops at the PR: reviewing a PR and fixing its comments are not this plugin's skills.
+        for removed in ('verify-pr', 'fix-pr', '[auto-flow 검증]', '[auto-flow 수정]'):
+            for document in (ROOT / 'auto-flow').rglob('*.md'):
+                if document.parent.name in ('references', 'checklists') or document.name in ('SKILL.md', 'README.md'):
+                    with self.subTest(removed=removed, document=str(document.relative_to(ROOT))):
+                        self.assertNotIn(removed, document.read_text())
 
     def test_auto_flow_plan_ends_at_the_pr(self):
         # Development ends when the PR is up. A deploy or a check after deploy has no owner and leaves
@@ -185,7 +185,6 @@ class PackageTests(unittest.TestCase):
         common = (ROOT / 'auto-flow/references/common.md').read_text()
         template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
         resolve = (ROOT / 'auto-flow/references/stage-resolve.md').read_text()
-        verify = (ROOT / 'auto-flow/references/stage-verify.md').read_text()
         answer = common.split('- **답으로 보는 것**')[1].split('\n')[0]
         self.assertIn('결정으로 보는 것은 사람이 직접 쓴 말뿐임', answer)
         self.assertIn('옮긴 실행자가 덧붙인 설명·요약·조건은 결정으로 보지 않음', answer)
@@ -203,7 +202,6 @@ class PackageTests(unittest.TestCase):
         self.assertIn('동시에 지킬 수 없는 것이 없고', done)
         mismatch = resolve.split('## 3. 어긋났을 때')[1].split('## 4. 레포 행')[0]
         self.assertIn('**사람의 답이 먼저**', mismatch)
-        self.assertIn('- **사람이 정한 것**', verify.split('## 3. 코드 리뷰')[1])
 
     def test_auto_flow_plan_stage_reflects_policy_changes_to_the_wiki(self):
         # Policies a plan changes or newly sets reach the wiki before the issue moves to 검토완료.
@@ -287,11 +285,8 @@ class PackageTests(unittest.TestCase):
                 with self.subTest(document=str(document.relative_to(ROOT)), ref=ref):
                     self.assertTrue((document.parent / ref.split('#')[0]).exists())
         # Each skill reads the shared procedure and only its own stage document.
-        # The two PR skills work from a PR alone and never enter the planning or development stage.
         entries = {'plan-issue': {'common.md', 'stage-plan.md'},
-                   'resolve-issue': {'common.md', 'stage-resolve.md'},
-                   'verify-pr': {'common.md', 'stage-verify.md'},
-                   'fix-pr': {'common.md', 'stage-pr-fix.md'}}
+                   'resolve-issue': {'common.md', 'stage-resolve.md'}}
         for name, expected in entries.items():
             with self.subTest(skill=name):
                 text = (ROOT / 'auto-flow/skills' / name / 'SKILL.md').read_text()

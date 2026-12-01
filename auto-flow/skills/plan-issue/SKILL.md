@@ -1,6 +1,6 @@
 ---
 name: plan-issue
-description: Use when asked to plan or re-plan one issue without implementing it ("이슈 검토", "이 이슈 계획 세워줘", "미결 사항 답 반영해줘"), or when a bot owns the planning state of an issue — works only on issues whose status line is 검토중, reflects answers written in the open-questions table, turns the request into numbered acceptance criteria with use cases a verifier who does not know the implementation can run, lays out who does what in which order across repos, writes every repo's plan, and moves the issue to 검토완료 when no open question remains. Leaves any other status untouched. NOT for implementing (resolve-issue), verifying a PR (verify-pr) or handling PR comments (fix-pr).
+description: Use when asked to plan or re-plan one issue without implementing it ("이슈 검토", "이 이슈 계획 세워줘", "미결 사항 답 반영해줘"), or when a bot owns the planning state of an issue — works only on issues whose status line is 검토중, reflects answers written in the open-questions table, turns the request into numbered acceptance criteria with use cases a verifier who does not know the implementation can run, lays out who does what in which order across repos, writes every repo's plan, and moves the issue to 검토완료 when no open question remains. Leaves any other status untouched. NOT for implementing (resolve-issue).
 ---
 
 상태가 검토중인 이슈 하나의 계획을 쓰고 멈춥니다. 이슈 전체 계획과 "진행" 표의 행마다의 할 일별 계획(작업 순서, 인터페이스, 확인된 내용)을 이 스킬이 씁니다. 인터페이스 안쪽의 구조는 개발 단계에 맡깁니다.

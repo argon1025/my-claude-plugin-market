@@ -1,7 +1,7 @@
 {
   "name": "auto-flow",
-  "description": "이슈 루프 — 본문 첫 줄의 상태(검토중·검토완료·개발완료)로 차례를 정해 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하고, 요청받은 PR을 검증·수정하는 스킬 4종(plan-issue·resolve-issue·verify-pr·fix-pr)",
-  "version": "0.12.2",
+  "description": "이슈 루프 — 본문 첫 줄의 상태(검토중·검토완료·개발완료)로 차례를 정해 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하는 스킬 2종(plan-issue·resolve-issue)",
+  "version": "0.13.0",
   "author": {
     "name": "argon1025",
     "email": "argon1025@gmail.com"
@@ -10,8 +10,7 @@
     "issue",
     "planning",
     "workflow",
-    "pull-request",
-    "code-review"
+    "pull-request"
   ],
   "skills": "./skills/"
 }
