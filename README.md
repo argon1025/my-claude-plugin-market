@@ -21,7 +21,7 @@ argon1025의 개인 Claude Code·Codex 플러그인 마켓플레이스입니다.
 | [better-communication](./better-communication/README.md) | 간결하고 이해하기 쉬운 한국어 응답 규칙과 작업 중 질문 규칙을 세션에 자동 주입 | `python3` |
 | [pr-workflow](./pr-workflow/README.md) | PR 생성·AI 코드리뷰·리뷰 반영 스킬 3종(create·review·fix), 스킬 호출 시에만 동작 | `gh`·`glab`·PR 호스트 MCP 중 1종 |
 | [plan-workflow](./plan-workflow/README.md) | 이슈 여러 개를 분류해 한 결정씩 합의하고 이슈별 계획 승인 뒤 실행까지 잇는 planning·execute 스킬, 기록은 `.ai-docs/workspace/{이슈 키}/` | `python3`, `git` |
-| [auto-flow](./auto-flow/README.md) | 이슈 하나를 검토중·검토완료·개발완료 순서로 진행하고 요청받은 PR을 검증·수정하는 스킬 4종(plan-issue·resolve-issue·verify-pr·fix-pr). 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하며 스킬 호출 시에만 동작 | 이슈·PR 호스트 도구(MCP, `gh`, `glab` 등), `git` |
+| [auto-flow](./auto-flow/README.md) | 이슈 하나를 검토중·검토완료·개발완료 순서로 진행하는 스킬 2종(plan-issue·resolve-issue). 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하며 스킬 호출 시에만 동작 | 이슈·PR 호스트 도구(MCP, `gh`, `glab` 등), `git` |
 | [agent-wiki](./agent-wiki/README.md) | 에이전트 위키 | `git`, `python3` |
 
 
@@ -29,16 +29,14 @@ auto-flow는 plan-workflow와 pr-workflow를 설치하지 않은 상태에서 �
 
 ## 이슈 루프
 
-auto-flow는 이슈 하나를 검토중, 검토완료, 개발완료 순서로 진행하고, 요청받은 PR을 검증·수정합니다. 계획과 진행은 이슈 본문에, 구현 결과와 검증은 PR에 기록하므로 다음 실행자는 사람이든 봇이든 이슈와 PR만 읽고 이어 갑니다. 본문 첫 줄의 상태가 누가 본문을 고칠 차례인지를 정하고, 스킬은 자기 상태가 아닌 이슈를 고치지 않습니다. 사람을 기다리는 지점은 미결 사항의 답, 사용자가 하는 단계, PR 머지 세 곳입니다.
+auto-flow는 이슈 하나를 검토중, 검토완료, 개발완료 순서로 진행합니다. 계획과 진행은 이슈 본문에, 구현 결과와 검증은 PR에 기록하므로 다음 실행자는 사람이든 봇이든 이슈와 PR만 읽고 이어 갑니다. 본문 첫 줄의 상태가 누가 본문을 고칠 차례인지를 정하고, 스킬은 자기 상태가 아닌 이슈를 고치지 않습니다. 사람을 기다리는 지점은 미결 사항의 답, 사용자가 하는 단계, PR 머지 세 곳입니다.
 
 | 스킬 | 언제 호출하는가 | 한 번의 호출 결과 |
 | --- | --- | --- |
 | [plan-issue](./auto-flow/skills/plan-issue/SKILL.md) | 검토중인 이슈의 계획을 세우거나 미결 사항의 답을 반영할 때 | 요청을 번호 붙인 완료 조건과 확인할 use case로 쓰고, 누가 어떤 순서로 무엇을 하는지와 모든 레포의 계획을 씁니다. 사람의 판단이 필요한 결정은 미결 사항에 적고 멈추며, 미결 사항이 없어지면 바뀐 정책을 위키에 반영하고 검토완료로 바꿉니다. |
 | [resolve-issue](./auto-flow/skills/resolve-issue/SKILL.md) | 검토완료인 이슈를 구현할 때 | 계획이 지금도 맞는지 확인하고, "진행" 표의 다음 행을 구현하고, 구현 맥락이 없는 서브에이전트가 use case를 실행해 통과하면 승인 없이 PR을 올립니다. 사람이 직접 할 일은 무엇을 어떤 순서로 실행하는지 적어 요청합니다. 계획이 맞지 않으면 미결 사항에 행을 더해 검토중으로 되돌리고, 레포 행이 모두 끝나면 개발완료로 바꾸며 남은 사용자 작업은 알립니다. |
-| [verify-pr](./auto-flow/skills/verify-pr/SKILL.md) | 열린 PR의 검증을 요청할 때 | PR의 head 커밋을 고정해 변경과 영향받는 호출 경로를 리뷰하고, 입증된 결함만 회차와 지적 번호를 적은 PR 코멘트로 남깁니다. 수정 뒤의 재검증은 미해결 지적과 수정분만 봅니다. 이슈 본문은 고치지 않습니다. |
-| [fix-pr](./auto-flow/skills/fix-pr/SKILL.md) | PR의 코멘트를 지정해 반영을 요청할 때 | 지정받은 코멘트만 PR 본문과 이슈의 맥락, 코드로 검토해 고치거나 이유를 적어 고치지 않고, 그 코멘트에 답합니다. 계획을 바꿔야 풀리는 코멘트는 고치지 않고 알립니다. |
 
-직접 쓸 때는 `plan-issue`로 계획을 세우고 `resolve-issue`로 개발합니다. 봇에게 맡길 때는 계획 봇에 `plan-issue`, 개발 봇에 `resolve-issue`를 주고, PR의 검증과 수정은 요청받았을 때 검증 봇의 `verify-pr`과 수정 봇의 `fix-pr`이 맡습니다. 이슈의 차례는 본문의 상태 줄이 정합니다. 이슈·PR·대화 도구와 담당자를 찾는 곳처럼 환경마다 다른 것은 [환경 문서](./auto-flow/references/environment.md) 한 장에 있으며, 이 배포판의 값은 GitHub 기준입니다. 어떤 이슈를 고를지와 실행 주기는 봇의 지침에 둡니다. 호출 예와 봇 구성은 [auto-flow 안내](./auto-flow/README.md)에, 이슈 본문의 형식은 [이슈 템플릿](./auto-flow/references/issue-template.md)에 있습니다.
+직접 쓸 때는 `plan-issue`로 계획을 세우고 `resolve-issue`로 개발합니다. 봇에게 맡길 때는 계획 봇에 `plan-issue`, 개발 봇에 `resolve-issue`를 줍니다. PR의 리뷰와 머지는 사람이 맡습니다. 이슈의 차례는 본문의 상태 줄이 정합니다. 이슈·PR·대화 도구와 담당자를 찾는 곳처럼 환경마다 다른 것은 [환경 문서](./auto-flow/references/environment.md) 한 장에 있으며, 이 배포판의 값은 GitHub 기준입니다. 어떤 이슈를 고를지와 실행 주기는 봇의 지침에 둡니다. 호출 예와 봇 구성은 [auto-flow 안내](./auto-flow/README.md)에, 이슈 본문의 형식은 [이슈 템플릿](./auto-flow/references/issue-template.md)에 있습니다.
 
 ## agent-wiki · 정책과 저장소 지식
 
