@@ -23,6 +23,7 @@ argon1025의 개인 Claude Code·Codex 플러그인 마켓플레이스입니다.
 | [plan-workflow](./plan-workflow/README.md) | 이슈 여러 개를 분류해 한 결정씩 합의하고 이슈별 계획 승인 뒤 실행까지 잇는 planning·execute 스킬, 기록은 `.ai-docs/workspace/{이슈 키}/` | `python3`, `git` |
 | [auto-flow](./auto-flow/README.md) | 이슈 하나를 검토중·검토완료·개발완료 순서로 진행하는 스킬 2종(plan-issue·resolve-issue). 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하며 스킬 호출 시에만 동작 | 이슈·PR 플랫폼 도구(MCP, `gh`, `glab` 등), `git` |
 | [agent-wiki](./agent-wiki/README.md) | 에이전트 위키 | `git`, `python3` |
+| [pancake](./pancake/README.md) | 이슈를 개발 전에 검토해 요구사항을 기존 동작과 새 동작으로 정리하고, 다른 사람이 결정·확인·제공해야 하는 것을 찾아 이슈 본문에 적는 스킬(pre-review). 스킬 호출 시에만 동작 | 이슈 플랫폼 도구(MCP, `gh` 등), `git` |
 
 
 auto-flow는 plan-workflow와 pr-workflow를 설치하지 않은 상태에서 씁니다. plan-workflow의 세션 훅은 계획을 저장소의 `plan.md`에 기록하라고 주입하고, 두 플러그인의 스킬은 같은 요청 문장에 auto-flow의 스킬과 함께 반응합니다. 두 플러그인은 기존 사용자를 위해 그대로 둡니다.
@@ -67,6 +68,7 @@ codex plugin add agent-wiki@my-claude-plugin-market
 codex plugin add better-communication@my-claude-plugin-market
 codex plugin add pr-workflow@my-claude-plugin-market
 codex plugin add plan-workflow@my-claude-plugin-market
+codex plugin add pancake@my-claude-plugin-market
 ~~~
 
 변경이 원격에 게시된 뒤에는 첫 명령 대신 다음 Git 소스를 등록할 수 있습니다.
