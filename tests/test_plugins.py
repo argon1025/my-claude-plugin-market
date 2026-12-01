@@ -111,7 +111,7 @@ class PackageTests(unittest.TestCase):
             '| 역할 | 이름 | 근거 |',
         ])
         # The status line and every section are explained below the skeleton.
-        guide = record.split('## 절마다 적는 것', 1)[1].split('## 템플릿이 없는 이슈', 1)[0]
+        guide = record.split('## 절별 작성 규칙', 1)[1].split('## 템플릿 미적용 이슈', 1)[0]
         self.assertEqual(re.findall(r'^### (.+)$', re.sub(r'```.*?```', '', guide, flags=re.S), re.M),
                          ['상태 줄'] + sections)
         # Every example table keeps as many cells in each row as in its header.
@@ -187,15 +187,15 @@ class PackageTests(unittest.TestCase):
         plan = (ROOT / 'auto-flow/skills/plan-issue/SKILL.md').read_text()
         resolve = (ROOT / 'auto-flow/skills/resolve-issue/SKILL.md').read_text()
         principles = common.split('## 1. 원칙')[1].split('## 2. 상태와 인계')[0]
-        for label in ('**결정권**', '**외부 계약**', '**기다리는 지점**', '**호출**'):
+        for label in ('**결정권**', '**외부 계약**', '**사용자 대기 시점**'):
             self.assertIn(label, principles)
         self.assertIn('이미 저장된 데이터의 상태 코드가 뜻하는 것은 계약이고', principles)
-        self.assertIn('**정하지 않는 것**', plan.split('## 2. 완료 조건과 외부 계약')[1].split('## 3. 진행 표')[0])
-        self.assertIn('| 정하지 않고 맡김 |', plan)
+        self.assertIn('**계획 제외 항목**', plan.split('## 2. 완료 조건과 외부 계약')[1].split('## 3. 진행 표')[0])
+        self.assertIn('| 계획에서 제외 |', plan)
         done = plan.split('## 5. 확정 조건')[1].split('### 위키 반영')[0]
         self.assertIn('내부 설계와, 완료 조건을 무엇으로 확인할지가 적혀 있지 않음', done)
-        self.assertIn('**설계는 스스로**', resolve)
-        self.assertIn('**수단은 스스로**', resolve)
+        self.assertIn('**설계 자체 결정**', resolve)
+        self.assertIn('**검증 방법 자체 선택**', resolve)
 
     def test_auto_flow_a_persons_own_words_outrank_every_rule(self):
         # Only a person's own words are a decision, and within what they decided they outrank specs, wiki and the
@@ -205,43 +205,43 @@ class PackageTests(unittest.TestCase):
         plan = (ROOT / 'auto-flow/skills/plan-issue/SKILL.md').read_text()
         resolve = (ROOT / 'auto-flow/skills/resolve-issue/SKILL.md').read_text()
         template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
-        answers = common.split('## 4. 사람의 답')[1].split('## 5. 본문을 고칠 때')[0]
-        answer = answers.split('- **답으로 보는 것**')[1].split('\n')[0]
-        self.assertIn('결정으로 보는 것은 사람이 직접 쓴 말뿐임', answer)
-        self.assertIn('옮긴 실행자가 덧붙인 설명·요약·조건은 결정으로 보지 않음', answer)
-        self.assertIn('**권장안을 고른 답**', answers)
-        self.assertIn('**묻지 않은 결정**', answers)
-        decided = answers.split('- **사람이 정한 것이 먼저**')[1].split('\n')[0]
+        answers = common.split('## 4. 사용자 답변')[1].split('## 5. 본문 수정')[0]
+        answer = answers.split('- **답변 인정 기준**')[1].split('\n')[0]
+        self.assertIn('결정으로 인정하는 것은 사용자가 직접 쓴 말뿐임', answer)
+        self.assertIn('전달한 에이전트가 덧붙인 설명·요약·조건은 결정으로 인정하지 않음', answer)
+        self.assertIn('**권장안 선택 시**', answers)
+        self.assertIn('**질문 없이 받은 결정**', answers)
+        decided = answers.split('- **사용자 결정 우선**')[1].split('\n')[0]
         self.assertIn('이 스킬의 다른 규칙보다 먼저 따름', decided)
-        self.assertIn('사람의 답끼리 부딪히면 나중 답을 따름', decided)
-        self.assertIn('결정이 다른 규칙이나 기준과 부딪히는 것은 들지 않음', decided)
+        self.assertIn('사용자 답변끼리 충돌하면 나중 답변을 따름', decided)
+        self.assertIn('결정이 다른 규칙이나 기준과 충돌하는 것은 해당하지 않음', decided)
         # Closing a question also rewrites the rows that still carried the old instruction.
         self.assertIn('질문만 지우고 옛 지시를 남기지 않음', answers)
         done = plan.split('## 5. 확정 조건')[1].split('### 위키 반영')[0]
         self.assertIn('동시에 지킬 수 없는 것이 없고', done)
         content = template.split('- **완료 조건**')[1].split('\n')[0]
-        self.assertIn('요구를 하나만 두고', content)
+        self.assertIn('요구사항을 하나만 두고', content)
         self.assertIn('주어를 적음', content)
         mismatch = resolve.split('## 3. 계획과 다를 때')[1].split('## 4. 구현')[0]
-        self.assertIn('**사람의 답이 먼저**', mismatch)
-        self.assertIn('**확정된 것을 다시 판단하지 않음**', mismatch)
+        self.assertIn('**사용자 답변 우선**', mismatch)
+        self.assertIn('**확정 사항 재논의 금지**', mismatch)
 
     def test_auto_flow_plan_checks_facts_before_asking_or_assuming(self):
         # A plan asks only what a person has to choose: it confirms what code and documents can answer,
         # narrows a fact it cannot confirm before asking, and asks independent questions in one round.
         plan = (ROOT / 'auto-flow/skills/plan-issue/SKILL.md').read_text()
-        self.assertIn('서로 독립인 질문은 이번에 모두 적고', plan.split('## 1. 순서')[1].split('## 2.')[0])
-        facts = plan.split('### 코드에서 확인할 것')[1].split('## 3. 진행 표')[0]
-        for label in ('**문서의 문장**', '**영향 범위**', '**값이 실행 환경에 들어가는 경로**'):
+        self.assertIn('서로 독립인 질문은 이번에 모두 질문하고', plan.split('## 1. 순서')[1].split('## 2.')[0])
+        facts = plan.split('### 코드 확인 항목')[1].split('## 3. 진행 표')[0]
+        for label in ('**문서 내용 검증**', '**영향 범위**', '**설정값 주입 경로**'):
             self.assertIn(label, facts)
-        ask = plan.split('## 4. 사람에게 물을 것과 스스로 정할 것')[1].split('## 5. 확정 조건')[0]
-        self.assertIn('**확인하지 못한 사실**', ask)
-        self.assertIn('데이터베이스를 직접 조회해 달라고 사람에게 요청하지 않음', ask)
-        self.assertIn('**정해지지 않은 것**', ask)
-        self.assertIn('근거가 일반 관행이나 추측뿐이면 정하지 않고 물음', ask)
+        ask = plan.split('## 4. 사용자에게 질문할 것과 직접 결정할 것')[1].split('## 5. 확정 조건')[0]
+        self.assertIn('**미확인 사실**', ask)
+        self.assertIn('데이터베이스를 직접 조회해 달라고 사용자에게 요청하지 않음', ask)
+        self.assertIn('**미정 정책·값**', ask)
+        self.assertIn('근거가 일반 관행이나 추측뿐이면 결정하지 않고 질문함', ask)
         # Development re-checks those facts against the code it actually finds.
         resolve = (ROOT / 'auto-flow/skills/resolve-issue/SKILL.md').read_text()
-        self.assertIn('계획 기준 커밋', resolve.split('## 2. 계획을 지금 실행할 수 있는지')[1].split('## 3.')[0])
+        self.assertIn('계획 기준 커밋', resolve.split('## 2. 계획 유효성 확인')[1].split('## 3.')[0])
 
     def test_auto_flow_work_starts_when_its_prerequisites_are_met(self):
         # Rows are not an order. A task waits only on what it really needs, written as an event a bot can
@@ -252,20 +252,20 @@ class PackageTests(unittest.TestCase):
         condition = template.split('- **선행조건**')[1].split('\n')[0]
         for form in ('`N번 PR 올림`', '`N번 머지`', '`N번 완료`', '`{이슈 키} N번 머지`'):
             self.assertIn(form, condition)
-        self.assertIn('어디에도 기록되지 않는 사건은 조건으로 쓰지 않음', condition)
+        self.assertIn('어디에도 기록되지 않는 이벤트는 선행조건으로 쓰지 않음', condition)
         self.assertIn('실행 순서가 아님', template)
         progress = plan.split('## 3. 진행 표')[1].split('## 4.')[0]
-        self.assertIn('**선행조건은 실제 의존만**', progress)
-        self.assertIn('**기록되는 사건만**', progress)
+        self.assertIn('**실제 의존성만 선행조건에 포함**', progress)
+        self.assertIn('**기록 대상 이벤트**', progress)
         order = resolve.split('## 1. 순서')[1].split('## 2.')[0]
         self.assertIn('시작할 수 있는 다른 작업을 멈추지 않음', order)
         # Parallel work is one resolver handing independent tasks to subagents; only it saves the body.
-        self.assertIn('**나눠 맡기기**', order)
-        self.assertIn('이슈 본문은 이 스킬을 맡은 실행자 하나만 저장함', order)
+        self.assertIn('**병렬 진행**', order)
+        self.assertIn('이슈 본문은 이 스킬을 실행하는 에이전트 하나만 저장함', order)
         # A dependency the plan missed is filled in by development; a decision is sent back.
         mismatch = resolve.split('## 3. 계획과 다를 때')[1].split('## 4. 구현')[0]
-        self.assertIn('"진행" 표를 직접 보완하고 그 근거를 "확인한 사실"에 더함', mismatch)
-        self.assertIn('임의로 정해 구현하지 않고', mismatch)
+        self.assertIn('"진행" 표를 직접 보완하고 그 근거를 "확인한 사실"에 추가함', mismatch)
+        self.assertIn('임의로 결정해 구현하지 않고', mismatch)
 
     def test_auto_flow_verifies_what_it_can_and_hands_over_the_rest(self):
         # Development verifies as far as it can without asking for permission, records only what it saw,
@@ -274,16 +274,16 @@ class PackageTests(unittest.TestCase):
         resolve = (ROOT / 'auto-flow/skills/resolve-issue/SKILL.md').read_text()
         common = (ROOT / 'auto-flow/references/common.md').read_text()
         template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
-        verify = resolve.split('## 5. 검증')[1].split('## 6. PR 게시와 기록')[0]
-        permission = verify.split('- **허락을 구하지 않음**')[1].split('\n')[0]
+        verify = resolve.split('## 5. 검증')[1].split('## 6. PR 생성 및 기록')[0]
+        permission = verify.split('- **실행 승인 불필요**')[1].split('\n')[0]
         self.assertIn('발송·결제·발행을 일으키는 실행도 같음', permission)
         self.assertIn('운영 환경(상용)에서는 실행하지 않음', permission)
-        self.assertIn('**바꾼 경로를 실제로 실행**', verify)
-        unverified = verify.split('- **확인하지 못한 것**')[1].split('\n')[0]
+        self.assertIn('**변경 경로 실제 실행**', verify)
+        unverified = verify.split('- **미확인 항목**')[1].split('\n')[0]
         self.assertIn('PR에 미확인으로 이유와 함께 남김', unverified)
-        self.assertIn('사람의 확인을 작업으로 만들거나, 계획을 되돌리지 않음', unverified)
-        self.assertIn('**본 것만 적음**', verify)
-        self.assertIn('**검증 실행의 허락은 묻지 않음**', plan)
+        self.assertIn('사용자의 확인을 작업으로 만들거나, 계획을 되돌리지 않음', unverified)
+        self.assertIn('**실행한 결과만 기록**', verify)
+        self.assertIn('**검증 실행 승인은 질문 제외**', plan)
         # A check that needs a deploy is not a row of the issue either.
         self.assertIn('검증 환경의 배포와 배포 뒤 확인 행', template)
         # The PR body follows one form, and it tells what was run apart from what was not.
@@ -294,10 +294,10 @@ class PackageTests(unittest.TestCase):
         self.assertIn('- **{AC ID} {확인한 것}({방식})**:', body)
         self.assertIn('- **{AC ID} 미확인**:', body)
         self.assertIn('- **이슈**: {이슈 링크}', body)
-        self.assertIn('모의 응답이나 테스트 전용 값으로 본 것을 실제 상대에 연결해 본 것으로 적지 않음', form)
-        report = common.split('## 6. 멈춤과 실행 보고')[1].split('## 7. 위키')[0]
+        self.assertIn('모의 응답이나 테스트 전용 값으로 확인한 것을 실제 시스템에 연결해 확인한 것으로 적지 않음', form)
+        report = common.split('## 6. 종료와 실행 보고')[1].split('## 7. 위키')[0]
         self.assertIn('PR별로 한 줄씩 적음', report.split('- **미확인**')[1].split('\n')[0])
-        end = resolve.split('## 8. 끝')[1]
+        end = resolve.split('## 8. 종료')[1]
         self.assertIn('PR의 리뷰와 머지, 배포는 기다리지 않습니다', end)
         self.assertIn('**후속 사용자 작업**', end)
 
@@ -309,47 +309,47 @@ class PackageTests(unittest.TestCase):
         common = (ROOT / 'auto-flow/references/common.md').read_text()
         template = (ROOT / 'auto-flow/references/issue-template.md').read_text()
         replan = plan.split('## 6. 재검토')[1]
-        for label in ('**계획 변경 요청**', '**사람의 선택이 필요한지부터**', '**바뀐 작업만 되돌림**',
-                      '**PR 칸은 남김**', '**머지된 작업**'):
+        for label in ('**계획 변경 요청**', '**사용자 결정 필요 여부 확인**', '**변경된 작업만 대기 전환**',
+                      '**PR 컬럼 유지**', '**머지된 작업**'):
             self.assertIn(label, replan)
-        self.assertIn('그 행은 그대로 두고 새 작업 행을 더함', replan)
-        back = resolve.split('### 재검토로 넘기기')[1].split('## 4. 구현')[0]
-        self.assertIn('PR 칸은 지우지 않고', back)
-        self.assertIn('상태 줄을 검토중으로 바꾸고 멈춤', back)
+        self.assertIn('그 행은 그대로 두고 새 작업 행을 추가함', replan)
+        back = resolve.split('### 재검토 요청')[1].split('## 4. 구현')[0]
+        self.assertIn('PR 컬럼은 지우지 않고', back)
+        self.assertIn('상태 줄을 검토중으로 바꾸고 종료함', back)
         build = resolve.split('## 4. 구현')[1].split('## 5. 검증')[0]
-        self.assertIn('어느 쪽이든 됨', build.split('- **이어 쓸지 새로 할지**')[1].split('\n')[0])
-        publish = resolve.split('## 6. PR 게시와 기록')[1].split('## 7. 사용자 작업')[0]
-        replaced = publish.split('**새 PR을 열었으면**')[1].split('\n')[0]
+        self.assertIn('어느 쪽이든 됨', build.split('- **기존 브랜치 재사용 여부**')[1].split('\n')[0])
+        publish = resolve.split('## 6. PR 생성 및 기록')[1].split('## 7. 사용자 작업')[0]
+        replaced = publish.split('**PR 교체 시**')[1].split('\n')[0]
         self.assertIn('이전 PR을 닫을 PR로 실행 보고에 적음', replaced)
         self.assertIn('PR은 닫지 않음', replaced)
         self.assertIn('- **닫을 PR**', common)
         self.assertIn('스킬은 PR을 승인하거나 머지하거나 닫지 않습니다', common)
         review = template.split('### 재검토')[1].split('### 세부 담당자 정보')[0]
         self.assertIn('**결과가 `-`인 행이 있으면 검토중**', review)
-        self.assertIn('**행을 지우지 않음**', review)
+        self.assertIn('**행 삭제 금지**', review)
 
     def test_auto_flow_already_met_criteria_end_only_after_a_person_agrees(self):
         # A criterion the code already meets gets its evidence next to its source and no task. When every
         # criterion is met, the issue ends without a PR only after a person says so, since nothing is left to review.
         plan = (ROOT / 'auto-flow/skills/plan-issue/SKILL.md').read_text()
         common = (ROOT / 'auto-flow/references/common.md').read_text()
-        criteria = plan.split('## 2. 완료 조건과 외부 계약')[1].split('### 코드에서 확인할 것')[0]
-        met = criteria.split('- **이미 충족된 요구**')[1].split('\n')[0]
+        criteria = plan.split('## 2. 완료 조건과 외부 계약')[1].split('### 코드 확인 항목')[0]
+        met = criteria.split('- **이미 충족된 요구사항**')[1].split('\n')[0]
         self.assertIn('`이미 충족:`', met)
         self.assertIn('확인하지 못한 조건을 충족된 것으로 처리하지 않음', met)
-        every = criteria.split('- **모든 요구가 이미 충족이면**')[1].split('\n')[0]
-        self.assertIn('"변경 없이 끝낼지"를 미결 사항으로 물음', every)
-        self.assertIn('묻지 않고 끝내지 않음', every)
-        self.assertIn('사람이 변경 없이 끝내라고 답하면 개발완료로', common)
+        every = criteria.split('- **모든 요구사항이 이미 충족된 경우**')[1].split('\n')[0]
+        self.assertIn('"변경 없이 종료할지"를 질문함', every)
+        self.assertIn('질문 없이 종료하지 않음', every)
+        self.assertIn('사용자가 변경 없이 종료하라고 답변하면 개발완료로', common)
 
     def test_auto_flow_plan_keeps_wiki_policies_and_reflects_new_ones(self):
         # A wiki policy the change could break becomes a criterion even when the request does not mention it,
         # and policies a plan changes or newly sets reach the wiki before the issue moves to 검토완료.
         plan = (ROOT / 'auto-flow/skills/plan-issue/SKILL.md').read_text()
         common = (ROOT / 'auto-flow/references/common.md').read_text()
-        criteria = plan.split('## 2. 완료 조건과 외부 계약')[1].split('### 코드에서 확인할 것')[0]
-        self.assertIn('`위키:`', criteria.split('- **지킬 위키 정책**')[1].split('\n')[0])
-        self.assertIn('`기존:`', criteria.split('- **바뀌는 정책**')[1].split('\n')[0])
+        criteria = plan.split('## 2. 완료 조건과 외부 계약')[1].split('### 코드 확인 항목')[0]
+        self.assertIn('`위키:`', criteria.split('- **준수할 위키 정책**')[1].split('\n')[0])
+        self.assertIn('`기존:`', criteria.split('- **정책 변경**')[1].split('\n')[0])
         self.assertLess(plan.index('## 5. 확정 조건'), plan.index('### 위키 반영'))
         self.assertLess(plan.index('### 위키 반영'), plan.index('## 6. 재검토'))
         reflect = plan.split('### 위키 반영')[1].split('## 6. 재검토')[0]
@@ -357,6 +357,36 @@ class PackageTests(unittest.TestCase):
         # Rows that only keep an existing policy are not written back to the wiki.
         self.assertIn('위키 정책을 지키는 행(근거가 `위키:`인 행)', reflect)
         self.assertIn('`plan-issue`가 상태를 검토완료로 바꾸기 직전에', common.split('## 7. 위키')[1])
+
+    def test_auto_flow_documents_cover_one_issue_and_not_how_they_are_run(self):
+        # A person or a bot may run the skills, on one issue or on several. The skill documents only say how
+        # one issue is handled; who runs them, when and on which issues is the caller's and lives in the README.
+        base = ROOT / 'auto-flow'
+        common = (base / 'references/common.md').read_text()
+        intro = common.split('## 1. 원칙')[0]
+        self.assertIn('이슈 하나를 기준으로 쓴 절차이며', intro)
+        self.assertIn('그 이슈의 작업을 끝낸다는 뜻', intro)
+        for document in [*sorted((base / 'references').glob('*.md')), *sorted((base / 'skills').rglob('*.md'))]:
+            text = document.read_text()
+            for outside in ('봇', '루프', 'a bot', '호출하는 쪽', '알림을 맡은'):
+                with self.subTest(document=str(document.relative_to(ROOT)), outside=outside):
+                    self.assertNotIn(outside, text)
+        # Which issues a loop picks is the caller's rule, so it is written where bots are set up.
+        self.assertIn('auto-flow 라벨이 붙고 담당자가 자기 자신인 열린 이슈를 찾는다', (base / 'README.md').read_text())
+
+    def test_auto_flow_questions_are_asked_where_the_person_is(self):
+        # With a person in the conversation a question is asked there and the work goes on with the answer.
+        # Otherwise, or when that cannot be told, it becomes a row of the open-questions table, so nothing
+        # unanswered is left only in a conversation. A bot's instructions say that no one is there.
+        base = ROOT / 'auto-flow'
+        common = (base / 'references/common.md').read_text()
+        answers = common.split('## 4. 사용자 답변')[1].split('## 5. 본문 수정')[0]
+        where = answers.split('- **질문 위치**')[1].split('\n')[0]
+        self.assertIn('답변할 사용자가 이 대화에 있으면 대화에서 바로 질문하고', where)
+        self.assertIn('대화에 없거나 알 수 없으면 "미결 사항" 표에 적고 종료함', where)
+        self.assertIn('대화에서 답변을 받지 못한 질문은 종료하기 전에 표에 적음', where)
+        self.assertIn('대화에서 받은 답변은 번호 대신 받은 곳을 적음', answers)
+        self.assertIn('이 대화에는 답변할 사용자가 없으므로', (base / 'README.md').read_text())
 
     def test_auto_flow_environment_sections_are_the_replaceable_contract(self):
         text = (ROOT / 'auto-flow/references/environment.md').read_text()
