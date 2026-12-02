@@ -1,7 +1,7 @@
 {
   "name": "pancake",
-  "description": "이슈 사전검토와 구현 계획 — 개발 전에 요구사항을 기존 동작과 새 동작으로 정리해 다른 사람이 결정·확인·제공해야 하는 것을 이슈 본문에 적는 스킬(pre-review)과, 밖에서 보이는 동작과 계약까지 정해 바꾸는 레포마다 plan.md를 쓰는 스킬(recipe)",
-  "version": "0.2.0",
+  "description": "이슈 사전검토(pre-review), 레포별 구현 계획(recipe), 작업 브랜치의 PR 생성(pr-create)을 독립적으로 호출하는 스킬",
+  "version": "0.3.0",
   "author": {
     "name": "argon1025",
     "email": "argon1025@gmail.com"
@@ -10,7 +10,8 @@
     "issue",
     "requirements",
     "pre-review",
-    "plan"
+    "plan",
+    "pull-request"
   ],
   "skills": "./skills/"
 }
