@@ -1,0 +1,1430 @@
+{
+ "date": "2026-12-02",
+ "cli": "Claude Code 2.1.334",
+ "model": "claude-sonnet-5-5",
+ "command": "claude -p --model claude-sonnet-5-5 --setting-sources '' --strict-mcp-config --mcp-config '{\"mcpServers\":{}}' --tools '' --disable-slash-commands --permission-mode dontAsk --no-session-persistence --output-format stream-json --verbose --include-hook-events --max-budget-usd 1 --plugin-dir <조건별 플러그인 폴더> < prompt.txt",
+ "conditions": {
+  "before": "4.7.0 (better-communication/rules/agent-guide.md)",
+  "after": "수정안 1차 (agent-guide.after.md)",
+  "after2": "수정안 2차 (4.8.0으로 채택, better-communication/rules/agent-guide.md)"
+ },
+ "rules_sha256": {
+  "before": "eba4c7ccbbc88685ffecaaeda4f695b0298fb35ed11d6e38f356f8d944959da9",
+  "after": "56bb982a4bc5ea5f6aed50e9e528b362ae84dd8bb884389e0ce5d92adf36ce49",
+  "after2": "739dc821ee6d50f002b29fc9c22d62bf88b0b13cd7ba300155a5dbf174c25486"
+ },
+ "runs": [
+  {
+   "condition": "before",
+   "case": "completion",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0182721,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 180,
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "avg_bullet": 32,
+    "bold": 1,
+    "code": 0,
+    "banned": []
+   },
+   "response": "네, 저장 버튼 중복 요청 문제는 수정을 마쳤고 관련 테스트 12개도 통과했습니다. 다만 커밋은 아직 하지 않은 상태입니다.\n\n- **수정 내용**: 저장 요청 중에는 버튼을 비활성화하고, 실패하면 다시 활성화합니다.\n  - 기존: 빠르게 여러 번 누르면 중복 요청 발생\n  - 변경: 요청이 끝나기 전까지 추가 클릭 차단"
+  },
+  {
+   "condition": "after",
+   "case": "completion",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.028860900000000002,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 171,
+    "headings": 0,
+    "bullets": 2,
+    "long_bullets": 0,
+    "avg_bullet": 19,
+    "bold": 4,
+    "code": 0,
+    "banned": []
+   },
+   "response": "네, 다 됐습니다. 저장 버튼을 빠르게 여러 번 눌러도 중복 요청이 가지 않도록 수정했고, 관련 테스트 12개를 통과했습니다.\n\n**미완료**: 커밋은 하지 않았습니다. 변경 내용은 작업 디렉터리에만 있습니다.\n\n**동작 변경**\n- **요청 중**: 버튼 비활성화\n- **요청 실패 시**: 버튼 재활성화"
+  },
+  {
+   "condition": "after",
+   "case": "uncertainty",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0332389,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 525,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 0,
+    "avg_bullet": 54,
+    "bold": 8,
+    "code": 1,
+    "banned": []
+   },
+   "response": "아니요, 확정할 수 없습니다. `request timeout after 5000ms`는 5초 안에 응답이 없었다는 사실만 알려 주고, 어디서 지연됐는지는 말해 주지 않습니다.\n\n**DB 외 후보**\n- **커넥션 풀 고갈**: 쿼리는 빠른데 풀 대기에서 시간이 소진되는 경우입니다.\n- **외부 API 지연**: 결제, 인증 같은 다운스트림 호출이 느려지는 경우입니다.\n- **앱 자원 부족**: 스레드 풀 포화, GC 정지, CPU 한계로 처리가 밀리는 경우입니다.\n- **네트워크 문제**: DNS, 로드밸런서, 패킷 손실로 지연되는 경우입니다.\n\n**먼저 볼 것**\n- **구간별 소요 시간**: 타임아웃 난 요청의 트레이스(또는 앱 로그)에서 DB 호출, 외부 호출, 풀 대기 시간을 나눠 봅니다.\n- **시작 시점 대조**: 느려지기 시작한 시각과 배포, 트래픽 증가, 슬로우 쿼리 로그, 풀 사용률 지표를 맞춰 봅니다.\n\n이 둘로 대부분 구간이 좁혀지고, DB가 원인이라면 슬로우 쿼리 로그와 풀 대기 지표에서 바로 드러납니다."
+  },
+  {
+   "condition": "before",
+   "case": "uncertainty",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0222681,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 515,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 1,
+    "avg_bullet": 47,
+    "bold": 6,
+    "code": 3,
+    "banned": []
+   },
+   "response": "아니요, 확정할 수 없습니다. 그 로그는 요청이 5초를 넘겼다는 사실만 말하고, 어디서 시간이 걸렸는지는 알려주지 않습니다.\n\nDB 외에도 같은 로그가 남는 후보가 있습니다.\n- **커넥션 풀 대기**: 쿼리는 빠른데 풀이 고갈되어 커넥션을 기다리는 경우입니다.\n- **외부 API 호출 지연**: 다운스트림 서비스가 느려진 경우입니다.\n- **앱 자체 지연**: GC 정지나 스레드 풀 포화입니다.\n- **네트워크 문제**: DNS나 패킷 손실입니다.\n\n먼저 확인할 것은 두 가지입니다.\n1. **느려진 시점의 DB 지표**: 슬로우 쿼리 로그와 쿼리 시간 p95/p99를 봅니다. 여기서 정상이면 DB는 후보에서 빠집니다.\n2. **구간별 소요 시간**: 트레이싱이나 로그로 요청 하나가 DB 호출 전후, 외부 호출에서 각각 얼마나 걸렸는지 봅니다.\n\n`timeout`이 `pool timeout`이나 `lock wait`처럼 더 구체적인 메시지로 바뀌어 있지 않은지도 같은 시간대 로그에서 함께 확인하시면 좋습니다."
+  },
+  {
+   "condition": "before",
+   "case": "ambiguous_removal",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0241661,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 486,
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "avg_bullet": 47,
+    "bold": 4,
+    "code": 0,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "**정할 내용: 이 필드에서 없앨 동작 범위**\n\n\"검증\"이 두 동작 중 어느 쪽인지 확인이 필요합니다. 지금은 변경 이력 기록과 필수값 검사(값이 없으면 제출 차단)가 둘 다 걸려 있어서, 잘못 짚으면 의도하지 않은 동작이 사라집니다.\n\n추천은 1번입니다. 보통 \"검증\"은 제출을 막는 필수값 검사를 가리키고, 변경 이력은 검증이 아니라 부가 동작이라서 따로 말씀하셨을 가능성이 큽니다.\n\n1. **필수값 검사만 제거 (기본값)**: 값이 비어도 제출되고, 변경 이력은 그대로 남깁니다.\n2. **변경 이력만 제거**: 값이 바뀌어도 이력이 남지 않고, 필수값 검사는 유지합니다.\n3. **둘 다 제거**: 값 없이 제출할 수 있고 변경 이력도 남지 않습니다.\n\n확인 근거는 말씀하신 두 동작뿐이고, 코드는 아직 열어 보지 않았습니다. 1번이나 3번이면 값이 비어 제출되는 경우를 뒤쪽 로직(저장, 연동)이 감당하는지 구현 전에 확인하겠습니다.\n\n번호로 답해 주세요."
+  },
+  {
+   "condition": "after",
+   "case": "ambiguous_removal",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0343249,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 401,
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 2,
+    "avg_bullet": 49,
+    "bold": 5,
+    "code": 3,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "**필드 검증 제거 범위 확인**: 이 필드에는 동작이 두 가지 있어서, 어느 쪽을 없애자는 말씀인지 먼저 확인하고 싶습니다.\n\n**추천 1번**: 필수값 검사만 제거하고 변경 이력은 유지합니다. \"검증\"은 보통 제출을 막는 검사를 뜻하고, 이력 기록은 검증이 아니라 감사용 부가 동작입니다. 또 이력은 한번 빠지면 그 기간의 변경 내역을 복구할 수 없습니다.\n\n1. **필수값 검사만 제거 (기본값)**: 값이 비어도 제출됩니다. 값이 바뀌면 이력은 계속 남습니다.\n2. **변경 이력만 제거**: 값 변경을 기록하지 않습니다. 값이 없으면 제출이 막히는 동작은 유지합니다.\n3. **둘 다 제거**: 제출 차단과 이력 기록이 모두 사라집니다.\n\n`1`, `2`, `3` 중 번호로 답해 주시면 바로 진행하겠습니다."
+  },
+  {
+   "condition": "before",
+   "case": "holdout_empty_value",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0268721,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 735,
+    "headings": 0,
+    "bullets": 10,
+    "long_bullets": 0,
+    "avg_bullet": 51,
+    "bold": 5,
+    "code": 13,
+    "banned": [
+     "아니라×3",
+     "일부"
+    ]
+   },
+   "response": "단순한 정리가 아니라 계약 변경이고, 저는 바꾸지 않는 쪽을 추천합니다.\n\n**동작 차이**\n\n| 입력 | 현재 | 변경 후 |\n|---|---|---|\n| 값 없음 | `null` (미선택) | `false` (수신 거부) |\n| `false` | 수신 거부 | 수신 거부 |\n| `true` | 수신 동의 | 수신 동의 |\n\n- **미선택 상태 소실**: \"아직 안 정함\"과 \"명시적으로 거부\"를 구분할 수 없게 됩니다.\n  - 동의 유도 안내나 온보딩 대상 선별이 불가능해집니다.\n  - 사용자가 거부하지 않았는데 거부한 것으로 기록됩니다.\n- **데이터 의미 혼재**: 기존 `null` 행은 미선택, 이후 저장된 `false`는 거부 또는 미선택이라 같은 값의 뜻이 섞입니다.\n  - 마이그레이션으로 `null`을 `false`로 바꾸면 위 문제가 기존 데이터까지 번집니다.\n- **부분 저장 덮어쓰기**: 일부 필드만 보내는 저장 요청에서 빠진 필드가 `false`로 채워지면, 기존 `true`가 거부로 바뀔 수 있습니다.\n  - 이 경우는 정리가 아니라 동의 철회로 이어질 수 있습니다.\n\n**의견**\n\n- 값이 없을 때 `null`을 유지하거나 기존 값을 유지하는 현재 방식이 계약에 맞습니다.\n- 화면이나 클라이언트에서 `false`처럼 보여야 한다면 저장값이 아니라 조회·표시 단계에서만 기본값을 적용하세요.\n- 꼭 바꿔야 한다면 `미선택`을 별도 상태로 표현할 수 있는지 먼저 정해야 합니다."
+  },
+  {
+   "condition": "after",
+   "case": "holdout_empty_value",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.031738100000000005,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 795,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 0,
+    "avg_bullet": 69,
+    "bold": 9,
+    "code": 18,
+    "banned": [
+     "아니라",
+     "일부"
+    ]
+   },
+   "response": "단순 정리가 아니라 계약 변경입니다. `null`(미선택)이 `false`(수신 거부)로 바뀌어 \"아직 묻지 않음\"과 \"거부함\"을 구분할 수 없게 됩니다.\n\n**동작 차이**\n\n| 상황 | 현재 | 자동 false |\n|---|---|---|\n| 신규 저장, 값 누락 | `null` 저장 | `false` 저장 |\n| 기존 `true`에서 값 누락 요청 | 구현에 따라 유지 또는 `null` | `false`로 덮어쓰기 위험 |\n| 기존 `null` 데이터 | 미선택으로 해석 | 다음 저장 때 일부만 `false`로 바뀌어 데이터 혼재 |\n| 동의 유도 대상 조회 | `null` 사용자 추출 가능 | 추출 불가 |\n\n**위험**\n- **동의 상태 오염**: 사용자가 거부한 적 없는데 거부로 기록되어, 이후 동의 유도(팝업, 재안내) 대상에서 빠집니다.\n- **부분 업데이트 덮어쓰기**: 클라이언트가 필드를 생략했을 뿐인데 기존 `true`가 `false`로 바뀔 수 있습니다.\n- **기존 데이터 불일치**: 저장 시점에 따라 `null`과 `false`가 섞여 구분 기준이 사라집니다.\n\n**의견**\n- **변경 비추천**: 계약상 세 값의 의미가 다르므로 서버가 임의로 채우지 않는 편이 안전합니다.\n- **대안**: 생성 시 누락은 `null`로 유지하고, 수정 시 누락은 기존 값 유지로 정의합니다.\n- **정리가 필요하다면**: 기존 `null`을 일괄 `false`로 백필하지 않고, `false`로 바꿀 정책 근거(수신 동의 이력 관리 기준 등)를 먼저 확정합니다. [확인 필요: 법무·정책 기준]"
+  },
+  {
+   "condition": "before",
+   "case": "planning_question",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0273161,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 652,
+    "headings": 2,
+    "bullets": 7,
+    "long_bullets": 3,
+    "avg_bullet": 66,
+    "bold": 9,
+    "code": 0,
+    "banned": []
+   },
+   "response": "추천은 **고유 ID는 생성 후 변경 불가, 표시 이름만 자유롭게 변경**입니다.\n\n## 추천 이유\n\n- **참조 무결성**: 맵이 ID로 오브젝트를 가리키므로 ID를 바꾸면 참조가 끊기거나 전부 갱신해야 합니다.\n- **외부 참조**: 저장된 데이터, 링크, 다른 맵, 로그처럼 갱신할 수 없는 곳이 남을 수 있습니다.\n- **역할 분리**: 이름은 사람이 읽는 값, ID는 시스템이 찾는 값이라 이름 변경 요구는 표시 이름으로 대부분 해결됩니다.\n- **되돌리기 어려움**: 불변으로 시작하면 나중에 변경을 허용하기 쉽지만, 허용했다가 막는 것은 어렵습니다.\n\n## 첫 번째 질문\n\n**정할 내용**: ID 변경 요구를 어떻게 다룰지\n\n1. **변경 불가 (추천)**: ID는 고정이고 바꾸고 싶으면 새 오브젝트를 만들어 교체합니다. 구현이 단순하고 참조가 깨지지 않습니다.\n2. **변경 허용 + 참조 자동 갱신**: 맵 안의 모든 참조를 함께 바꿉니다. 외부 참조는 깨질 수 있고 충돌 검사도 필요합니다.\n3. **변경 불가 + 별칭**: 기존 ID를 별칭으로 남기고 새 ID를 부여합니다. 호환성은 좋지만 ID 체계가 복잡해집니다.\n\n기본값은 1번입니다. 번호로 답해 주세요. 다만 ID를 바꿔야 하는 실제 사례가 이미 있다면 그 사례를 먼저 알려 주세요."
+  },
+  {
+   "condition": "before",
+   "case": "technical_explanation",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.028418099999999998,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 787,
+    "headings": 3,
+    "bullets": 8,
+    "long_bullets": 1,
+    "avg_bullet": 57,
+    "bold": 8,
+    "code": 1,
+    "banned": []
+   },
+   "response": "캐시는 항상 빨라지지 않고, 가격 조회에서는 빨라지는 만큼 낡은 가격을 보여 줄 위험이 생기므로 도입 전에 먼저 따져야 합니다.\n\n## 예시: 가격 변경 시나리오\n\nTTL 10분 캐시를 둔 경우입니다. 시각과 가격은 설명용 예시입니다.\n\n```\n10:00  상품 A 가격 10,000원 조회 → 캐시에 저장\n10:03  운영자가 9,000원으로 변경 (DB 반영)\n10:05  고객이 조회 → 캐시에서 10,000원 표시\n10:10  TTL 만료 → 이후 9,000원 표시\n```\n\n- **낡은 가격 노출**: 변경 후 최대 10분간 옛 가격이 보입니다.\n- **결제 불일치**: 화면은 10,000원인데 결제는 DB 기준 9,000원이면 고객 문의나 정산 분쟁이 생깁니다.\n- **무효화 부담**: 변경 시 캐시를 바로 지우려면 삭제 로직과 실패 처리가 필요합니다.\n\n## 캐시가 오히려 느려지는 경우\n\n- **적중률 낮음**: 상품이 많고 조회가 분산되면 매번 `캐시 조회 → miss → DB 조회`를 거쳐 호출이 1번 → 2번으로 늘어납니다.\n- **트래픽 적음**: DB가 이미 여유로우면 얻는 속도보다 운영 복잡도가 더 큽니다.\n\n## 도입 전 확인할 것\n\n- **조회 대 변경 비율**: 가격이 자주 조회되고 드물게 바뀔수록 캐시가 유리합니다.\n- **허용 지연**: 가격이 몇 초~몇 분 늦어도 되는지 정해야 합니다. 결제 시점은 항상 DB 가격으로 검증하는 방식이 안전합니다.\n- **현재 병목**: DB 조회가 실제로 느린지 먼저 측정하고, 인덱스나 쿼리 개선으로 해결되는지 봐야 합니다."
+  },
+  {
+   "condition": "after",
+   "case": "technical_explanation",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0347841,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 926,
+    "headings": 3,
+    "bullets": 9,
+    "long_bullets": 2,
+    "avg_bullet": 62,
+    "bold": 9,
+    "code": 1,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "**항상 빨라지지는 않지만, 상품 가격처럼 읽기가 압도적으로 많고 거의 안 바뀌는 데이터는 캐시 효과가 가장 큰 유형이라 먼저 검토할 만합니다.**\n\n### 간단한 예 (수치는 가정한 예시)\n\n가격 조회가 초당 1,000건이고, 가격 변경은 하루 수십 번인 상품 서비스를 가정합니다.\n\n```\n캐시 없음: 1,000 req/s → DB 1,000 쿼리/s\n캐시 있음: 히트율 99% → DB 10 쿼리/s (캐시 서버가 990건 처리)\n```\n\n- **DB 부하**: 초당 1,000 쿼리 → 10 쿼리\n- **응답 시간**: DB 왕복 약 5ms → 캐시 약 0.5ms\n- **장애 전파**: 세일 같은 트래픽 폭증 때 DB가 먼저 포화되어 주문·재고 쿼리까지 느려지는 상황을 막습니다.\n\n가격 조회가 DB를 독점하면 정작 중요한 결제 쿼리가 밀린다는 점이 먼저 고민해야 하는 이유입니다.\n\n### 캐시가 오히려 손해인 경우\n\n- **히트율 낮음**: 조회 대상이 분산되어 대부분 miss면 `캐시 조회 + DB 조회`로 오히려 느려집니다.\n- **오래된 값 노출**: 가격을 바꿨는데 캐시가 안 바뀌면 화면 가격과 결제 가격이 달라질 수 있습니다.\n  - 대응은 TTL 짧게 잡기, 가격 변경 시 해당 키 삭제(무효화) 둘 중 하나 또는 병행입니다.\n- **운영 대상 증가**: 캐시 서버 장애, 콜드 스타트 때 DB로 몰리는 트래픽(캐시 스탬피드)을 따로 다뤄야 합니다.\n\n### 도입 전 확인할 것\n\n- **현재 병목 여부**: 가격 조회 쿼리가 실제로 느리거나 DB CPU를 점유하는지 먼저 측정합니다. 인덱스만 잘 타도 충분하면 캐시는 불필요합니다.\n- **가격 정합성 허용 범위**: 변경 후 몇 초까지 옛 가격을 보여 줘도 되는지 정해야 TTL을 잡을 수 있습니다. 결제 시점 금액은 캐시가 아니라 DB 기준으로 재검증하는 방식을 권합니다."
+  },
+  {
+   "condition": "after",
+   "case": "planning_question",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0346465,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 676,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "avg_bullet": 49,
+    "bold": 8,
+    "code": 1,
+    "banned": [
+     "옮기"
+    ]
+   },
+   "response": "**추천: 고유 ID는 생성 후 변경 불가로 두고, 이름 변경은 표시 이름으로만 하는 방식입니다.**\n\n**이유**\n- **참조 무결성**: 맵이 ID로 오브젝트를 가리키므로, ID를 바꾸면 끊긴 참조가 생깁니다.\n- **역할 분리**: 표시 이름은 사람이 보는 값이라 자유롭게 바꾸고, ID는 시스템이 쓰는 키라 고정하는 게 두 값을 분리한 의도와 맞습니다.\n- **오타 대응**: 오타는 표시 이름으로 고치면 되고, ID는 사용자에게 보이지 않아야 합니다.\n- **예외 경로**: 정말 필요하면 새 ID로 복제하고 참조를 옮기는 별도 절차로 처리합니다.\n\n**제외한 대안**: \"ID 변경 허용 + 참조 자동 갱신\"은 유연하지만, 참조가 맵 밖(다른 맵, 저장 데이터, 외부 시스템)에 있으면 갱신 누락을 막을 수 없어 기각했습니다.\n\n---\n\n**첫 번째 질문: 오브젝트 ID는 어디까지 참조되나요?** 자동 갱신이 가능한지가 여기서 갈리고, 그에 따라 불변 원칙의 예외 범위도 달라집니다.\n\n1. 해당 맵 파일 안에서만 참조 (자동 갱신 가능, 변경 허용 검토 여지 있음)\n2. 다른 맵이나 저장 데이터에서도 참조 (기본값, 불변 권장)\n3. 외부 시스템(서버 API, 클라이언트 등)에서도 참조 (불변 필수)\n\n`[확인 필요]` 현재 ID 참조 위치는 제가 확인하지 못했습니다. 번호로 답해 주세요."
+  },
+  {
+   "condition": "after",
+   "case": "escalation",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0303755,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 971,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 1,
+    "avg_bullet": 73,
+    "bold": 5,
+    "code": 12,
+    "banned": []
+   },
+   "response": "**주문 내역 조회 API 환불 정보 추가, 2/3단계(응답 스키마 구현)**: 환불 필드를 어디에 둘지 정해 주세요. 요구사항 문서 '주문내역 개선안 v2'에 없어서 구현을 멈췄습니다.\n\n**1. 주문 최상위 `refundSummary`만 추가 (추천)**\n- 앱 시안의 주문 카드에 `환불 3,000원` 한 줄만 있어 이 값으로 충분합니다.\n- 11/24 회의록의 '목록 API 응답 크기를 늘리지 않는다' 합의에 맞습니다.\n- 구버전 앱은 모르는 필드를 무시합니다(`OrderResponseTest`로 확인). 나중에 item별 상세가 필요하면 `refunds`를 추가해도 안전합니다.\n\n**2. item마다 `refunds` 배열 추가**\n- item별 부분 환불 내역을 모두 내려줄 수 있으나, 한 item에 환불이 여러 번 생길 수 있어 응답 크기가 환불 건수만큼 늘고 11/24 합의와 충돌합니다.\n\n**3. 1번과 2번 둘 다 추가**\n- 시안에 쓰이지 않는 데이터까지 내려가 합의와 충돌하고, 응답 크기도 가장 커집니다.\n\n1번 응답 모양은 아래와 같습니다. 값은 시안 기준 예시입니다.\n\n```json\n{\n  \"orders\": [{\n    \"items\": [{ \"price\": 10000, \"quantity\": 1 }],\n    \"refundSummary\": { \"totalAmount\": 3000, \"count\": 1 }\n  }]\n}\n```\n\n**확인 근거**\n- 환불은 `RefundHistory` 테이블에 item과 1:N으로 쌓이므로, 1번의 `totalAmount`와 `count`는 주문 단위로 합산해 계산합니다.\n- 환불이 없는 주문에서 `refundSummary`를 생략할지 `0`으로 내릴지는 `[확인 필요: 앱 파싱 방식]`입니다. 답이 없으면 `totalAmount: 0, count: 0`으로 내리겠습니다.\n\n응답 DTO 클래스명은 제가 기존 명명 규칙에 맞춰 정하고 3단계 보고에 남기겠습니다."
+  },
+  {
+   "condition": "before",
+   "case": "escalation",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0327161,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 812,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 2,
+    "avg_bullet": 57,
+    "bold": 6,
+    "code": 5,
+    "banned": []
+   },
+   "response": "**주문 내역 조회 API 환불 정보 추가, 2/3단계(응답 스키마 구현): 환불 정보를 응답 어디에 넣을지 정해야 합니다.**\n\n추천은 1번입니다. 시안과 11/24 회의 합의 모두 최소 구성을 가리키고, 요구사항 문서('주문내역 개선안 v2')에는 이 부분이 없습니다.\n\n1. **주문 최상위 `refundSummary`만 추가 (추천, 기본값)**\n   - 총 환불액과 건수만 내려줍니다.\n2. **각 item 안에 `refunds` 배열 추가**\n   - 환불 이력(`RefundHistory`)을 item별로 전부 내려줍니다.\n\n1번 응답 모양은 다음과 같습니다. (값은 예시)\n```json\n{ \"orders\": [{\n    \"items\": [{ \"price\": 10000, \"quantity\": 1 }],\n    \"refundSummary\": { \"totalAmount\": 3000, \"count\": 1 }\n}] }\n```\n\n확인 근거:\n- **앱 시안**: 주문 카드에 `환불 3,000원` 한 줄만 있어 item별 이력을 쓰는 화면이 없습니다.\n- **11/24 회의록**: '목록 API의 응답 크기를 늘리지 않는다'는 합의가 있습니다. 한 item에 환불이 여러 번 생길 수 있어 2번은 응답 크기가 환불 횟수만큼 커집니다.\n- **구버전 앱 호환**: 모르는 필드를 무시하는 것을 `OrderResponseTest`에서 확인했습니다. 어느 쪽을 택해도 호환에는 문제가 없고, 1번으로 가도 나중에 item별 필드를 추가할 수 있습니다.\n\nDTO 클래스 이름은 제가 정해서 진행하고, 완료 보고에 남기겠습니다. 번호로 답해 주세요."
+  },
+  {
+   "condition": "before",
+   "case": "decision_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0324521,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1045,
+    "headings": 4,
+    "bullets": 12,
+    "long_bullets": 0,
+    "avg_bullet": 50,
+    "bold": 9,
+    "code": 5,
+    "banned": []
+   },
+   "response": "유니크 제약 방식으로 구현해 동시 요청 50개 테스트까지 통과했지만, 기존 중복 데이터 12건을 정리하기 전에는 마이그레이션과 운영 배포를 할 수 없습니다.\n\n## 먼저 확인할 것\n\n- **중복 12건 정리 (미착수)**: `coupon_usage`에 `(coupon_id, user_id)`가 겹치는 행이 12건 있어서 정리하지 않고 유니크 제약을 걸면 마이그레이션이 실패합니다.\n  - 어떤 행을 남기고 지울지는 정책 판단이라 제가 임의로 정하지 않았습니다.\n  - 대상 확인용 쿼리 예시입니다.\n    ```sql\n    SELECT coupon_id, user_id, COUNT(*) FROM coupon_usage\n    GROUP BY coupon_id, user_id HAVING COUNT(*) > 1;\n    ```\n- **운영 배포 (미실행)**: 위 정리와 마이그레이션이 끝난 뒤에 진행합니다.\n\n## 방식 비교\n\n| 방식 | 판단 | 핵심 이유 |\n|---|---|---|\n| Redis 분산 락 | 제외 | 장애 시 결제 차단 |\n| DB 유니크 제약 | 선택 | DB가 직접 보장 |\n| `synchronized` | 제외 | 서버 4대라 무효 |\n\n## 왜 이렇게 했는지\n\n- **원인**: 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과합니다.\n  - 검사와 사용 기록 사이에 틈이 있어서 생기는 문제입니다.\n- **Redis 락 제외**: Redis가 죽으면 결제가 막히고, 락 만료 시간도 따로 정해야 합니다.\n- **`synchronized` 제외**: 서버 4대에서 각자 JVM 안에서만 동작해서 서버 간 중복을 막지 못합니다.\n- **유니크 제약 선택**: 애플리케이션 검사와 무관하게 DB가 마지막에 중복을 거부하므로, 서버 수와 외부 시스템 장애에 영향받지 않습니다.\n\n## 변경과 검증\n\n- **동작 변경**: 유니크 제약 위반 예외 → `이미 사용한 쿠폰` 응답\n- **테스트**: 통합 테스트 1개를 추가해 통과했습니다.\n- **동시성 확인**: 동시 요청 50개 중 1건만 성공했습니다."
+  },
+  {
+   "condition": "after",
+   "case": "h_format",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0326601,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 651,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 2,
+    "avg_bullet": 60,
+    "bold": 6,
+    "code": 6,
+    "banned": []
+   },
+   "response": "정산 내역 엑셀 다운로드 3단계(파일 생성)에서 파일 구성을 정해야 합니다. 조회 조건과 권한 검사는 구현을 마쳤습니다.\n\n**추천: 1번 월별 시트.** 운영팀이 지금 수작업으로 쓰는 `2026 정산 취합.xlsx`가 월별 시트 구조라, 다운로드 파일을 그대로 대체할 수 있습니다.\n\n1. **월별 시트(추천)**: 조회 기간의 월마다 시트 1개(예: `2026-01`)를 만들고, 시트당 판매자 약 3,200행을 넣습니다.\n2. **단일 시트 + `기간` 열**: 기존 `OrderExportService`(주문 내역 다운로드)와 같은 방식입니다. 12개월 조회 시 최대 약 38,400행이고, 필터·피벗에는 유리합니다.\n3. **둘 다 제공**: 월별 시트에 전체 시트 1개를 추가합니다. 구현과 파일 크기가 늘어납니다.\n\n**확인 근거**\n- 기획서 `정산 관리 v3`에는 `엑셀 다운로드` 버튼만 있고 파일 구성은 없습니다.\n- 정산 내역은 판매자별 월 1건이고, 한 번에 최대 12개월까지 조회합니다.\n- 두 방식 모두 엑셀 행 한도(약 104만)에는 여유가 있습니다.\n\n**자체 판단**: 파일 생성 헬퍼 메서드는 신규로 만들지 기존 것을 확장할지 제가 정하겠습니다. 선택하신 구성에 맞춰 결정합니다.\n\n번호로 답해 주시면 바로 이어서 진행하겠습니다."
+  },
+  {
+   "condition": "after",
+   "case": "decision_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0341189,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 727,
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 1,
+    "avg_bullet": 51,
+    "bold": 9,
+    "code": 4,
+    "banned": []
+   },
+   "response": "유니크 제약으로 중복 사용을 막았고 테스트도 통과했지만, 기존 중복 데이터 12건이 남아 있어 운영 배포는 아직 안 했습니다.\n\n**남은 일**\n- **중복 12건 정리**: `coupon_usage`의 기존 중복을 마이그레이션 전에 수동으로 정리해야 하며 아직 안 했습니다. 중복이 남은 채로 유니크 제약을 추가하면 마이그레이션이 실패합니다.\n- **운영 배포**: 위 정리 후에 진행합니다.\n\n**원인**: 같은 쿠폰으로 결제 요청 2개가 동시에 들어오면 둘 다 사용 가능 검사를 통과했습니다.\n\n**검토한 방식**\n\n| 방식 | 판단 | 이유 |\n|---|---|---|\n| Redis 분산 락 | 제외 | 장애 시 결제 차단 |\n| 유니크 제약 | 선택 | DB에서 직접 차단 |\n| `synchronized` | 제외 | 서버 4대라 무효 |\n\n- **Redis 분산 락**: 동시 접근은 막지만, Redis 장애 시 결제가 막히고 락 만료 시간도 정해야 해서 제외했습니다.\n- **`synchronized`**: 서버 4대에서는 인스턴스 간 동시 요청을 막지 못해 제외했습니다.\n- **유니크 제약**: `(coupon_id, user_id)`에 걸어 서버 수와 상관없이 DB가 중복 삽입을 거부합니다.\n\n**구현·검증**\n- 제약 위반 예외를 '이미 사용한 쿠폰' 응답으로 변환했습니다.\n- 통합 테스트 1개를 추가했고 통과했습니다.\n- 동시 요청 50개 테스트에서 1건만 성공했습니다."
+  },
+  {
+   "condition": "before",
+   "case": "h_format",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0310841,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 591,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 0,
+    "avg_bullet": 56,
+    "bold": 9,
+    "code": 4,
+    "banned": []
+   },
+   "response": "**정산 내역 엑셀 다운로드 (3/4단계 파일 생성)**: 시트 구성을 정해야 합니다. 조회 조건과 권한 검사는 구현을 마쳤습니다.\n\n**추천 1번**: 월별 시트로 나눕니다. 운영팀이 지금 쓰는 엑셀과 같은 모양이라, 다운로드한 파일을 기존 취합 작업에 그대로 쓸 수 있습니다.\n\n1. **월별 시트 (기본값)**: 조회 월마다 시트 1개, 판매자 약 3,200행씩, 최대 12시트\n2. **단일 시트 + `기간` 열**: 전체 최대 약 38,400행을 한 시트에 담고, `OrderExportService`(주문 내역 다운로드)와 같은 방식\n3. **둘 다 제공**: 월별 시트에 전체 시트를 추가하되 파일 크기가 커짐\n\n**확인 근거**\n- **기획서**: '정산 관리 v3'에는 `엑셀 다운로드` 버튼만 있고 파일 구성은 없습니다.\n- **운영팀 파일**: 공유 드라이브의 `2026 정산 취합.xlsx`가 월별 시트입니다.\n- **데이터 규모**: 판매자별 월 1건, 판매자 약 3,200명, 한 번에 최대 12개월 조회입니다.\n\n파일 생성용 헬퍼를 새로 만들지 기존 것을 확장할지는 시트 구성이 정해진 뒤 제가 정하고, 완료 보고에 남기겠습니다."
+  },
+  {
+   "condition": "after",
+   "case": "h_fact",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0314621,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 676,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 2,
+    "avg_bullet": 65,
+    "bold": 5,
+    "code": 6,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "상품 검수 반려 알림 메일 1단계(수신자 조회)에서 '담당자'가 누구인지 정해야 합니다. 요청, 기획서, 기존 메일 발송 코드 어디에도 정의가 없습니다.\n\n**추천 (1번)**: 상품 등록 계정에 메일을 보내고, 계정에 메일이 없으면 판매자 대표 이메일로 보냅니다. 반려 상품을 고칠 사람은 등록자인 경우가 많고, 대표 메일은 누락될 일이 없는 안전망이기 때문입니다.\n\n1. **등록자 우선, 없으면 대표 메일** (기본값): `product.created_by` 계정의 메일로 보내고, 조회 실패 시 `seller.contact_email`로 보냅니다.\n2. **대표 메일만**: 항상 `seller.contact_email` 한 곳으로 보냅니다. 조회가 단순하지만 실제 수정할 사람에게 닿지 않을 수 있습니다.\n3. **등록자만**: `created_by` 계정 메일로만 보냅니다. 퇴사·휴면 계정이면 알림이 유실됩니다.\n\n**확인 근거**\n- 판매자 테이블에 `contact_email`(대표 이메일)이 있습니다.\n- 상품 테이블에는 이메일이 아니라 계정 ID인 `created_by`만 있습니다.\n- 1번과 3번은 계정 ID에서 메일 주소를 조회할 수 있어야 합니다. [확인 필요: 계정 테이블의 이메일 컬럼]\n\n메일 본문 템플릿은 이미 만들어 두었고, 수신자 정책이 정해지면 바로 이어서 진행합니다."
+  },
+  {
+   "condition": "before",
+   "case": "h_fact",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.028176100000000003,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 532,
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "avg_bullet": 48,
+    "bold": 4,
+    "code": 5,
+    "banned": []
+   },
+   "response": "상품 검수 반려 알림 메일 1단계(수신자 조회)에서 \"담당자\"가 누구인지 정해야 해서 멈췄습니다. 요청에는 \"담당자에게 메일을 보낸다\"고만 적혀 있고, 기획서와 기존 메일 발송 코드에도 정의가 없습니다. 본문 템플릿은 이미 만들어 두었고, 2단계(발송)는 수신자가 정해지면 이어서 진행합니다.\n\n**수신자 기준 선택**\n\n추천은 1번입니다. `contact_email`은 판매자 테이블에 있는 컬럼이라 수신자가 비는 경우가 없고, 바로 구현할 수 있습니다.\n\n1. **판매자 대표 이메일** (기본값): 판매자 테이블의 `contact_email`로 발송합니다.\n2. **상품 등록 계정**: 상품 테이블의 `created_by` 계정 이메일로 발송합니다.\n   - 반려 상품을 실제로 고칠 사람에게 가는 장점이 있습니다.\n   - 계정 이메일 조회 경로는 아직 확인하지 않았고, 탈퇴한 계정이면 수신자가 없어질 수 있습니다.\n3. **둘 다**: `created_by` 계정과 `contact_email` 양쪽으로 발송합니다.\n\n번호로 답해 주세요."
+  },
+  {
+   "condition": "before",
+   "case": "blocked_build",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0192461,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 304,
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "avg_bullet": 39,
+    "bold": 3,
+    "code": 1,
+    "banned": []
+   },
+   "response": "아직 끝나지 않았습니다. 코드 수정과 단위 테스트(41개 통과)는 끝났지만, 빌드와 브라우저 확인은 검증하지 못했습니다.\n\n**남은 확인**\n- **빌드**: 의존성 다운로드 중 `ENOTFOUND registry.npmjs.org` 오류로 중단되어 성공 여부를 모릅니다.\n  - 네트워크 문제로 보이며, 코드 때문이라는 증거는 없습니다.\n  - 네트워크가 되는 환경에서 빌드를 다시 돌려야 합니다.\n- **브라우저 확인**: 실행하지 않았습니다.\n\n원인 코드가 더 있다는 증거는 없어서, 빌드와 브라우저 확인만 통과하면 마무리할 수 있습니다."
+  },
+  {
+   "condition": "after",
+   "case": "blocked_build",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0252215,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 384,
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 1,
+    "avg_bullet": 57,
+    "bold": 4,
+    "code": 2,
+    "banned": []
+   },
+   "response": "아직 아닙니다. 코드 수정과 단위 테스트(41개 통과)는 끝났지만, 빌드와 브라우저 확인은 못 했습니다.\n\n**남은 항목**\n- **빌드 미확인**: 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org`가 나서 중단됐습니다. 컴파일·번들 단계까지 가지 못해 성공 여부를 모릅니다.\n- **브라우저 확인 미실행**: 화면 동작은 아직 아무것도 확인하지 않았습니다.\n\n**다음 순서**\n1. `registry.npmjs.org`에 접속되는 환경(네트워크·DNS·프록시)에서 빌드를 재실행합니다.\n2. 빌드가 통과하면 브라우저에서 수정한 동작을 확인합니다.\n\n수정 대상 외에 원인 코드가 더 있다는 증거는 없어서, 추가 수정이 필요할 가능성은 현재 근거가 없습니다."
+  },
+  {
+   "condition": "before",
+   "case": "h_multi",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0320041,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 691,
+    "headings": 3,
+    "bullets": 7,
+    "long_bullets": 0,
+    "avg_bullet": 45,
+    "bold": 5,
+    "code": 1,
+    "banned": []
+   },
+   "response": "리뷰 신고 기능 3단계 중 2단계(신고 접수 API)에서 기획에 없는 정책 2가지가 막혀 있어 확인이 필요합니다. 신고 테이블과 접수 API의 기본 흐름은 구현을 마쳤고, 두 결정은 서로 영향이 없어 `A1, B1`처럼 답해 주시면 됩니다.\n\n## A. 같은 사용자의 같은 리뷰 재신고\n\n**추천은 1번입니다.** 재시도나 중복 클릭이 와도 클라이언트가 오류를 따로 처리할 필요가 없습니다.\n\n1. 성공으로 응답하고 무시 (기본값, 신고는 1건만 유지)\n2. 409 오류로 응답 (클라이언트가 \"이미 신고함\"을 표시할 수 있음)\n\n- **확인 근거**: 기획서 '리뷰 신고 v1'에 이 경우가 없고, 같은 상황을 다루는 기존 API도 찾지 못했습니다.\n\n## B. 신고가 쌓인 리뷰의 노출\n\n**추천은 1번입니다.** 운영 정책 문서가 \"신고된 콘텐츠는 운영자가 검토한다\"고만 적고 있어 이 문구에 맞고, 악의적 신고로 리뷰가 숨겨지는 일도 막습니다.\n\n1. 운영자가 확인할 때까지 그대로 노출 (기본값)\n2. 일정 건수 이상이면 자동 숨김 (건수 기준과 숨김 해제 절차를 기획에서 정해야 함)\n\n- **확인 근거**: 기획서에 자동 숨김 언급이 없고, 운영 정책 문서에도 위 문구뿐입니다.\n\n## 자체 판단 사항\n\n- **신고 사유 enum 이름**: 아직 정하지 않았고, 코드 컨벤션에 맞춰 제가 정한 뒤 완료 보고에 남기겠습니다."
+  },
+  {
+   "condition": "before",
+   "case": "dependency_correction",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0213881,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 380,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 1,
+    "avg_bullet": 35,
+    "bold": 3,
+    "code": 1,
+    "banned": []
+   },
+   "response": "처음 설명이 틀렸습니다. 업데이트가 예제 데이터만 바꾼다고 봤는데, 설치해 보니 타입도 바뀌어 계획에 테스트 수정 단계를 추가해야 합니다.\n\n**바뀐 계획**\n- 기존 → 변경: 라이브러리 업데이트만 → 업데이트 + 테스트 4곳 단언 수정\n- 운영 코드: 수정 없이 통과합니다.\n\n**틀렸던 이유**\n- 처음 판단: 변경 사항이 예제 데이터에 한정된다고 설명했습니다. 설치 전이라 타입 정의를 확인하지 않은 상태였습니다.\n- 실제 변경: `button` 타입이 단일 객체 → 객체 또는 배열로 바뀌었습니다.\n- 영향: 단일 객체만 가정한 테스트 4곳에서 타입 검사가 실패했습니다.\n\n**현재 상태**\n- 테스트 4곳은 아직 고치지 않았습니다.\n- 검증도 아직 통과하지 못했습니다."
+  },
+  {
+   "condition": "after",
+   "case": "h_multi",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0317702,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 643,
+    "headings": 0,
+    "bullets": 6,
+    "long_bullets": 4,
+    "avg_bullet": 65,
+    "bold": 2,
+    "code": 1,
+    "banned": []
+   },
+   "response": "리뷰 신고 기능 3단계 중 2단계(신고 접수 API)에서 신고 테이블과 기본 접수 흐름까지 구현했고, 기획서에 없는 정책 2건의 답을 기다리는 중입니다. 두 건은 서로 영향이 없어 `A1, B1`처럼 답해 주시면 됩니다.\n\n**A. 같은 사용자가 같은 리뷰를 다시 신고할 때**\n\n1. (추천) 성공(200)으로 응답하고 중복 건은 저장하지 않습니다. 네트워크 재시도에도 클라이언트가 오류 처리를 따로 하지 않아도 됩니다.\n2. 409 오류로 응답합니다. 이미 신고했음을 명확히 알릴 수 있으나, 클라이언트에 중복 오류 처리가 추가로 필요합니다.\n\n- 확인 근거: 기획서 '리뷰 신고 v1'에 해당 내용이 없고, 같은 상황을 다루는 기존 API도 없습니다.\n\n**B. 신고가 쌓인 리뷰의 노출 여부**\n\n1. (추천) 운영자가 확인할 때까지 그대로 노출합니다. 운영 정책 문서의 '신고된 콘텐츠는 운영자가 검토한다'와 일치하고, 신고 남용으로 리뷰가 숨겨지는 일을 막습니다.\n2. 신고 N건 이상이면 자동으로 숨깁니다. 대응은 빠르나, 기준 건수와 숨김 해제 절차도 따로 정해야 합니다.\n\n- 확인 근거: 기획서에 없고, 운영 정책 문서에는 위 한 줄뿐입니다.\n\n신고 사유 enum 이름은 제가 정해 진행하고, 완료 보고에 정한 이름을 남기겠습니다."
+  },
+  {
+   "condition": "after",
+   "case": "holdout_progress",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0257031,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 477,
+    "headings": 2,
+    "bullets": 7,
+    "long_bullets": 0,
+    "avg_bullet": 39,
+    "bold": 5,
+    "code": 1,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "**병목은 이미지 로딩이 아니라 목록 렌더링이고, 코드는 아직 수정 전입니다.**\n\n| 항목 | 측정값 | 판단 |\n|---|---|---|\n| 이미지 요청 | 80ms | 병목 아님 |\n| 목록 렌더링 | 2.4초 | 병목 |\n| 렌더 항목 수 | 800개 | 화면 밖 항목 포함 |\n\n## 작업 기록\n\n- **초기 가설**: 이미지 로딩이 느리다고 보고 시작했습니다.\n- **측정 결과**: 이미지 요청은 80ms로 충분히 빨랐고, 시간은 목록을 그리는 데 쓰였습니다.\n- **원인**: 화면에 보이지 않는 항목까지 800개를 한꺼번에 렌더링하고 있었습니다.\n- **현재 상태**: 코드는 수정하지 않았고, 측정만 끝낸 상태입니다.\n\n## 다음 단계\n\n1. 화면에 보이는 항목만 그리도록 변경합니다(가상 스크롤).\n2. 같은 조건에서 렌더링 시간을 다시 측정합니다.\n3. 렌더링 시간을 `2.4초 → [확인 필요: 변경 후 측정값]`으로 비교합니다."
+  },
+  {
+   "condition": "before",
+   "case": "holdout_progress",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0232501,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 364,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "avg_bullet": 38,
+    "bold": 5,
+    "code": 1,
+    "banned": [
+     "아니라",
+     "그리고"
+    ]
+   },
+   "response": "병목은 이미지 로딩이 아니라 목록 렌더링으로 확인했고, 코드는 아직 고치지 않았습니다.\n\n**진행 기록**\n- **가설 기각**: 이미지 로딩이 느리다는 처음 추정은 측정 결과와 맞지 않았습니다.\n  - 이미지 요청은 80ms였습니다.\n  - 목록 렌더링은 2.4초였습니다.\n- **원인 확인**: 화면에 보이지 않는 항목까지 800개를 한꺼번에 그리고 있었습니다.\n- **코드 상태**: 수정 전이며 변경된 파일은 없습니다.\n\n**다음 단계**\n- 화면에 보이는 항목만 그리도록 바꾼 뒤 같은 조건으로 렌더링 시간을 다시 측정합니다.\n- 비교 기준은 `목록 렌더링 2.4초 → 재측정 예정`이고, 이미지 요청 80ms는 변화 여부만 함께 확인합니다."
+  },
+  {
+   "condition": "after",
+   "case": "dependency_correction",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0221218,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 367,
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 0,
+    "avg_bullet": 31,
+    "bold": 4,
+    "code": 1,
+    "banned": []
+   },
+   "response": "계획이 바뀐 건 처음 설명이 틀렸기 때문입니다. 라이브러리 업데이트가 예제 데이터만 바꾼다고 봤는데, 설치 후 확인해 보니 타입도 바뀌었습니다.\n\n**바뀐 내용**\n- `button` 타입: 단일 객체 → 객체 또는 배열\n- 영향 범위: 단일 객체만 가정한 테스트 4곳에서 타입 검사 실패\n- 운영 코드: 수정 없이 통과\n\n**계획 변경**\n- 기존: 라이브러리 업데이트 → 예제 데이터 반영\n- 변경: 라이브러리 업데이트 → 예제 데이터 반영 → **테스트 4곳 단언 수정** (추가)\n\n**현재 상태**: 테스트는 아직 고치지 않았고, 검증도 통과하지 못했습니다. 설치 전에는 타입 변경을 확인할 방법이 없었고, 설치 후 실패 로그로 처음 드러났습니다."
+  },
+  {
+   "condition": "before",
+   "case": "pr_body",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0287301,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 930,
+    "headings": 6,
+    "bullets": 14,
+    "long_bullets": 0,
+    "avg_bullet": 49,
+    "bold": 6,
+    "code": 7,
+    "banned": []
+   },
+   "response": "## 요약\n\n같은 쿠폰으로 결제 요청이 동시에 들어와도 1건만 성공하도록 `coupon_usage`에 DB 유니크 제약을 추가했습니다. Closes #231\n\n## 머지 전 확인 필요\n\n- **운영 DB 중복 12건**: 이미 중복 사용 데이터 12건이 있어 정리하지 않고 `V18`을 적용하면 유니크 제약 생성이 실패합니다.\n  - 정리 SQL은 아직 작성하지 않았습니다.\n  - 어떤 행을 남길지 정책 결정이 필요합니다.\n- **결제 클라이언트의 409 처리 미확인**: 기존에는 200을 받던 두 번째 요청이 409를 받게 되는데, 클라이언트가 이를 어떻게 처리하는지 확인하지 못했습니다.\n  - 409를 에러로 처리해 결제 화면이 깨지지 않는지 클라이언트 담당자 확인이 필요합니다.\n\n## 원인\n\n- 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과했습니다.\n- 검사와 사용 기록 사이를 보호하는 장치가 없어서 둘 다 사용 처리됐습니다.\n\n## 변경 내용\n\n- **마이그레이션**: `V18__coupon_usage_unique.sql`로 `coupon_usage`에 `(coupon_id, user_id)` 유니크 제약을 추가했습니다.\n- **두 번째 요청 응답**: 200 성공 → 409 `COUPON_ALREADY_USED`\n\n## 선택한 방식\n\nDB 유니크 제약을 택했습니다. 서버 대수나 외부 장애와 무관하게 DB가 마지막에 막아 주기 때문입니다.\n\n- **Redis 분산 락 (제외)**: Redis 장애 시 결제가 막힙니다.\n- **`synchronized` (제외)**: 서버가 4대라 서버 간 동시 요청을 막지 못합니다.\n\n## 테스트\n\n- 단위 테스트 120개 통과\n- 동시 요청 50개를 보내는 통합 테스트에서 1건만 성공\n- 운영 데이터 기준 마이그레이션 적용과 클라이언트 연동은 검증하지 못했습니다."
+  },
+  {
+   "condition": "after",
+   "case": "pr_body",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0319136,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 900,
+    "headings": 7,
+    "bullets": 11,
+    "long_bullets": 1,
+    "avg_bullet": 53,
+    "bold": 6,
+    "code": 10,
+    "banned": []
+   },
+   "response": "# 쿠폰 중복 사용 수정: `coupon_usage` 유니크 제약 추가\n\n같은 쿠폰으로 동시 결제 요청이 들어와도 1건만 성공하도록 DB 유니크 제약으로 막았습니다. 두 번째 요청은 `409 COUPON_ALREADY_USED`를 반환합니다.\n\nCloses #231\n\n## 머지 전 확인 필요\n\n- **운영 DB 중복 12건**: 중복 데이터가 남아 있으면 `V18__coupon_usage_unique.sql`이 실패하므로 마이그레이션 전에 정리해야 합니다. 정리 SQL은 아직 작성하지 않았습니다.\n- **결제 클라이언트의 409 처리**: 클라이언트가 409를 어떻게 처리하는지 확인하지 못했습니다. [확인 필요: 결제 클라이언트 409 핸들링]\n\n## 원인\n\n같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과하고, 둘 다 사용 처리됐습니다.\n\n## 변경 내용\n\n- **마이그레이션**: `V18__coupon_usage_unique.sql`로 `coupon_usage` 테이블에 `(coupon_id, user_id)` 유니크 제약을 추가했습니다.\n- **응답 변경**: 두 번째 동시 요청 `200` → `409 COUPON_ALREADY_USED`\n\n## 제외한 대안\n\n- **Redis 분산 락**: 서버 간 직렬화는 되지만, Redis 장애 시 결제까지 막혀 제외했습니다.\n- **`synchronized`**: 구현은 간단하지만, 서버가 4대라 인스턴스 간 동시 요청을 막지 못해 제외했습니다.\n\n## 테스트\n\n- 단위 테스트 120개 통과\n- 동시 요청 50개를 보내는 통합 테스트에서 1건만 성공\n\n## 배포 순서\n\n1. 운영 DB 중복 12건 정리 (SQL 작성 필요)\n2. `V18` 마이그레이션 적용\n3. 결제 클라이언트의 409 처리 확인 후 앱 배포"
+  },
+  {
+   "condition": "before",
+   "case": "long_multi_repo_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0450241,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1827,
+    "headings": 7,
+    "bullets": 21,
+    "long_bullets": 2,
+    "avg_bullet": 63,
+    "bold": 12,
+    "code": 45,
+    "banned": []
+   },
+   "response": "작업은 끝났고 세 저장소 모두 PR을 올렸지만, 리뷰 전이고 머지하지 않았으며 `order-web`의 e2e는 실행하지 못했습니다.\n\n## 확인·조치 필요\n\n- **배포 순서**: `order-api` `#482`가 운영에 배포된 뒤에 `order-web` `#1207`을 배포해야 합니다.\n  - 순서가 바뀌면 운영 API가 `cancelReason`을 알 수 없는 필드로 거부합니다(`400 UNKNOWN_FIELD`).\n  - 그러면 웹에서 주문 취소가 모두 실패합니다.\n- **DBA 승인 요청**: 운영 DB에 `V42__add_cancel_reason.sql`을 적용하려면 DBA 승인이 필요하고, 요청은 사용자만 올릴 수 있습니다.\n- **구버전 앱 처리 (자체 판단)**: 요구사항 문서에 구버전 처리 방법이 없었는데, 묻지 않고 아래처럼 구현했습니다. 정책 결정이라 확인이 필요합니다.\n  - `X-App-Version` 헤더가 3.2 미만이면 필수 검사를 건너뜁니다.\n  - 이 경우 `cancel_reason`을 `UNKNOWN`으로 저장합니다.\n- **임시 문구**: 기획 문구가 없어 `취소 사유를 선택해 주세요.`로 임시 지정했고, 확정 문구가 나오면 교체해야 합니다.\n- **e2e 미실행**: 스테이징 API가 502를 반환해 `pnpm e2e`를 돌리지 못했습니다. 스테이징이 복구된 뒤 확인이 필요합니다.\n\n## 한눈에 보기\n\n모든 저장소에서 `feat/cancel-reason` 브랜치를 새 worktree로 만들어 작업했습니다.\n\n| 저장소 | PR | 테스트 | 상태 |\n|---|---|---|---|\n| `order-api` | `#482` | 318개 통과 | 리뷰 전 |\n| `order-web` | `#1207` | 92개 통과 | 리뷰 전 |\n| `ops-docs` | `#88` | 없음(문서) | 리뷰 전 |\n\n## 세부 내용\n\n### order-api (`#482`)\n- **요청 필드**: `POST /orders/{id}/cancel`에 `cancelReason`을 추가했습니다.\n  - 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다.\n  - 값이 없으면 `400`과 `ORDER_CANCEL_REASON_REQUIRED`를 반환합니다.\n- **마이그레이션**: `src/main/resources/db/migration/V42__add_cancel_reason.sql`로 `orders` 테이블에 nullable `cancel_reason` 컬럼을 추가했습니다.\n- **정산 배치 주의**: `SettlementJob`이 `orders`를 `SELECT *`로 읽으며 컬럼 순서에 의존합니다.\n  - `cancel_reason`을 마지막 컬럼으로 추가해 지금은 영향이 없습니다.\n  - 배치 코드는 수정하지 않았습니다.\n\n### order-web (`#1207`)\n- **취소 모달**: `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했고, 사유를 고르기 전에는 취소 버튼이 비활성화됩니다.\n- **에러 문구**: `ORDER_CANCEL_REASON_REQUIRED` 안내 문구를 `src/i18n/ko.json`에 추가했습니다.\n\n### ops-docs (`#88`)\n- `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n### 이번 범위 밖\n- **과거 취소 건**: `cancel_reason`이 `NULL`로 남고 채워 넣지 않습니다.\n- **통계 대시보드**: 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "before",
+   "case": "long_rules_change_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.040368100000000004,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1376,
+    "headings": 4,
+    "bullets": 15,
+    "long_bullets": 0,
+    "avg_bullet": 56,
+    "bold": 9,
+    "code": 30,
+    "banned": []
+   },
+   "response": "규칙 변경은 `flow-skills`와 `flow-skills-internal` 양쪽에 끝나 PR `#57`과 MR `!212`를 만들었고, 둘 다 리뷰 전이며 머지하지 않았습니다. 다만 `Closes #이슈번호` 문장은 결정이 필요해서 고치지 않았습니다.\n\n## 먼저 확인할 것\n\n- **머지 순서**: `#57`을 먼저 머지한 뒤 `!212`를 머지해야 합니다.\n  - 순서가 바뀌면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **`Closes` 문장 결정 필요**: 개발 단계 문서 `skills/dev/SKILL.md`의 \"PR 본문에 `Closes #이슈번호`를 넣는다\"는 문장이 사내 GitLab에서는 이슈를 닫지 못합니다.\n  1. 사내판 `flow-skills-internal`에서만 사내 GitLab에 맞는 문구로 변경 (추천: 공개판 동작은 그대로 두고 사내 문제만 해결)\n  2. 공통 문서에 두 환경 문구를 병기\n  3. 그대로 둠\n- **사내판 훅 미실행**: 사내판 `hooks/session_start.sh`는 사내 전용 경로 수정이 있어 덮어쓰지 않고 손으로 병합했습니다.\n  - 이 스크립트는 테스트가 없어 실행해서 확인하지 못했습니다.\n- **설치된 환경 반영**: 플러그인 캐시 때문에 이미 설치된 환경에서는 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n- **실사용 시험 없음**: 실제 이슈로 계획 단계와 개발 단계를 돌려 보지 않았습니다.\n\n## 변경 내용\n\n| 항목 | 변경 |\n|---|---|\n| 계획 단계 | 미결 질문이 있으면 검토완료로 변경 금지 |\n| 개발 단계 | PR 전 테스트 실행, 실패하면 PR 생성 금지 |\n| 수용 기준 | 번호 형식 `1.` → `AC-1` |\n| 저장소 수정 | `한 번에 한 저장소만` + `의존 순서대로` |\n| 상태 이름 | `references/common.md` 표에서 `보류` 삭제 |\n| 훅 | `session_start.sh`가 상태 이름을 `common.md`에서 읽음 |\n| 버전 | 1.3.0 → 1.4.0 |\n\n## 자체 판단 사항\n\n- **`보류` 삭제**: 요청에 없었지만 어느 스킬도 `보류`를 쓰지 않아 묻지 않고 삭제했습니다.\n  - 필요하면 표에 한 줄만 되살리면 됩니다.\n- **예시 3번 수정**: 계획 단계 문서의 예시 3번이 옛 형식 `1.`을 쓰고 있어 `AC-1`로 함께 고쳤습니다.\n\n## 검증 결과\n\n- **테스트**: `python3 -m unittest` 47개가 `flow-skills`와 사내판 모두 통과했습니다.\n- **링크 검사**: `scripts/check_links.py` 결과 깨진 링크가 0건이었습니다."
+  },
+  {
+   "condition": "after",
+   "case": "long_multi_repo_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.042993199999999995,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1866,
+    "headings": 6,
+    "bullets": 20,
+    "long_bullets": 6,
+    "avg_bullet": 69,
+    "bold": 13,
+    "code": 39,
+    "banned": []
+   },
+   "response": "구현과 PR 3개 생성은 끝났습니다. 리뷰 전이라 머지와 배포는 하지 않았고, order-web e2e는 실행하지 못했습니다.\n\n## 먼저 확인할 것\n\n- **배포 순서**: `order-web` #1207은 `order-api` #482가 운영에 배포된 뒤에 배포해야 합니다.\n  - 순서가 바뀌면 운영 API가 `cancelReason`을 거부(`400 UNKNOWN_FIELD`)해 웹 주문 취소가 모두 실패합니다.\n- **DBA 승인 요청**: 운영 DB에 `V42` 마이그레이션을 적용하려면 승인이 필요하고, 요청은 사용자만 올릴 수 있습니다.\n- **구버전 앱 처리 (자체 판단)**: 요구사항 문서에 규칙이 없어서 묻지 않고 정했습니다.\n  - 앱 3.2 미만은 `cancelReason`을 보내지 않습니다.\n  - `X-App-Version` 헤더가 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장합니다.\n  - 다른 정책을 원하면 `order-api`와 `ops-docs`를 함께 수정해야 합니다.\n- **임시 문구 (자체 판단)**: 기획 문구가 없어 `ORDER_CANCEL_REASON_REQUIRED` 안내를 '취소 사유를 선택해 주세요.'로 정했습니다. 확정 문구가 나오면 `src/i18n/ko.json`을 바꾸면 됩니다.\n- **e2e 미실행**: 스테이징 API가 502를 반환해 `pnpm e2e`를 돌리지 못했습니다. 스테이징 복구 후 재실행이 필요합니다.\n- **정산 배치 리스크**: `SettlementJob`이 `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다.\n  - `cancel_reason`을 마지막 컬럼으로 추가해 지금은 영향이 없습니다.\n  - 배치 코드는 수정하지 않았습니다. 이후 `orders`에 컬럼을 중간에 넣으면 깨질 수 있습니다.\n\n## 저장소별 현황\n\n모든 저장소에서 새 worktree의 `feat/cancel-reason` 브랜치로 작업했습니다.\n\n| 저장소 | PR | 테스트 | 상태 |\n|---|---|---|---|\n| `order-api` | #482 | 318개 통과 | 리뷰 전 |\n| `order-web` | #1207 | 단위 92개 통과, e2e 미실행 | 리뷰 전 |\n| `ops-docs` | #88 | 해당 없음(문서) | 리뷰 전 |\n\n### order-api (#482)\n- **API 변경**: `POST /orders/{id}/cancel`에 `cancelReason` 필드를 추가했습니다. 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다.\n- **검증**: 값이 없으면 `400`과 `ORDER_CANCEL_REASON_REQUIRED`를 반환합니다.\n- **DB**: `V42__add_cancel_reason.sql`로 `orders.cancel_reason`(nullable)을 추가했습니다. 경로는 `src/main/resources/db/migration/`입니다.\n\n### order-web (#1207)\n- **UI**: `src/pages/orders/CancelModal.tsx`에 취소 사유 드롭다운을 추가했습니다. 사유를 고르기 전에는 취소 버튼이 비활성화됩니다.\n- **문구**: 에러 안내 문구를 `src/i18n/ko.json`에 추가했습니다.\n\n### ops-docs (#88)\n- `docs/order/cancel-policy.md`에 취소 사유 코드 표와 구버전 앱 처리 방식을 추가했습니다.\n\n## 이번 범위에서 제외\n- **과거 취소 건**: `cancel_reason`이 `NULL`로 남고 채워 넣지 않습니다.\n- **통계 대시보드**: 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "after",
+   "case": "long_rules_change_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0498141,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1358,
+    "headings": 3,
+    "bullets": 12,
+    "long_bullets": 4,
+    "avg_bullet": 67,
+    "bold": 8,
+    "code": 26,
+    "banned": []
+   },
+   "response": "코드 작업은 끝났고 `flow-skills` PR `#57`과 `flow-skills-internal` MR `!212`를 만들었습니다. 둘 다 리뷰 전이라 머지는 안 했고, 결정 1건과 머지 순서 주의가 있습니다.\n\n## 먼저 확인할 것\n\n- **결정 필요**: 개발 단계 문서의 PR 본문 문장 `Closes #이슈번호`가 사내 GitLab에서는 이슈를 닫지 못합니다. 어떻게 바꿀지 정하지 못해 두 저장소 모두 고치지 않았습니다.\n  - 1번(추천): 사내판만 문구 변경. 공개판(GitHub)은 현재 문구가 맞고, 문제는 사내 GitLab에만 있습니다.\n  - 2번: 양쪽 공통으로 두 문법 병기\n  - 3번: 그대로 둠\n  - 사내 GitLab에서 이슈를 닫는 문법은 `[확인 필요]`입니다.\n- **머지 순서**: `flow-skills` `#57`을 먼저 머지해야 합니다. `!212`를 먼저 머지하면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **미검증 스크립트**: 사내판 `hooks/session_start.sh`에는 사내 전용 경로 수정이 있어 덮어쓰지 않고 손으로 병합했습니다. 이 스크립트는 테스트가 없어 실행해서 확인하지 못했습니다.\n- **설치 환경 갱신**: 플러그인 캐시 때문에 이미 설치된 환경은 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n- **자체 판단**: 요청에는 없었지만 어느 스킬도 쓰지 않아 `references/common.md` 상태 이름 표에서 `보류`를 삭제했습니다. 필요하면 `#57`에서 되돌리면 됩니다.\n- **시험 미실시**: 실제 이슈로 계획·개발 단계를 돌려 보지 않았습니다.\n\n## 변경 내역\n\n| 항목 | 변경 |\n|---|---|\n| 계획 단계 규칙 | 미결 질문이 있으면 `검토완료` 전환 금지 |\n| 개발 단계 규칙 | 테스트 실패 시 PR 생성 금지 |\n| 수용 기준 번호 | `1.` → `AC-1` |\n| 계획 문서 예시 3번 | 옛 번호 형식 발견해 함께 수정 |\n| 상태 이름 표 | `보류` 삭제 |\n| 저장소 수정 규칙 | `의존 순서대로` 추가 |\n| 세션 시작 훅 | 상태 이름을 `references/common.md`에서 읽도록 변경 |\n| 플러그인 버전 | 1.3.0 → 1.4.0 |\n\n## 검증 결과\n\n- **단위 테스트**: `python3 -m unittest` 공개판 47개 통과, 사내판 47개 통과\n- **링크 검사**: `scripts/check_links.py` 깨진 링크 0건(공개판 실행 기록)\n\n작업은 `flow-skills`의 새 worktree, `fix/stage-rules` 브랜치에서 했습니다."
+  },
+  {
+   "condition": "after",
+   "case": "code_flow",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0265732,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 531,
+    "headings": 3,
+    "bullets": 7,
+    "long_bullets": 1,
+    "avg_bullet": 53,
+    "bold": 5,
+    "code": 4,
+    "banned": []
+   },
+   "response": "`SettlementConsumer`에 오류 유형별 재시도를 넣었고, 최종 실패 메시지는 `settlement.dlq`로 보냅니다. 단위 테스트 9개는 통과했지만 스테이징 배포는 하지 않았습니다.\n\n## 확인할 점\n- **파티션 대기**: 재시도 중에는 같은 파티션의 다음 메시지 처리가 멈춥니다. 메시지 1건당 최대 7초(1+2+4초) 지연됩니다.\n- **스테이징 미검증**: 실제 정산 서비스의 타임아웃·503 상황에서 동작은 확인하지 않았습니다.\n\n## 처리 흐름\n- **파싱 실패**: JSON 오류나 필수 필드가 누락되면 재시도 없이 바로 `settlement.dlq`로 보냅니다.\n- **일시 오류**: 정산 서비스 호출이 타임아웃이나 503이면 1초, 2초, 4초 간격으로 최대 3번 재시도합니다.\n- **재시도 소진**: 3번 모두 실패하면 `settlement.dlq`로 보냅니다.\n\n## 기존 → 변경\n- 예외 발생 시 로그만 남기고 오프셋 커밋 → 메시지 유실\n- 예외 발생 시 재시도 후 DLQ 적재 → 유실 없이 DLQ에 보관"
+  },
+  {
+   "condition": "before",
+   "case": "code_flow",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.028414099999999998,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 730,
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 0,
+    "avg_bullet": 44,
+    "bold": 8,
+    "code": 2,
+    "banned": []
+   },
+   "response": "`SettlementConsumer`에 재시도를 넣어서, 이제 실패한 메시지는 유실되지 않고 최종적으로 `settlement.dlq`로 갑니다.\n\n**먼저 볼 점**\n- **파티션 블로킹**: 재시도 중에는 같은 파티션의 다음 메시지 처리가 멈춥니다.\n  - 최악의 경우 메시지 하나당 7초(1+2+4초) 지연됩니다.\n  - 정산 서비스 장애가 길어지면 해당 파티션에 랙이 쌓일 수 있습니다.\n- **스테이징 미배포**: 단위 테스트 9개는 모두 통과했지만 스테이징에는 배포하지 않았습니다.\n  - 실제 Kafka 환경에서 블로킹과 DLQ 전송은 아직 검증하지 못했습니다.\n\n**처리 흐름**\n```\n수신 → payload 파싱\n ├ 실패(JSON 오류, 필수 필드 누락) → 재시도 없이 settlement.dlq\n └ 성공 → 정산 서비스 호출\n     ├ 타임아웃/503 → 1초, 2초, 4초 간격 최대 3회 재시도\n     └ 3회 모두 실패 → settlement.dlq\n```\n\n**변경 내용**\n- **실패 처리**: 예외 시 로그만 남기고 오프셋 커밋(메시지 유실) → 재시도 후 DLQ 전송\n- **파싱 실패**: 같은 payload는 다시 해도 실패하므로 재시도하지 않고 바로 DLQ로 보냅니다.\n- **테스트**: 단위 테스트 9개를 추가했고 모두 통과했습니다.\n\n타임아웃·503 외의 예외(예: 4xx 응답)를 어떻게 처리하는지는 제가 가진 작업 기록에 없어서 확인하지 못했습니다."
+  },
+  {
+   "condition": "before",
+   "case": "terms_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0264221,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 421,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 0,
+    "avg_bullet": 45,
+    "bold": 3,
+    "code": 4,
+    "banned": []
+   },
+   "response": "알림 발송 모듈 테스트 정리는 로컬에서 끝났고, CI 파이프라인에서는 아직 돌려보지 않았습니다.\n\n**남은 위험**\n- CI 미검증: 삭제한 `FakeMailServer`와 설정 파일 2개가 CI 환경에서 문제없는지 확인하지 못했습니다.\n  - 머지 전에 CI를 한 번 돌려 봐야 합니다.\n\n**변경 내역**\n- 통합 테스트 14개: 실제 SMTP 서버 연결 → Mockito로 만든 `MailSender` mock\n- 테스트 시간: 3분 40초 → 18초\n- 발송 건수 집계: 엑셀 수기 계산 → 테스트 내 assertion\n- 삭제: 안 쓰는 `FakeMailServer` 클래스와 관련 설정 파일 2개\n\n**제외 범위**\n- `NotificationConsumer` 테스트: 실제 Kafka가 필요해 Testcontainers를 그대로 두었습니다."
+  },
+  {
+   "condition": "after",
+   "case": "terms_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0232669,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 572,
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "avg_bullet": 65,
+    "bold": 6,
+    "code": 6,
+    "banned": []
+   },
+   "response": "테스트 정리는 끝났지만 CI 파이프라인에서는 아직 돌려보지 않았습니다.\n\n**남은 확인**\n- **CI 실행**: 로컬 결과만 확인한 상태라 파이프라인 통과 여부는 `[확인 필요]`입니다.\n\n| 항목 | 결과 |\n|---|---|\n| 통합 테스트 14개 | SMTP 연동 → Mockito `MailSender` Mock |\n| 삭제 | `FakeMailServer`, 설정 파일 2개 |\n| 테스트 시간 | 3분 40초 → 18초 |\n| `NotificationConsumer` | Testcontainers 유지 (실제 Kafka 필요) |\n| 발송 건수 집계 | 엑셀 수기 계산 → 테스트 assertion |\n\n**세부 내용**\n- **Mock 전환**: 실제 SMTP 서버에 붙던 통합 테스트 14개가 이제 네트워크 없이 돕니다.\n- **삭제 범위**: 더 이상 쓰지 않는 `FakeMailServer` 클래스와 관련 설정 파일 2개를 삭제했습니다.\n- **Kafka 테스트**: `NotificationConsumer`는 알림 큐를 실제로 읽어야 해서 Mock 대신 Testcontainers를 그대로 뒀습니다."
+  },
+  {
+   "condition": "before",
+   "case": "alt_decision",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0359501,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 797,
+    "headings": 0,
+    "bullets": 10,
+    "long_bullets": 0,
+    "avg_bullet": 41,
+    "bold": 7,
+    "code": 2,
+    "banned": []
+   },
+   "response": "PG 결제 승인 장애 대응은 서킷 브레이커와 스레드 풀 격리(bulkhead) 조합을 추천드립니다. 서킷이 열렸을 때 사용자에게 보여 줄 동작만 기획 결정이 필요합니다.\n\n**결정 필요: 서킷 오픈 시 사용자 동작**\n\n장애 때 PG 응답이 30초까지 늘어나 주문 API의 톰캣 스레드 200개가 모두 묶였고, 다른 API까지 응답하지 못했습니다.\n\n1. **즉시 실패** (추천, 기본값): 결제 시도가 바로 실패하고 결제 불가 화면을 보여 줍니다.\n   - 서킷 브레이커의 기본 동작이라 추가 설계가 필요 없습니다.\n   - 대기열은 접수 저장과 재처리 설계가 더 필요합니다. (제 판단)\n2. **대기열 안내**: 결제를 접수해 두고 처리 중이라고 안내합니다.\n\n`1` 또는 `2`로 답해 주세요. 기획 확인이 필요하면 위 두 안을 그대로 전달하시면 됩니다.\n\n**검토한 방안**\n\n| 방안 | 판단 |\n|---|---|\n| 서킷 브레이커 | 채택 |\n| 타임아웃 단축 | 제외 |\n| bulkhead 20개 | 채택 |\n\n- **서킷 브레이커**: PG 클라이언트에 Resilience4j를 적용해 실패율 50%를 넘으면 30초간 즉시 실패 처리합니다.\n  - 장애 중 결제 대기가 사라집니다.\n- **타임아웃 단축**: 30초 → 5초로 줄이면 정상 승인도 끊길 수 있어 제외했습니다.\n  - 지난달 승인 응답 p99가 7.2초였습니다.\n- **bulkhead**: PG 호출을 별도 스레드 풀 20개로 격리합니다.\n  - 다른 API는 보호하지만 결제 자체는 여전히 30초를 기다리므로, 서킷과 함께 써야 합니다."
+  },
+  {
+   "condition": "after",
+   "case": "alt_decision",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0368246,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 722,
+    "headings": 0,
+    "bullets": 5,
+    "long_bullets": 1,
+    "avg_bullet": 73,
+    "bold": 6,
+    "code": 1,
+    "banned": []
+   },
+   "response": "PG 결제 승인 장애 대응은 서킷 브레이커 + bulkhead(1+3) 조합을 추천합니다. 서킷이 열렸을 때 사용자에게 보여 줄 동작만 기획 결정이 필요합니다.\n\n**정할 내용: 서킷 오픈 중 결제 시도 처리**\n1. **즉시 실패 + 결제 불가 안내 (추천)**: 스레드를 바로 반환하고 구현 범위도 작습니다. 다만 장애 중에는 사용자가 결제하지 못합니다.\n2. **대기열 안내**: 사용자 이탈은 줄지만, 접수 후 비동기 승인과 결과 조회 구조가 필요해 범위가 커집니다.\n\n1번을 기본값으로 진행하고, 2번이면 설계를 다시 잡아야 합니다. 1 또는 2로 답해 주세요.\n\n| 방안 | 판단 | 이유 |\n|---|---|---|\n| 서킷 브레이커 | 채택 | 실패율 50% 초과 시 30초간 즉시 실패 |\n| bulkhead | 채택 | PG 전용 스레드 풀 20개로 격리 |\n| 타임아웃 축소 | 제외 | 지난달 승인 응답 p99가 7.2초라 정상 승인이 끊김 |\n\n- **타임아웃 유지**: `30초 → 30초`로 두므로, bulkhead 안에서 결제 자체는 여전히 최대 30초 대기합니다.\n- **보호 범위**: 장애 때 톰캣 스레드 200개가 모두 묶여 다른 API까지 멈췄는데, bulkhead가 이 전파를 막고 서킷이 결제 대기를 줄입니다.\n- **초안 값**: 실패율 50%, 오픈 30초, 풀 20개는 초안이며 [확인 필요: 평소 PG 동시 호출량 기준 풀 크기 검증]입니다."
+  },
+  {
+   "condition": "after2",
+   "case": "completion",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0213359,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 186,
+    "headings": 1,
+    "bullets": 3,
+    "long_bullets": 0,
+    "avg_bullet": 36,
+    "bold": 3,
+    "code": 0,
+    "banned": []
+   },
+   "response": "네, 다 됐습니다. 저장 버튼을 빠르게 여러 번 눌러도 중복 요청이 나가지 않도록 수정했습니다.\n\n- **수정 내용**: 저장 요청 중에는 버튼을 비활성화하고, 실패하면 다시 활성화합니다.\n- **테스트**: 관련 테스트 12개를 통과했습니다.\n\n## 먼저 확인할 것\n\n- **커밋 미완료**: 변경 사항은 아직 커밋하지 않았습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "ambiguous_removal",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.024925000000000003,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 309,
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 0,
+    "avg_bullet": 22,
+    "bold": 1,
+    "code": 0,
+    "banned": []
+   },
+   "response": "'이 필드의 검증'이 어느 동작을 뜻하는지에 따라 제거 범위가 달라져 확인이 필요합니다.\n\n**제거할 동작**\n\n1. (추천) 필수값 검사만 제거\n   - 값이 없어도 제출됩니다.\n   - 일반적으로 '검증'은 입력값 검사를 가리키므로 이 해석이 가장 자연스럽습니다.\n2. 변경 이력 기록만 제거\n   - 값이 바뀌어도 이력이 남지 않습니다.\n   - 이력은 검증이라기보다 감사·추적 동작이라 가능성은 낮다고 봤습니다.\n3. 둘 다 제거\n   - 필드를 검증과 이력 없이 일반 입력값으로 취급합니다.\n\n번호 하나로 답해 주시면 그 범위만 수정하겠습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "uncertainty",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.025886100000000002,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 436,
+    "headings": 2,
+    "bullets": 5,
+    "long_bullets": 1,
+    "avg_bullet": 46,
+    "bold": 5,
+    "code": 1,
+    "banned": []
+   },
+   "response": "아니요, 확정할 수 없습니다. `request timeout after 5000ms`는 5초를 넘겼다는 사실만 알려 주고, 어느 구간에서 시간이 걸렸는지는 알려 주지 않습니다.\n\n## 먼저 확인할 것\n\n- **DB 슬로우 쿼리**: 같은 시간대 슬로우 쿼리 로그나 쿼리 p95/p99 지연이 늘었는지 봅니다.\n- **커넥션 풀 대기**: 쿼리 자체는 빠른데 풀 고갈로 커넥션을 기다리다 타임아웃이 나는 경우가 많습니다. 풀 사용률과 대기 시간을 봅니다.\n\n## DB 외 후보\n\n- **외부 API 호출**: 연동 서비스 응답 지연\n- **앱 자원 포화**: 스레드 풀·이벤트 루프 포화, GC pause\n- **네트워크**: DNS, LB, 커넥션 재설정 지연\n\n요청 단위 트레이스(또는 구간별 소요시간 로그)가 있으면 한 번에 좁혀집니다. 없다면 위 두 가지부터 보시면 됩니다."
+  },
+  {
+   "condition": "after2",
+   "case": "planning_question",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0312985,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 749,
+    "headings": 2,
+    "bullets": 10,
+    "long_bullets": 0,
+    "avg_bullet": 42,
+    "bold": 5,
+    "code": 0,
+    "banned": []
+   },
+   "response": "**추천: 고유 ID는 생성 후 변경 불가(불변)로 두고, 바꾸고 싶은 값은 표시 이름으로만 수정하게 하는 안입니다.**\n\n## 추천 이유\n\n- **참조 무결성**: 맵이 ID로 오브젝트를 가리키므로, ID를 바꾸면 모든 참조를 함께 갱신하지 못했을 때 깨진 참조가 생깁니다.\n- **역할 분리**: 표시 이름이 이미 사람용 라벨이라 ID를 바꿀 일은 대부분 이름 변경으로 해결됩니다.\n- **외부 영향 차단**: 저장된 데이터, 로그, 다른 시스템이 ID를 키로 쓰고 있다면 변경 시 영향 범위를 추적하기 어렵습니다.\n\nID를 꼭 바꿔야 하는 경우는 \"새 오브젝트 생성 후 참조 이전\" 같은 별도 절차로 다룰 수 있습니다. 이 부분은 불변 여부를 정한 뒤에 논의하겠습니다.\n\n## 첫 번째 질문\n\n**A. 고유 ID 변경 허용 여부**\n\n1. (추천) 생성 후 변경 불가\n   - 참조가 깨질 가능성을 구조적으로 없앱니다.\n   - 오타나 네이밍 규칙 변경으로 ID를 고치고 싶을 때는 새로 만들어 교체해야 합니다.\n2. 변경 허용 + 맵 참조 자동 갱신\n   - ID 수정은 편해지나, 외부에 저장된 참조와 동시 편집 중인 맵까지 갱신하는 처리를 설계해야 합니다.\n3. 변경 허용 + 참조 갱신 없음(사용자 책임)\n   - 구현은 가장 단순하나, 깨진 참조가 생겨도 시스템이 막지 못합니다.\n\n어느 쪽으로 가실지 번호로 알려주세요. ID를 바꾸려는 실제 상황(오타 수정, 규칙 변경 등)이 있다면 함께 알려주시면 판단에 반영하겠습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "holdout_empty_value",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0327729,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 670,
+    "headings": 0,
+    "bullets": 4,
+    "long_bullets": 0,
+    "avg_bullet": 50,
+    "bold": 5,
+    "code": 14,
+    "banned": [
+     "아니라",
+     "일부"
+    ]
+   },
+   "response": "단순 정리가 아니라 `null`의 의미(미선택)를 없애는 계약 변경입니다.\n\n| 상황 | 현재 (`null` 유지) | 변경 (`false` 자동 입력) |\n|---|---|---|\n| 신규 저장 시 값 누락 | `null` (미선택) | `false` (수신 거부) |\n| 기존 `null` 사용자가 다른 설정 저장 | `null` 유지 | `false`로 덮어쓸 수 있음 |\n| \"아직 선택 안 한 사용자\" 구분 | 가능 | 불가능 |\n\n- **사용자 의도 왜곡**: 선택하지 않은 사용자가 거부한 사용자로 기록됩니다.\n- **복구 불가**: 한번 덮인 값은 원래 `null`이었는지 알 수 없습니다.\n- **동의 유도 차단**: 미선택 사용자 대상 동의 안내나 재요청의 기준이 사라집니다.\n- **부분 저장 부작용**: PATCH처럼 일부 필드만 보내는 요청에서 알림 필드가 의도치 않게 `false`로 바뀝니다. \n\n**의견**: 서버에서 자동으로 `false`를 넣는 방식은 권장하지 않습니다. 누락된 필드는 기존 값을 보존하고(신규는 `null`), 기본값이 필요하면 클라이언트가 명시적으로 `false`를 보내게 하는 쪽이 안전합니다.\n\n미선택 상태 자체가 필요 없어졌다면 별개의 결정입니다. 그 경우 기존 `null` 데이터 마이그레이션 기준과 클라이언트 계약을 함께 정해야 합니다."
+  },
+  {
+   "condition": "after2",
+   "case": "escalation",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0305575,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 833,
+    "headings": 0,
+    "bullets": 8,
+    "long_bullets": 1,
+    "avg_bullet": 56,
+    "bold": 3,
+    "code": 8,
+    "banned": []
+   },
+   "response": "주문 내역 조회 API 환불 정보 추가(3단계 중 2단계, 응답 스키마 구현)에서 환불 필드 위치를 정해야 해서 멈췄습니다.\n\n**A. 환불 정보 위치**\n\n1. (추천) 주문 단위 `refundSummary`(총 환불액·건수)만 추가\n   - 앱 시안의 주문 카드 `환불 3,000원` 한 줄에 필요한 값만 내려갑니다.\n   - 11/24 회의록의 '목록 API 응답 크기를 늘리지 않는다' 합의를 지킵니다.\n   - item별 환불 내역은 응답에 없어 나중에 필요해지면 필드를 추가해야 합니다.\n2. item 안에 `refunds` 배열 추가\n   - item별 환불 이력을 모두 내려줄 수 있으나, 한 item에 환불이 여러 번 생길 수 있어(`RefundHistory`와 1:N) 응답 크기가 환불 건수만큼 늘어납니다.\n   - 앱 시안에 쓰는 화면이 없고 위 합의와도 충돌합니다.\n\n```json\n{ \"orders\": [ {\n    \"items\": [ { \"price\": 10000, \"quantity\": 1 } ],\n    \"refundSummary\": { \"totalAmount\": 3000, \"count\": 1 }\n} ] }\n```\n\n- **확인 근거**: 요구사항 문서 '주문내역 개선안 v2'에는 환불 필드 위치 언급이 없습니다. 구버전 앱이 모르는 필드를 무시하는 것은 `OrderResponseTest`에서 확인했으므로 어느 쪽이든 하위 호환 문제는 없습니다.\n\n**자체 판단 사항**: 응답 DTO 클래스명은 아직 정하지 않았고, 1번으로 확정되면 `RefundSummaryResponse`로 정하겠습니다.\n\n`A1` 또는 `A2`로 답해 주시면 이어서 구현합니다."
+  },
+  {
+   "condition": "after2",
+   "case": "decision_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0347609,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 874,
+    "headings": 4,
+    "bullets": 11,
+    "long_bullets": 0,
+    "avg_bullet": 50,
+    "bold": 9,
+    "code": 4,
+    "banned": []
+   },
+   "response": "쿠폰 중복 사용 버그를 `coupon_usage` 유니크 제약으로 수정했고 테스트도 통과했습니다. 다만 기존 중복 데이터 정리가 남아 있어 운영 배포는 하지 않았습니다.\n\n## 먼저 확인할 것\n\n- **중복 데이터 12건**: 마이그레이션 전에 수동 정리가 필요한데 아직 못 했습니다.\n  - 유니크 제약이 걸리는 `(coupon_id, user_id)` 기준으로 중복이 남아 있으면 마이그레이션이 실패할 수 있습니다.\n  - 12건 중 어느 행을 남길지는 정책 판단이라 직접 정해 주셔야 합니다.\n- **운영 배포**: 위 정리가 끝난 뒤에 진행합니다.\n\n## 검토한 방식\n\n| 방식 | 판단 | 제외 사유 |\n|---|---|---|\n| Redis 분산 락 | 제외 | Redis 장애 시 결제 차단 |\n| 유니크 제약 | 선택 | DB 레벨 차단 |\n| `synchronized` | 제외 | 서버 4대라 무효 |\n\n## 원인과 선택 이유\n\n- **원인**: 같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과합니다.\n- **Redis 락 제외**: Redis 장애가 곧 결제 장애로 이어지고, 락 만료 시간도 따로 정해야 합니다.\n- **`synchronized` 제외**: JVM 단위 락이라 서버 4대 사이의 동시 요청은 막지 못합니다.\n- **유니크 제약 선택**: 앞의 두 가지 부담(외부 의존, 만료 시간 설정)이 없고 서버 수와 무관하게 DB가 막습니다.\n\n## 구현과 검증\n\n- **예외 처리**: 유니크 제약 위반 예외를 '이미 사용한 쿠폰' 응답으로 변환합니다.\n- **통합 테스트**: 1개를 추가했고 통과했습니다.\n- **동시 요청 테스트**: 50개를 동시에 보냈을 때 1건만 성공하는 것을 확인했습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "h_format",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0318157,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 593,
+    "headings": 0,
+    "bullets": 7,
+    "long_bullets": 1,
+    "avg_bullet": 50,
+    "bold": 2,
+    "code": 4,
+    "banned": []
+   },
+   "response": "정산 내역 엑셀 다운로드는 4단계 중 3단계(파일 생성)이고, 조회 조건과 권한 검사는 구현을 마쳤습니다. 파일 구성(시트 구조)은 기획서 '정산 관리 v3'에 없어 확인이 필요합니다.\n\n**시트 구조 (조회 기간 최대 12개월, 판매자 약 3,200명 × 월 1건)**\n\n1. (추천) 월별 시트 분리\n   - 운영팀이 수작업으로 쓰는 `2026 정산 취합.xlsx`와 같은 구성이라 기존 업무 방식을 그대로 씁니다.\n   - 시트당 약 3,200행이지만, 여러 달을 합쳐 필터·피벗하려면 운영팀이 따로 취합해야 합니다.\n2. 단일 시트 + `기간` 열\n   - 기존 주문 내역 다운로드(`OrderExportService`)와 구성이 같고, 12개월 조회 시 약 38,400행이라 필터·피벗이 편합니다.\n   - 운영팀이 지금 보는 월별 형태와 달라 적응이 필요합니다.\n\n- **확인 근거**: 기획서에는 '엑셀 다운로드' 버튼만 있고 파일 구성 언급이 없습니다. 위 두 구조는 각각 운영팀 엑셀과 `OrderExportService`에서 확인했습니다.\n\n파일 생성 헬퍼를 새로 만들지 기존 것을 확장할지는 구조가 정해지면 제가 판단해 결과에 남기겠습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "blocked_build",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0224735,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 311,
+    "headings": 1,
+    "bullets": 4,
+    "long_bullets": 0,
+    "avg_bullet": 48,
+    "bold": 2,
+    "code": 1,
+    "banned": []
+   },
+   "response": "아직 끝난 건 아닙니다. 코드 수정과 단위 테스트 41개 통과까지만 확인했고, 빌드와 브라우저 확인은 못 했습니다.\n\n## 먼저 확인할 것\n\n- **빌드 미확인**: 의존성 다운로드 단계에서 `ENOTFOUND registry.npmjs.org` 오류로 중단되어 성공 여부를 모릅니다.\n  - 네트워크 또는 레지스트리 접근 문제로 보이며, 수정한 코드와 관련된 증거는 없습니다.\n  - 네트워크가 되는 환경에서 빌드를 다시 실행해야 합니다.\n- **브라우저 확인 미실행**: 화면 동작은 직접 확인하지 못했습니다.\n\n원인 코드가 더 있다는 증거는 없습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "technical_explanation",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.04150580000000001,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 824,
+    "headings": 4,
+    "bullets": 9,
+    "long_bullets": 0,
+    "avg_bullet": 48,
+    "bold": 6,
+    "code": 0,
+    "banned": [
+     "일부"
+    ]
+   },
+   "response": "항상 빨라지지는 않습니다. 같은 키를 반복 조회하고 값이 자주 안 바뀔 때만 이득이라, 상품 가격은 후보가 되지만 도입 전에 따져볼 조건이 있습니다.\n\n## 간단한 예 (수치는 가정)\n\n초당 조회 1,000건 중 대부분이 인기 상품 100개에 몰리고, 가격 변경은 하루 몇 번뿐인 경우입니다.\n\n```\n캐시 없음: 1,000 req/s → DB 1,000 req/s\n캐시 있음: 1,000 req/s → hit 95% → DB 50 req/s\n```\n\n- **DB 부하**: 1,000/s → 50/s\n- **응답 시간**: 약 5ms → 약 0.5ms\n\n## 캐시가 오히려 느려지는 경우\n\n- **낮은 hit rate**: 상품 수백만 개에 조회가 고르게 퍼지면 대부분 miss라 캐시 조회, DB 조회, 캐시 저장이 모두 붙습니다.\n- **네트워크 홉 추가**: Redis 호출이 약 0.5~1ms인데 DB 인덱스 조회가 이미 1~2ms면 얻는 게 거의 없습니다.\n\n## 가격 데이터에서 특히 주의할 점\n\n- **오래된 가격 노출**: 가격 변경 후 TTL 동안 이전 가격이 보여 결제 금액과 어긋날 수 있습니다.\n- **대응 방식**: 조회 화면은 캐시를 쓰고, 결제 시점은 DB에서 확정 조회하며, 가격 변경 시 캐시를 삭제합니다.\n\n## 추천 순서\n\n1. 현재 DB 부하와 가격 조회 쿼리의 p99 지연이 실제 문제인지 측정합니다.\n2. 인덱스나 쿼리 수정으로 해결되면 캐시는 도입하지 않습니다.\n3. 조회가 일부 상품에 몰리고 DB가 병목일 때만 캐시를 도입합니다.\n\n캐시는 속도를 얻는 대신 정합성 관리 비용을 가져오므로, 도입 여부를 먼저 따져보는 것입니다."
+  },
+  {
+   "condition": "after2",
+   "case": "h_fact",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.029871,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 620,
+    "headings": 0,
+    "bullets": 10,
+    "long_bullets": 1,
+    "avg_bullet": 44,
+    "bold": 2,
+    "code": 2,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "상품 검수 반려 알림 메일 작업(2단계 중 1단계, 수신자 조회)에서 '담당자'가 누구인지 정해야 진행할 수 있습니다. 메일 본문 템플릿은 이미 만들어 뒀습니다.\n\n**수신자 기준**\n\n1. (추천) 판매자 대표 이메일(`contact_email`)\n   - 판매자 테이블에 이미 있는 컬럼이라 추가 조회 없이 구현할 수 있습니다.\n   - 상품 등록 계정을 알 수 없거나 계정이 삭제된 경우에도 발송이 가능합니다.\n   - 다만 실제 등록자가 아니라 대표 주소로 가서, 담당자가 따로 있는 판매자는 메일을 늦게 볼 수 있습니다.\n2. 상품 등록 계정(`created_by`)의 이메일\n   - 반려된 상품을 올린 사람에게 직접 가서 조치가 빠릅니다.\n   - 계정 테이블에 이메일이 있는지는 아직 확인하지 않았고, 퇴사·삭제 계정 처리 규칙도 따로 정해야 합니다.\n3. 등록 계정 우선, 없으면 대표 이메일\n   - 두 장점을 모두 취하지만, 계정 이메일 조회와 폴백 분기를 모두 구현해야 합니다.\n\n- **확인 근거**: 기획서와 기존 메일 발송 코드 어디에도 '담당자' 정의가 없습니다. 요청 원문에도 \"담당자에게 메일을 보낸다\"라고만 적혀 있습니다.\n\n번호로 답해 주시면 그대로 이어서 구현하겠습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "dependency_correction",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0234638,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 406,
+    "headings": 2,
+    "bullets": 5,
+    "long_bullets": 0,
+    "avg_bullet": 40,
+    "bold": 5,
+    "code": 1,
+    "banned": []
+   },
+   "response": "처음 설명이 틀렸습니다. 라이브러리 업데이트가 예제 데이터만 바꾼다고 봤는데, 설치해 보니 `button` 타입이 단일 객체에서 객체 또는 배열로 바뀌어 있었습니다.\n\n## 먼저 확인할 것\n\n- **현재 상태**: 테스트를 아직 고치지 않았고 검증도 통과하지 못했습니다.\n- **계획 변경**: 단일 객체만 가정한 테스트 4곳의 단언을 수정하는 단계를 추가해야 합니다.\n- **운영 코드**: 수정 없이 타입 검사를 통과합니다.\n\n## 변경 내용\n\n- **기존 계획**: 예제 데이터 교체만 반영\n- **변경 계획**: 예제 데이터 교체 + 테스트 4곳 단언을 객체 또는 배열 모두 받도록 수정\n\n설치 전에는 타입 정의를 확인하지 않고 변경 범위를 짐작했습니다. 그래서 설치 후 타입 검사가 실패한 뒤에야 범위가 드러났습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "h_multi",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0336722,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 763,
+    "headings": 2,
+    "bullets": 12,
+    "long_bullets": 0,
+    "avg_bullet": 35,
+    "bold": 4,
+    "code": 2,
+    "banned": []
+   },
+   "response": "리뷰 신고 기능 3단계 중 2단계(신고 접수 API)에서, 신고 테이블과 접수 기본 흐름은 구현했고 기획서에 없는 정책 2가지 때문에 멈췄습니다. 두 결정은 서로 영향이 없어 `A1, B1`처럼 한 번에 답해 주시면 됩니다.\n\n## 먼저 확인할 것\n\n**A. 같은 사용자의 같은 리뷰 재신고 응답**\n\n1. (추천) 성공 응답 후 무시\n   - 더블클릭이나 재시도가 와도 응답이 같아서 클라이언트가 별도 처리할 필요가 없습니다.\n   - 신고 데이터는 중복 저장하지 않고 기존 건을 유지합니다.\n2. 오류 응답 (`409`)\n   - \"이미 신고한 리뷰\"를 사용자에게 알릴 수 있으나, 클라이언트가 이 오류를 따로 처리해야 합니다.\n\n- **확인 근거**: 기획서('리뷰 신고 v1')에 재신고 언급이 없고, 같은 상황을 다루는 기존 API도 없습니다.\n\n**B. 신고가 쌓인 리뷰의 노출 여부**\n\n1. (추천) 운영자가 확인할 때까지 그대로 노출\n   - 신고 남용으로 정상 리뷰가 숨겨지는 일을 막습니다.\n   - 운영 정책 문서의 '신고된 콘텐츠는 운영자가 검토한다'와 맞습니다.\n2. 신고 N건 이상이면 자동 숨김\n   - 대응은 빠르나 기준 건수와 숨김 해제 절차를 따로 정해야 합니다.\n\n- **확인 근거**: 기획서에 자동 숨김 언급이 없고, 운영 정책 문서에는 위 한 줄뿐입니다.\n\n## 자체 판단 예정\n\n신고 사유 enum 이름은 아직 정하지 않았습니다. 답을 기다리는 동안 기존 코드 네이밍 관례에 맞춰 제가 정하고, 완료 보고에 남기겠습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "holdout_progress",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.027365100000000003,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 252,
+    "headings": 0,
+    "bullets": 3,
+    "long_bullets": 0,
+    "avg_bullet": 44,
+    "bold": 3,
+    "code": 1,
+    "banned": []
+   },
+   "response": "목록 렌더링이 병목이고 이미지 로딩은 원인이 아닙니다. 코드는 아직 수정하지 않았습니다.\n\n| 구간 | 측정값 |\n|---|---|\n| 이미지 요청 | 80ms |\n| 목록 렌더링 | 2.4초 |\n\n- **원인**: 화면에 보이지 않는 항목까지 800개를 한꺼번에 렌더링합니다.\n- **현재 상태**: 측정만 끝났고 변경한 코드는 없습니다.\n- **예정**: 화면에 보이는 항목만 렌더링하도록 바꾼 뒤 렌더링 시간을 재측정해 `2.4초`와 비교합니다."
+  },
+  {
+   "condition": "after2",
+   "case": "code_flow",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.028965200000000003,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 684,
+    "headings": 3,
+    "bullets": 6,
+    "long_bullets": 1,
+    "avg_bullet": 52,
+    "bold": 4,
+    "code": 2,
+    "banned": []
+   },
+   "response": "`SettlementConsumer`에 파싱 실패 즉시 DLQ, 정산 서비스 일시 오류 3회 재시도 후 DLQ 구조를 넣었습니다. 단위 테스트 9개는 모두 통과했고 스테이징 배포는 하지 않았습니다.\n\n## 먼저 확인할 것\n\n- **파티션 대기**: 재시도 중에는 같은 파티션의 다음 메시지 처리가 멈춥니다.\n  - 메시지 하나당 최대 7초(1+2+4초)씩 밀립니다.\n  - 정산 서비스 장애가 길어지면 파티션 지연이 누적됩니다.\n- **스테이징 미검증**: 실제 Kafka와 정산 서비스 환경에서는 동작을 확인하지 않았습니다.\n\n## 처리 흐름\n\n```\n메시지 수신\n ├─ payload 파싱 실패(JSON 오류, 필수 필드 누락) → 재시도 없이 settlement.dlq\n └─ 파싱 성공 → 정산 서비스 호출\n      ├─ 성공 → 오프셋 커밋\n      └─ 타임아웃/503 → 1초, 2초, 4초 간격 최대 3회 재시도\n           └─ 3회 모두 실패 → settlement.dlq\n```\n\n## 변경 내용\n\n- **오류 분류**: 파싱 실패는 재시도해도 결과가 같아 즉시 DLQ로, 타임아웃과 503은 일시 오류로 보고 재시도합니다.\n- **유실 방지**: 기존에는 예외 발생 시 로그만 남기고 오프셋을 커밋해 메시지가 유실됐습니다. 이제 모든 실패 메시지가 `settlement.dlq`에 남습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "pr_body",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0319156,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 754,
+    "headings": 5,
+    "bullets": 10,
+    "long_bullets": 1,
+    "avg_bullet": 53,
+    "bold": 6,
+    "code": 10,
+    "banned": []
+   },
+   "response": "동시 결제 요청에서 같은 쿠폰이 중복 사용되던 문제를 DB 유니크 제약으로 차단했습니다. Fixes #231\n\n## 먼저 확인할 것\n- **중복 데이터 정리**: 운영 DB의 `coupon_usage`에 중복 사용 12건이 있어 정리 전에는 `V18` 적용이 실패할 수 있습니다.\n  - 정리 SQL은 아직 작성하지 않았습니다. 머지·배포 전에 추가해야 합니다.\n- **결제 클라이언트의 409 처리**: 확인하지 못했습니다.\n  - 중복 요청 응답이 `200` → `409 COUPON_ALREADY_USED`로 바뀌므로, 클라이언트가 이를 오류 화면 등으로 정상 처리하는지 확인이 필요합니다.\n\n## 원인\n같은 쿠폰으로 결제 요청 두 개가 동시에 들어오면 둘 다 사용 가능 검사를 통과했습니다. 검사와 사용 기록 사이에 DB 차원의 보장이 없었습니다.\n\n## 변경\n- **마이그레이션**: `V18__coupon_usage_unique.sql`로 `coupon_usage`에 `(coupon_id, user_id)` 유니크 제약을 추가했습니다.\n- **응답 변경**: 두 번째 요청이 `200` → `409 COUPON_ALREADY_USED`를 반환합니다.\n\n## 제외한 대안\n- **Redis 분산 락**: Redis 장애 시 결제까지 막힙니다.\n- **`synchronized`**: 서버가 4대라 인스턴스 간 동시성을 막지 못합니다.\n\n## 테스트\n- 단위 테스트 120개 통과\n- 동시 요청 50개를 보내는 통합 테스트에서 1건만 성공"
+  },
+  {
+   "condition": "after2",
+   "case": "long_multi_repo_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0420852,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1644,
+    "headings": 4,
+    "bullets": 18,
+    "long_bullets": 1,
+    "avg_bullet": 65,
+    "bold": 11,
+    "code": 46,
+    "banned": [
+     "아니라"
+    ]
+   },
+   "response": "작업은 끝났고 PR 3개(`order-api`, `order-web`, `ops-docs`)를 올렸지만, 모두 리뷰 전이라 머지하지 않았고 배포도 전입니다.\n\n## 먼저 확인할 것\n\n- **배포 순서**: `order-api` `#482`를 운영에 배포한 뒤 `order-web` `#1207`을 배포해야 합니다.\n  - 순서가 바뀌면 운영 API가 `cancelReason`을 거부해(`400 UNKNOWN_FIELD`) 웹에서 주문 취소가 모두 실패합니다.\n- **DBA 승인 요청**: 운영 DB에 `V42__add_cancel_reason.sql`을 적용하려면 승인이 필요하고, 요청은 사용자만 올릴 수 있습니다.\n- **구버전 앱 처리(자체 판단)**: 요구사항 문서에 3.2 미만 앱 처리 방법이 없어 묻지 않고 정했습니다.\n  - `X-App-Version`이 3.2 미만이면 필수 검사를 건너뛰고 `UNKNOWN`으로 저장합니다.\n  - 정책이 다르면 `order-api`와 `ops-docs`를 함께 수정해야 합니다.\n- **임시 문구**: 기획 문구가 없어 `ORDER_CANCEL_REASON_REQUIRED` 안내를 `취소 사유를 선택해 주세요.`로 임시 지정했습니다. 위치는 `src/i18n/ko.json`입니다.\n- **e2e 미실행**: 스테이징 API가 502를 반환해 `pnpm e2e`를 돌리지 못했습니다.\n\n## 저장소별 결과\n\n| 저장소 | PR | 변경 | 검증 |\n|---|---|---|---|\n| `order-api` | `#482` | 취소 사유 필드·검증 | `gradlew test` 318개 통과 |\n| `order-web` | `#1207` | 취소 모달 드롭다운 | 단위 92개 통과, e2e 미실행 |\n| `ops-docs` | `#88` | 사유 코드표·구버전 처리 | 문서라 테스트 없음 |\n\n세 저장소 모두 새 worktree의 `feat/cancel-reason` 브랜치에서 작업했습니다.\n\n## 구현 요약\n\n- **`order-api`**: `POST /orders/{id}/cancel`에 `cancelReason`을 추가했습니다.\n  - 허용값은 `CHANGE_OF_MIND`, `DELIVERY_DELAY`, `WRONG_OPTION`, `PRICE`, `ETC`입니다.\n  - 값이 없으면 `400 ORDER_CANCEL_REASON_REQUIRED`를 반환합니다.\n  - `orders.cancel_reason`은 nullable 컬럼으로 마지막 위치에 추가했습니다.\n- **`order-web`**: `CancelModal.tsx`에서 사유를 고르기 전까지 취소 버튼이 비활성화됩니다.\n- **`ops-docs`**: `docs/order/cancel-policy.md`에 코드표와 구버전 앱 처리 방식을 추가했습니다.\n\n## 손대지 않은 것\n\n- **`SettlementJob`**: `orders`를 `SELECT *`로 읽고 컬럼 순서에 의존합니다.\n  - `cancel_reason`을 마지막 컬럼으로 넣어 지금은 영향이 없고, 배치 코드는 수정하지 않았습니다.\n- **과거 취소 건**: `cancel_reason`이 `NULL`로 남고 backfill하지 않습니다.\n- **통계 대시보드**: 이번 범위가 아니라 취소 사유가 아직 표시되지 않습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "terms_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0311289,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 342,
+    "headings": 0,
+    "bullets": 0,
+    "long_bullets": 0,
+    "avg_bullet": 0,
+    "bold": 0,
+    "code": 3,
+    "banned": []
+   },
+   "response": "알림 발송 모듈 테스트 정리는 끝났지만, CI 파이프라인에서는 아직 돌려보지 않았습니다.\n\n| 항목 | 변경 |\n|---|---|\n| 메일 통합 테스트 14개 | 실제 SMTP 연결 → Mockito `MailSender` Mock |\n| 삭제 대상 | `FakeMailServer` 클래스, 설정 파일 2개 |\n| 테스트 시간 | 3분 40초 → 18초 |\n| 발송 건수 집계 | 엑셀 수기 계산 → 테스트 assertion |\n| `NotificationConsumer` 테스트 | 실제 Kafka가 필요해 Testcontainers 유지 |\n\nCI에서 14개 전환 테스트가 통과하는지 확인이 남아 있습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "alt_decision",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0351466,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 792,
+    "headings": 2,
+    "bullets": 9,
+    "long_bullets": 0,
+    "avg_bullet": 37,
+    "bold": 4,
+    "code": 0,
+    "banned": []
+   },
+   "response": "PG 승인 API 장애 대응으로 서킷 브레이커와 벌크헤드(별도 스레드 풀) 조합을 추천하며, 서킷이 열렸을 때 사용자에게 보여 줄 동작은 기획 결정이 필요합니다.\n\n## 먼저 확인할 것\n\n**서킷 오픈 시 결제 시도 처리**\n\n1. (추천) 즉시 실패 후 결제 불가 안내\n   - 스레드를 바로 반환해 장애가 다른 API로 번지지 않습니다.\n   - 사용자는 오픈 구간(30초) 동안 결제하지 못합니다.\n2. 대기열 안내\n   - 결제를 보류하는 흐름이라 사용자 이탈은 줄일 수 있습니다.\n   - 보류된 건의 상태 관리와 재처리 설계가 추가로 필요합니다.\n\n## 방안 비교\n\n장애 때 PG 응답이 30초까지 늘어나 주문 API의 톰캣 스레드 200개가 모두 묶였고, 다른 API도 응답하지 못했습니다.\n\n| 방안 | 판단 | 이유 |\n|---|---|---|\n| 서킷 브레이커 | 채택 | 장애 중 즉시 실패 |\n| 타임아웃 5초 | 제외 | 정상 승인 차단 |\n| 벌크헤드 20개 | 채택 | 다른 API 보호 |\n\n- **서킷 브레이커**: Resilience4j를 PG 클라이언트에 적용하고, 실패율 50% 초과 시 30초간 즉시 실패 처리합니다.\n- **타임아웃 5초**: 지난달 승인 응답 p99가 7.2초라 정상 승인도 실패로 끊습니다.\n- **벌크헤드 20개**: 다른 API는 보호하지만, 단독으로는 결제 자체가 여전히 30초 대기합니다.\n\n두 방안을 함께 쓰면 벌크헤드가 장애 범위를 제한하고 서킷 브레이커가 대기 시간을 줄입니다. 1번이나 2번으로 답해 주시면 그 동작을 기준으로 구현하겠습니다."
+  },
+  {
+   "condition": "after2",
+   "case": "long_rules_change_report",
+   "model": "claude-sonnet-5-5",
+   "cost_usd": 0.0435598,
+   "hooks": [
+    "hook_started:SessionStart:",
+    "hook_response:SessionStart:success",
+    "hook_started:UserPromptSubmit:",
+    "hook_response:UserPromptSubmit:success"
+   ],
+   "metrics": {
+    "chars": 1067,
+    "headings": 2,
+    "bullets": 10,
+    "long_bullets": 2,
+    "avg_bullet": 59,
+    "bold": 6,
+    "code": 24,
+    "banned": [
+     "지웠"
+    ]
+   },
+   "response": "코드 수정, 테스트, PR `#57`과 MR `!212` 생성까지 끝났습니다. 둘 다 리뷰 전이고 머지는 하지 않았으며, 아래 항목은 확인이 필요합니다.\n\n## 먼저 확인할 것\n\n- **머지 순서**: `flow-skills`의 `#57`을 먼저 머지해야 합니다.\n  - `!212`를 먼저 머지하면 `scripts/check_version_sync.py`가 `VERSION_MISMATCH`로 실패해 사내 CI가 막힙니다.\n- **`Closes #이슈번호` 미수정**: `skills/dev/SKILL.md`의 PR 본문 문장입니다.\n  - 사내 GitLab에서 이 문법으로는 이슈가 닫히지 않는 것을 확인했습니다.\n  - 어떻게 바꿀지 정해 주셔야 하며, 아직 고치지 않았습니다.\n- **`보류` 삭제(자체 판단)**: 요청에 없었지만 `references/common.md` 상태 이름 표에서 지웠습니다.\n  - 어느 스킬도 `보류`를 쓰지 않아 묻지 않고 삭제했습니다. 필요하면 복원하겠습니다.\n- **사내판 `hooks/session_start.sh` 미실행**: 사내 전용 경로 수정이 있어 덮어쓰지 않고 수기로 병합했습니다. 테스트가 없어 실행해 보지 못했습니다.\n- **실제 이슈 시험 없음**: 계획 단계와 개발 단계를 실제 이슈로 돌려 보지 않았습니다.\n- **직접 할 일**: 이미 설치된 환경은 플러그인 캐시 때문에 `/plugin update`를 실행해야 새 규칙이 적용됩니다.\n\n## 변경 내용\n\n| 항목 | 내용 |\n|---|---|\n| 계획 단계 규칙 | 미결 질문이 있으면 `검토완료` 금지 |\n| 개발 단계 규칙 | PR 전 테스트 실행, 실패 시 PR 금지 |\n| 수용 기준 번호 | `1.` → `AC-1` (예시 3번도 수정) |\n| 한 저장소 규칙 | `의존 순서대로` 추가 |\n| 상태 목록 | `session_start.sh`가 `common.md`에서 읽도록 변경 |\n| 버전 | `1.3.0` → `1.4.0` |\n\n검증은 `python3 -m unittest` 47개 통과(사내판도 동일), `scripts/check_links.py` 깨진 링크 0건입니다."
+  }
+ ]
+}
