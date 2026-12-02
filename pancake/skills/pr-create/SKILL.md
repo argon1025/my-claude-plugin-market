@@ -1,5 +1,5 @@
 ---
-name: create
+name: pr-create
 description: Publish a pull request for a work branch when asked ("PR 올려줘", "PR 생성"), or return the matching open PR. Uses the committed diff and available verification results. Works without a plan or issue.
 ---
 
