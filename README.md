@@ -23,7 +23,7 @@ argon1025의 개인 Claude Code·Codex 플러그인 마켓플레이스입니다.
 | [plan-workflow](./plan-workflow/README.md) | 이슈 여러 개를 분류해 한 결정씩 합의하고 이슈별 계획 승인 뒤 실행까지 잇는 planning·execute 스킬, 기록은 `.ai-docs/workspace/{이슈 키}/` | `python3`, `git` |
 | [auto-flow](./auto-flow/README.md) | 이슈 하나를 검토중·검토완료·개발완료 순서로 진행하는 스킬 2종(plan-issue·resolve-issue). 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하며 스킬 호출 시에만 동작 | 이슈·PR 플랫폼 도구(MCP, `gh`, `glab` 등), `git` |
 | [agent-wiki](./agent-wiki/README.md) | 에이전트 위키 | `git`, `python3` |
-| [pancake](./pancake/README.md) | 이슈 사전검토(`pre-review`), 레포별 구현 계획(`recipe`), 작업 브랜치의 PR 생성(`create`). 각 스킬을 독립적으로 호출 | 이슈·PR 호스트 도구, `git` |
+| [pancake](./pancake/README.md) | 이슈 사전검토(`pre-review`), 레포별 구현 계획(`recipe`), 작업 브랜치의 PR 생성(`pr-create`). 각 스킬을 독립적으로 호출 | 이슈·PR 호스트 도구, `git` |
 
 
 auto-flow는 plan-workflow와 pr-workflow를 설치하지 않은 상태에서 씁니다. plan-workflow의 세션 훅은 계획을 저장소의 `plan.md`에 기록하라고 주입하고, 두 플러그인의 스킬은 같은 요청 문장에 auto-flow의 스킬과 함께 반응합니다. 두 플러그인은 기존 사용자를 위해 그대로 둡니다.
