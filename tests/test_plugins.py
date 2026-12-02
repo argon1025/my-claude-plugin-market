@@ -55,7 +55,7 @@ class PackageTests(unittest.TestCase):
 
     def test_packaged_references_and_invocation_policy(self):
         skills = [s for p in PLUGINS for s in p.glob('skills/*/SKILL.md')]
-        self.assertEqual(len(skills), 12)
+        self.assertEqual(len(skills), 13)
         self.assertEqual({s.parent.name for s in skills if s.parents[2].name == 'auto-flow'},
                          {'plan-issue', 'resolve-issue'})
         for skill in skills:
