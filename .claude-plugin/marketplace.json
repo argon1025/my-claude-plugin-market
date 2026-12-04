@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code·Codex 공용 플러그인 마켓플레이스",
-    "version": "4.37.0"
+    "version": "4.38.0"
   },
   "plugins": [
     {
@@ -67,7 +67,7 @@
     {
       "name": "pancake",
       "source": "./pancake",
-      "description": "이슈 사전검토(pre-review), 레포별 구현 계획(recipe), 구현과 검증(cook), PR 생성(pr-create)과 리뷰(pr-review)를 독립적으로 호출하는 스킬",
+      "description": "이슈 사전검토(pre-review), 레포별 구현 계획(recipe), 구현과 검증(cook), PR 생성(pr-create), 리뷰(pr-review), 리뷰 반영(pr-fix)을 독립적으로 호출하는 스킬",
       "category": "workflow",
       "tags": [
         "issue",
