@@ -1,6 +1,6 @@
 # pancake
 
-이슈 하나를 사전검토부터 세부 계획, 개발, 리뷰까지 진행하는 스킬을 모으는 플러그인입니다. 스킬은 [설계 원칙](#설계-원칙)에 맞는지 하나씩 검토해 추가하며, 지금은 사전검토(`pre-review`), 구현 계획(`recipe`), 구현과 검증(`cook`), PR 생성(`pr-create`), PR 리뷰(`pr-review`) 스킬이 있습니다. 훅이 없어 스킬을 호출할 때만 동작하고, 다른 플러그인 없이 혼자 동작합니다.
+이슈 하나를 사전검토부터 세부 계획, 개발, 리뷰까지 진행하는 스킬을 모으는 플러그인입니다. 스킬은 [설계 원칙](#설계-원칙)에 맞는지 하나씩 검토해 추가하며, 지금은 사전검토(`pre-review`), 구현 계획(`recipe`), 구현과 검증(`cook`), PR 생성(`pr-create`), PR 리뷰(`pr-review`), 리뷰 반영(`pr-fix`) 스킬이 있습니다. 훅이 없어 스킬을 호출할 때만 동작하고, 다른 플러그인 없이 혼자 동작합니다.
 
 | 스킬 | 수행 내용 |
 | --- | --- |
@@ -9,6 +9,7 @@
 | `cook` | 이 레포의 계획이나 요구사항대로 구현·검증하고 로컬 커밋을 남김 |
 | `pr-create` | 작업 브랜치의 커밋으로 PR을 게시하고, 이미 열린 PR이 있으면 링크를 안내 |
 | `pr-review` | PR이 만들거나 악화시킨 결함을 검증해 코멘트로 게시하고, 재리뷰에서는 기존 지적의 해결 여부를 확인 |
+| `pr-fix` | PR 작성자로서 근거 있는 리뷰를 반영하고, 검증한 커밋을 push한 뒤 원래 지적에 답변 |
 
 ## 설계 원칙
 
@@ -62,12 +63,12 @@
 
 ## 호출
 
-`pre-review`와 `recipe`에는 이슈 번호나 URL을 줍니다. 받은 답이 있으면 함께 적습니다. `recipe`와 `cook`에는 이슈 대신 요구사항을 말로 적어도 됩니다. `cook`에는 실행할 계획을 지정해도 됩니다. `pr-create`에는 PR을 올릴 작업 브랜치를 알려줍니다. 현재 브랜치에서 요청해도 됩니다. `pr-review`에는 리뷰할 PR 번호나 URL을 줍니다.
+`pre-review`와 `recipe`에는 이슈 번호나 URL을 줍니다. 받은 답이 있으면 함께 적습니다. `recipe`와 `cook`에는 이슈 대신 요구사항을 말로 적어도 됩니다. `cook`에는 실행할 계획을 지정해도 됩니다. `pr-create`에는 PR을 올릴 작업 브랜치를 알려줍니다. 현재 브랜치에서 요청해도 됩니다. `pr-review`와 `pr-fix`에는 대상 PR 번호나 URL을 줍니다.
 
 | 런타임 | 예 |
 | --- | --- |
-| Claude Code | `/pancake:pre-review ABC-123`, `/pancake:recipe ABC-123`, `/pancake:cook ABC-123`, `/pancake:pr-create 현재 브랜치 PR 올려줘`, `/pancake:pr-review #123` |
-| Codex | `$` 선택기에서 pancake의 `pre-review`, `recipe`, `cook` 중 하나를 고른 뒤 `ABC-123`을 입력하거나, `pr-create`로 PR 생성을 요청하거나, `pr-review`로 PR 번호를 지정 |
+| Claude Code | `/pancake:pre-review ABC-123`, `/pancake:recipe ABC-123`, `/pancake:cook ABC-123`, `/pancake:pr-create 현재 브랜치 PR 올려줘`, `/pancake:pr-review #123`, `/pancake:pr-fix #123` |
+| Codex | `$` 선택기에서 pancake의 `pre-review`, `recipe`, `cook` 중 하나를 고른 뒤 `ABC-123`을 입력하거나, `pr-create`로 PR 생성을 요청하거나, `pr-review`나 `pr-fix`로 PR 번호를 지정 |
 
 "ABC-123 사전검토해줘", "ABC-123 계획 세워줘"처럼 말로 요청해도 선택됩니다. 사전검토와 계획을 다시 실행하면 전달받은 답과 그사이 바뀐 코드를 반영해 본문이나 계획을 갱신합니다.
 
@@ -132,6 +133,7 @@
 - [cook](skills/cook/SKILL.md) — 구현 판단, 합의 변경, 테스트와 로컬 커밋
 - [pr-create](skills/pr-create/SKILL.md): 게시 대상과 작성 근거
 - [pr-review](skills/pr-review/SKILL.md) — 반례 검증, 리뷰 코멘트 게시와 재리뷰
+- [pr-fix](skills/pr-fix/SKILL.md) — 리뷰 피드백 판단, 수정 검증과 답글 게시
 - [이슈 템플릿](references/issue-template.md): 본문의 여섯 절과 절별 작성 규칙
 - [계획 템플릿](references/plan-template.md): `plan.md`의 절과 작성 규칙
 - [피드백 템플릿](references/feedback-template.md): `feedback.md`의 형식과 작성 규칙
