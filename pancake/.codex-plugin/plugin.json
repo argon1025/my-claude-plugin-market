@@ -1,7 +1,7 @@
 {
   "name": "pancake",
-  "description": "이슈 사전검토(pre-review), 레포별 구현 계획(recipe), PR 생성(pr-create)과 리뷰(pr-review)를 독립적으로 호출하는 스킬",
-  "version": "0.5.0",
+  "description": "이슈 사전검토(pre-review), 레포별 구현 계획(recipe), 구현과 검증(cook), PR 생성(pr-create)과 리뷰(pr-review)를 독립적으로 호출하는 스킬",
+  "version": "0.6.0",
   "author": {
     "name": "argon1025",
     "email": "argon1025@gmail.com"
