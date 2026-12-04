@@ -1,0 +1,111 @@
+"""게시 전에 위키의 참조 무결성을 검사한다."""
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from wiki import component, position, read, remote_key
+
+LINK = re.compile(r"\[([^\]]+)\]\((<[^>]+>|[^)\s]+)\)")
+
+
+def links(path, root):
+    fence = None
+    for line in path.read_text().splitlines():
+        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker:
+            if not fence:
+                fence = marker[1]
+            elif marker[1].startswith(fence):
+                fence = None
+            continue
+        if fence:
+            continue
+        masked = re.sub(r"`[^`]*`", lambda m: " " * len(m[0]), line)
+        for match in LINK.finditer(masked):
+            url = urlsplit(match[2].strip("<>"))
+            if url.scheme or url.netloc or not url.path:
+                continue
+            target = (path.parent / unquote(url.path)).resolve()
+            if not target.is_relative_to(root) or not target.is_file():
+                raise ValueError(f"{path}: 링크 대상 없음 {match[2]}")
+            yield target, line[match.end():].strip()
+
+
+def topic_description(path):
+    lines = path.read_text().splitlines()
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        raise ValueError(f"{path}: 머리말 없음")
+    fields = {}
+    for line in lines[1:lines.index("---", 1)]:
+        key, sep, value = line.partition(":")
+        if sep and key in ("name", "description"):
+            if key in fields:
+                raise ValueError(f"{path}: {key} 중복")
+            value = value.strip()
+            fields[key] = value[1:-1] if len(value) > 1 and value[0] in "'\"" and value[0] == value[-1] else value
+    if fields.get("name") != path.stem or not fields.get("description"):
+        raise ValueError(f"{path}: 파일명과 name 또는 description 확인")
+    return fields["description"]
+
+
+def validate(root):
+    root = root.resolve()
+    repos = read(root / "registry.json")["repos"]
+    seen = set()
+    for key, repo in repos.items():
+        component(key)
+        component(repo["domain"])
+        origin = remote_key(repo["remote"])
+        if origin in seen or not repo["defaultBranch"]:
+            raise ValueError(f"{key}: 원격 중복 또는 추적 브랜치 없음")
+        seen.add(origin)
+        state = read(root / "state" / f"{key}.json")
+        position(state["cursor"])
+        if not isinstance(state["deferred"], list):
+            raise ValueError(f"{key}: 보류 목록 형식 오류")
+        for row in state["deferred"]:
+            position(row)
+            if not row["reason"] or not row["url"] or row["number"] <= 0:
+                raise ValueError(f"{key}: 보류 근거 없음")
+    if {p.stem for p in (root / "state").glob("*.json")} != set(repos):
+        raise ValueError("등록 레포와 상태 파일 불일치")
+    pairs = set()
+    for edge in read(root / "deps.json")["edges"]:
+        pair = edge["from"], edge["to"]
+        if not set(pair) <= repos.keys() or pair[0] == pair[1] or pair in pairs or not edge["reason"].strip():
+            raise ValueError(f"의존 방향·이유 확인 {pair}")
+        pairs.add(pair)
+    knowledge = root / "knowledge"
+    index = knowledge / "_index.md"
+    indexes = {target for target, _ in links(index, root)}
+    domains = {p for p in knowledge.iterdir() if p.is_dir()}
+    for repo in repos.values():
+        if knowledge / repo["domain"] not in domains:
+            raise ValueError(f"{repo['domain']}: 기본 도메인 없음")
+    if set(knowledge.glob("*.md")) != {index}:
+        raise ValueError("주제 문서는 도메인 폴더에 둡니다")
+    for folder in domains:
+        domain_index = folder / "_index.md"
+        if domain_index not in indexes:
+            raise ValueError(f"{domain_index}: 전체 색인에 없음")
+        entries = list(links(domain_index, root))
+        if index not in {target for target, _ in entries}:
+            raise ValueError(f"{domain_index}: 다른 도메인 보기 없음")
+        for path in folder.iterdir():
+            if path.is_dir():
+                raise ValueError(f"{path}: 주제 경로는 한 단계입니다")
+            if path == domain_index or path.suffix != ".md":
+                continue
+            expected = topic_description(path)
+            descriptions = [text for target, text in entries if target == path]
+            if not descriptions or any(text != "— " + expected for text in descriptions):
+                raise ValueError(f"{domain_index}: {path.name} 링크 또는 설명 불일치")
+            list(links(path, root))
+
+
+if __name__ == "__main__":
+    try:
+        validate(Path(sys.argv[1]))
+    except (OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
+        sys.exit(str(exc))

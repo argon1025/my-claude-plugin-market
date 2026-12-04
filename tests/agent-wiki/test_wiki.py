@@ -1,0 +1,266 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PLUGIN = Path(__file__).resolve().parents[2] / 'agent-wiki'
+
+
+class WikiTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def run_script(self, script, *args, success=True):
+        result = subprocess.run([sys.executable, str(PLUGIN / script), *map(str, args)],
+                                text=True, capture_output=True)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0)
+        return result
+
+    def test_empty_wiki(self):
+        self.run_script('scripts/skeleton.py', self.root)
+        self.run_script('scripts/validate.py', self.root)
+        self.assertEqual(json.loads((self.root / 'registry.json').read_text()), {'repos': {}})
+        self.assertTrue((self.root / 'knowledge/_index.md').is_file())
+
+    def dump(self, path, data):
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(json.dumps(data, ensure_ascii=False))
+        return path
+
+    def git(self, path, *args):
+        result = subprocess.run(['git', '-c', 'user.name=fixture', '-c', 'user.email=test@example.org',
+                                 '-c', 'commit.gpgsign=false', '-C', str(path), *args],
+                                check=True, capture_output=True, text=True)
+        return result.stdout.strip()
+
+    def setup_wiki(self):
+        self.wiki = self.root / 'wiki'
+        self.wiki.mkdir()
+        self.run_script('scripts/skeleton.py', self.wiki)
+        self.workspace = self.root / 'services'
+        self.registry = self.wiki / 'registry.json'
+        self.state = self.wiki / 'state'
+
+    def register(self, name='shop', domain='cms'):
+        service = self.root / name
+        service.mkdir()
+        self.git(service, 'init', '-q', '-b', 'develop')
+        self.git(service, 'commit', '-qm', 'initial', '--allow-empty')
+        self.run_script('skills/register/register.py', self.wiki, self.workspace, service, domain, 'develop')
+        return service
+
+    def topic(self, domain, name, description):
+        folder = self.wiki / 'knowledge' / domain
+        path = folder / (name + '.md')
+        path.write_text(f'---\nname: {name}\ndescription: {description}\n---\n# {name}\n')
+        with (folder / '_index.md').open('a') as output:
+            output.write(f'\n- [{name}]({name}.md) — {description}\n')
+        return path
+
+    def test_domains_indexes_and_edges(self):
+        self.setup_wiki()
+        self.register()
+        self.register('display', 'display')
+        self.topic('cms', '상품', '판매 중지 기준')
+        self.topic('display', '상품', '상세 노출 기준')
+        self.dump(self.wiki / 'deps.json', {'edges': [{'from': 'display', 'to': 'shop', 'reason': '판매 상태 조회'}]})
+        self.run_script('scripts/validate.py', self.wiki)
+        idx = self.wiki / 'knowledge/cms/_index.md'
+        text = idx.read_text()
+        idx.write_text(text + text)
+        self.run_script('scripts/validate.py', self.wiki)
+        for bad in (text.replace('판매 중지 기준', '다른 설명'), text.split('- [상품]')[0],
+                    text.replace('../_index.md', 'missing.md')):
+            idx.write_text(bad)
+            self.run_script('scripts/validate.py', self.wiki, success=False)
+        idx.write_text(text)
+        self.dump(self.wiki / 'deps.json', {'edges': [{'from': 'unknown', 'to': 'shop', 'reason': '조회'}]})
+        self.run_script('scripts/validate.py', self.wiki, success=False)
+
+    def test_registration_boundary_and_duplicate(self):
+        self.setup_wiki()
+        service = self.register()
+        state = self.state / 'shop.json'
+        before = json.loads(state.read_text())
+        self.assertEqual(before['baseline'], self.git(service, 'rev-parse', 'HEAD'))
+        self.run_script('skills/register/register.py', self.wiki, self.workspace, service, 'cms', 'develop')
+        self.assertEqual(before, json.loads(state.read_text()))
+        self.run_script('skills/register/register.py', self.wiki, self.workspace, self.root / 'other/shop',
+                        'cms', 'develop', success=False)
+        self.assertEqual(json.loads((self.wiki / 'deps.json').read_text()), {'edges': []})
+        self.run_script('scripts/skeleton.py', self.wiki, success=False)
+
+    def test_queue_replay_across_hosts_and_retries(self):
+        self.setup_wiki()
+        self.register()
+        self.register('display', 'display')
+        repos = json.loads(self.registry.read_text())['repos']
+        repos['shop']['remote'] = 'https://bitbucket.example/scm/team/shop.git'
+        repos['display']['remote'] = 'https://github.com/team/display.git'
+        self.dump(self.registry, {'repos': repos})
+        start = {'cursor': {'at': '2025-02-01T00:00:00Z', 'number': 0}, 'deferred': []}
+        for key in repos:
+            self.dump(self.state / (key + '.json'), start)
+
+        def pull(key, n, minute):
+            return {'at': f'2025-02-01T00:{minute:02}:00Z', 'number': n,
+                    'url': repos[key]['remote'] + '/pulls/' + str(n), 'sha': str(n) * 40}
+        pages = {k: {'remote': r['remote'], 'branch': 'develop', 'complete': True, 'pulls': []}
+                 for k, r in repos.items()}
+        pages['shop']['pulls'] = [pull('shop', 4, 4), pull('shop', 2, 1), pull('shop', 1, 1)]
+        pages['display']['pulls'] = [pull('display', 1, 2)]
+        work = self.root / 'work.json'
+
+        def select(*args):
+            snapshot = self.dump(self.root / 'snapshot.json', {'until': '2025-02-01T00:04:00Z', 'repos': pages})
+            self.run_script('skills/update/queue.py', 'select', self.wiki, self.workspace, snapshot, work, *args)
+            return json.loads(work.read_text())
+
+        def finish(rows, success=True):
+            review = self.dump(self.root / 'review.json', rows)
+            self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review, success=success)
+        items = select('--limit', '2')['items']
+        self.assertEqual([(r['repo'], r['number']) for r in items], [('shop', 1), ('shop', 2)])
+        finish([{'repo': 'shop', 'number': 1, 'status': 'done'}], success=False)
+        self.assertEqual(json.loads((self.state / 'shop.json').read_text()), start)
+        reviews = [{'repo': 'shop', 'number': 1, 'status': 'deferred', 'reason': '예외 원문 접근 실패'},
+                   {'repo': 'shop', 'number': 2, 'status': 'done'}]
+        finish(reviews)
+        finish(reviews, success=False)
+        self.assertEqual([r['repo'] for r in select('--limit', '1')['items']], ['display'])
+        self.assertEqual(len(select()['items']), 2)
+        pages['display'] = {'error': 'host offline'}
+        work_data = select()
+        self.assertEqual(work_data['skipped'], {'display': 'host offline'})
+        self.assertEqual([r['number'] for r in work_data['items']], [1])
+        finish([{'repo': 'shop', 'number': 1, 'status': 'done'}])
+        self.assertEqual(select()['items'], [])
+        self.assertEqual(json.loads((self.state / 'display.json').read_text()), start)
+
+    def test_same_second_registration_skips_only_already_landed(self):
+        self.setup_wiki()
+        service = self.register()
+        state = json.loads((self.state / 'shop.json').read_text())
+        self.git(service, 'commit', '--allow-empty', '-qm', 'squash')
+        head = self.run_script('scripts/revision.py', self.wiki, self.workspace, 'shop').stdout.strip()
+        rows = [{'at': state['cursor']['at'], 'number': i, 'url': f'https://host/team/shop/{i}', 'sha': sha}
+                for i, sha in [(2, state['baseline']), (1, head)]]
+        snapshot = self.dump(self.root / 'snapshot.json', {
+            'until': '2099-01-01T00:00:00Z', 'repos': {'shop': {'complete': True, 'remote': str(service),
+                                                                 'branch': 'develop', 'pulls': rows}}})
+        work = self.root / 'work.json'
+        self.run_script('skills/update/queue.py', 'select', self.wiki, self.workspace, snapshot, work)
+        self.assertEqual([r['number'] for r in json.loads(work.read_text())['items']], [1])
+        review = self.dump(self.root / 'review.json', [{'repo': 'shop', 'number': 1, 'status': 'done'}])
+        self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review)
+        self.run_script('skills/update/queue.py', 'select', self.wiki, self.workspace, snapshot, work)
+        self.assertFalse(json.loads(work.read_text())['items'])
+
+    def test_hook_routes_by_remote_and_fails_open(self):
+        import shutil
+        self.setup_wiki()
+        service = self.register()
+        installed = self.root / 'installed plugin'
+        shutil.copytree(PLUGIN, installed)
+        config = self.dump(installed / 'config.json', {'wiki': {
+            'baseRoot': str(self.wiki), 'remote': str(self.root / 'unavailable'), 'baseBranch': 'main'}})
+
+        def hook(project, source='compact'):
+            result = subprocess.run([sys.executable, str(installed / 'hooks/session_start.py')],
+                                    input=json.dumps({'cwd': str(project), 'source': source}), text=True,
+                                    capture_output=True, check=True)
+            return json.loads(result.stdout)
+        context = hook(self.workspace / 'shop')['hookSpecificOutput']['additionalContext']
+        self.assertIn('cms/_index.md', context)
+        self.assertIn('다른 도메인', context)
+        self.git(service, 'remote', 'add', 'origin', str(self.root / 'other/shop'))
+        context = hook(service)['hookSpecificOutput']['additionalContext']
+        self.assertEqual(context.splitlines(), [f'위키 도메인 목록: {self.wiki}/knowledge/_index.md'])
+        self.assertEqual(context, hook(self.root)['hookSpecificOutput']['additionalContext'])
+        result = hook(service, 'startup')
+        self.assertIn('이전 사본', result['systemMessage'])
+        self.assertIn('hookSpecificOutput', result)
+        config.write_text('{')
+        self.assertIn('JSONDecodeError', hook(service)['systemMessage'])
+
+    def test_publication_and_concurrent_base(self):
+        self.setup_wiki()
+        self.register()
+        remote = self.root / 'bare'
+        self.git(self.root, 'init', '--bare', '-b', 'main', str(remote))
+        self.git(self.wiki, 'init', '-b', 'main')
+        self.git(self.wiki, 'remote', 'add', 'origin', str(remote))
+        self.git(self.wiki, 'add', '.')
+        self.git(self.wiki, 'commit', '-qm', 'wiki')
+        self.run_script('scripts/publish.py', self.wiki, 'main', 'empty')
+        base = self.git(self.wiki, 'rev-parse', 'HEAD')
+        stale = self.root / 'concurrent'
+        self.git(self.root, 'clone', str(remote), str(stale))
+        file = self.root / 'open.json'
+
+        def guard(*args, success=True):
+            return self.run_script('skills/update/publication.py', self.wiki, 'main', base, file, *args,
+                                   success=success).stdout.strip()
+        self.dump(file, {'complete': False, 'pulls': []})
+        guard(success=False)
+        self.dump(file, {'complete': True, 'pulls': []})
+        self.assertEqual(guard(), 'collect')
+        self.assertEqual(guard('--ready'), 'unchanged')
+        state = self.state / 'shop.json'
+        data = json.loads(state.read_text())
+        data['cursor']['number'] = 12
+        self.dump(state, data)
+        self.git(self.wiki, 'commit', '-qam', 'cursor')
+        self.assertEqual(guard('--ready'), 'state')
+        self.topic('cms', '결제', '결제 수단')
+        self.git(self.wiki, 'add', '.')
+        self.git(self.wiki, 'commit', '-qm', 'doc')
+        self.assertEqual(guard('--ready'), 'pr wiki-update/' + base)
+        for _ in range(2):
+            self.assertEqual(guard('--reserve'), 'pr wiki-update/' + base)
+        self.assertEqual(self.git(remote, 'rev-parse', 'wiki-update/' + base), self.git(self.wiki, 'rev-parse', 'HEAD'))
+        self.dump(file, {'complete': True, 'pulls': [{'base': 'main', 'head': 'wiki-update/old',
+                                                       'sameRepo': True, 'url': 'existing'}]})
+        self.assertEqual(guard(), 'open existing')
+        self.assertEqual(self.git(remote, 'rev-parse', 'main'), base)
+        self.run_script('scripts/publish.py', self.wiki, 'main', base)
+        self.run_script('scripts/publish.py', self.wiki, 'main', base)
+        self.git(stale, 'commit', '--allow-empty', '-qm', 'different result')
+        self.run_script('scripts/publish.py', stale, 'main', base, success=False)
+        self.assertTrue('결제' in self.git(remote, 'show', 'main:knowledge/cms/결제.md'))
+
+    def test_one_missing_revision_does_not_block_backlog(self):
+        self.setup_wiki()
+        service = self.register()
+        pages = {'shop': {'complete': True, 'branch': 'develop', 'remote': str(service), 'pulls': []}}
+        state = {'cursor': {'at': '2025-01-01T00:00:00Z', 'number': 0}, 'deferred': []}
+        self.dump(self.state / 'shop.json', state)
+        for n in range(1, 14):
+            pages['shop']['pulls'].append({'number': n, 'at': '2026-01-01T00:00:00Z',
+                                           'url': f'https://host/pull/{n}', 'sha': None if n == 1 else 'a' * 40})
+        work = self.root / 'work.json'
+        def select():
+            snap = self.dump(self.root / 'snapshot.json', {'until': '2026-03-01T00:00:00Z', 'repos': pages})
+            self.run_script('skills/update/queue.py', 'select', self.wiki, self.workspace, snap, work)
+            return json.loads(work.read_text())['items']
+        rows = select()
+        self.assertEqual(len(rows), 13)
+        result = [{'repo': 'shop', 'number': r['number'], 'status': 'done'} for r in rows]
+        review = self.dump(self.root / 'review.json', result)
+        self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review, success=False)
+        result[0].update(status='deferred', reason='머지 판본 조회 실패')
+        self.dump(review, result)
+        self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review)
+        pages['shop']['pulls'][0]['sha'] = 'a' * 40
+        retried = select()
+        self.assertEqual([(r['number'], r['sha']) for r in retried], [(1, 'a' * 40)])
+        self.dump(review, [{'repo': 'shop', 'number': 1, 'status': 'done'}])
+        self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review)
+        self.assertFalse(select())
