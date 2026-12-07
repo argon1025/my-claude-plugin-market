@@ -61,3 +61,11 @@ class HostTests(unittest.TestCase):
                 result = collect.collect(root, "2026-12-01T00:00:00Z")
             self.assertTrue(result["repos"]["shop"]["complete"])
             self.assertEqual(result["repos"]["cms"], {"error": "offline"})
+            guide = collect.fallback(root, result, "수집.json")
+            self.assertEqual(guide[0], "cms: offline")
+            self.assertIn('"remote": "https://host/scm/team/shop", "branch": "develop", "complete": true, "pulls": []',
+                          guide[1])
+            self.assertIn("develop에 2025-01-01T00:00:00+00:00 이후(같은 시각 포함)", guide[1])
+            self.assertEqual(len(guide), 3)
+            result["repos"]["cms"] = result["repos"]["shop"]
+            self.assertEqual(collect.fallback(root, result, "수집.json"), [])

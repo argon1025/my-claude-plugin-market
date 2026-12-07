@@ -1,4 +1,4 @@
-"""등록 원격에서 머지 PR 메타데이터를 수집한다. 도구 전용 호스트는 같은 JSON에 보완한다."""
+"""등록한 원격에서 머지된 PR 메타데이터를 수집한다. 코드로 수집하지 못한 호스트는 같은 JSON에 보완한다."""
 import argparse
 import base64
 import json
@@ -103,6 +103,29 @@ def bitbucket_server(remote, branch, since):
     return found
 
 
+def since(state):
+    return min(instant(row["at"]) for row in [state["cursor"], *state["deferred"]])
+
+
+def fallback(root, result, output):
+    """수집하지 못한 레포를 인증된 도구로 보완할 때 채울 형식과 범위."""
+    repos = read(root / "registry.json")["repos"]
+    lines = []
+    for key, page in result["repos"].items():
+        if "error" not in page:
+            continue
+        branch = repos[key]["defaultBranch"]
+        shape = json.dumps(dict(remote=repos[key]["remote"], branch=branch, complete=True, pulls=[]), ensure_ascii=False)
+        start = since(read(root / "state" / f"{key}.json")).isoformat()
+        lines += [f'{key}: {page["error"]}', f"  {shape} ← {branch}에 {start} 이후(같은 시각 포함) 머지된 PR 전부"]
+    if lines:
+        lines.append(f"보완 방법: {output}에서 위 레포의 항목을 같은 형식으로 바꾼다. pulls의 각 항목은 "
+                     '{"at": "머지 시각", "number": 42, "url": "PR 주소", "sha": "머지 결과 커밋"}이다. '
+                     "값은 호스트의 PR 기록에서 읽고 수정 시각이나 커밋 제목으로 추측하지 않는다. "
+                     "squash·rebase 머지도 PR 단위다. 목록을 끝까지 읽지 못한 레포는 오류로 둔다.")
+    return lines
+
+
 def collect(root, until):
     instant(until)
     result = {"until": until, "repos": {}}
@@ -110,14 +133,14 @@ def collect(root, until):
         component(key)
         remote, branch = repo["remote"], repo["defaultBranch"]
         state = read(root / "state" / f"{key}.json")
-        since = min(instant(row["at"]) for row in [state["cursor"], *state["deferred"]])
+        start = since(state)
         host, project = remote_key(remote)
         url = urlsplit(remote)
         try:
             if host == "github.com":
-                pulls = github(host, project, branch, since)
+                pulls = github(host, project, branch, start)
             elif url.scheme == "https" and "/scm/" in url.path and not url.username:
-                pulls = bitbucket_server(remote, branch, since)
+                pulls = bitbucket_server(remote, branch, start)
             else:
                 raise ValueError("해당 원격의 인증된 PR 커넥터로 수집하세요")
             page = dict(remote=remote, branch=branch, complete=True, pulls=pulls)
@@ -133,4 +156,8 @@ if __name__ == "__main__":
     p.add_argument("until", help="실행 시작 UTC")
     p.add_argument("output", type=Path)
     a = p.parse_args()
-    write(a.output, collect(a.wiki, a.until))
+    result = collect(a.wiki, a.until)
+    write(a.output, result)
+    guide = fallback(a.wiki, result, a.output)
+    if guide:
+        print("\n".join(guide))

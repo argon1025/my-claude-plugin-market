@@ -12,7 +12,7 @@ def sync(root, remote, branch):
         git(root.parent, "clone", "--branch", branch, "--", remote, str(root))
         return
     if not (root / ".git").is_dir() or remote_key(git(root, "remote", "get-url", "origin")) != remote_key(remote):
-        raise ValueError(f"조회 사본과 설정한 원격이 다릅니다 {root}")
+        raise ValueError(f"위키 조회 폴더와 설정한 원격이 다릅니다 {root}")
     git(root, "fetch", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
     git(root, "checkout", "-f", "-B", branch, f"refs/remotes/origin/{branch}")
     git(root, "clean", "-fd")

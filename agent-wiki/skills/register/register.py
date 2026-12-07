@@ -18,7 +18,7 @@ def register(args):
     node = {"domain": domain, "remote": args.remote, "defaultBranch": args.branch}
     matches = [k for k, r in repos.items() if remote_key(r["remote"]) == remote_key(args.remote)]
     if matches and matches != [key]:
-        raise ValueError(f"이미 등록한 원격입니다. 기존 식별자 {matches}를 사용하세요.")
+        raise ValueError(f"이미 등록한 원격입니다. 기존 레포 ID {matches}를 사용하세요.")
     if key in repos:
         if repos[key] != node:
             raise ValueError("기존 등록과 다릅니다. 동명이면 --id를 지정하고, 이전이면 이력 연속성을 먼저 확인하세요.")
@@ -26,10 +26,12 @@ def register(args):
     state = args.wiki / "state" / f"{key}.json"
     if state.exists():
         raise ValueError(f"기존 처리 이력이 있습니다 {state}")
-    # 등록 경계의 초 단위 호스트 시각이 같은 PR은 이 기준 커밋의 포함 여부로 구별한다.
+    if not (args.wiki / "knowledge" / domain).is_dir() and not (args.description or "").strip():
+        raise ValueError(f"새 도메인 {domain}: --description으로 담당 업무 한 줄이 필요합니다")
+    # 등록 시각과 초 단위 호스트 시각이 같은 PR은 등록 당시 커밋의 포함 여부로 구별한다.
     at = utc_now("seconds")
     head = checkout_revision(args.workspace.expanduser(), key, node)
-    ensure_domain(args.wiki, domain)
+    ensure_domain(args.wiki, domain, args.description)
     write(state, {"cursor": {"at": at, "number": 0}, "baseline": head, "baselineThrough": utc_now(), "deferred": []})
     repos[key] = node
     write(args.wiki / "registry.json", registry)
@@ -43,6 +45,7 @@ if __name__ == "__main__":
     for name in ("remote", "domain", "branch"):
         p.add_argument(name)
     p.add_argument("--id")
+    p.add_argument("--description", help="새 도메인의 담당 업무 한 줄")
     try:
         print(register(p.parse_args()))
     except (ValueError, KeyError, OSError) as e:
