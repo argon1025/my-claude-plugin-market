@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code·Codex 공용 플러그인 마켓플레이스",
-    "version": "4.38.0"
+    "version": "4.39.0"
   },
   "plugins": [
     {
@@ -45,7 +45,7 @@
     {
       "name": "agent-wiki",
       "source": "./agent-wiki",
-      "description": "에이전트 위키",
+      "description": "도메인별 업무 규칙과 출처를 조회하고 자료와 머지된 PR로 위키를 갱신",
       "category": "knowledge",
       "tags": [
         "wiki",
