@@ -1,4 +1,4 @@
-"""빈 위키 초안에 최초 골격을 만든다."""
+"""빈 위키 작업 폴더에 기본 구조를 만든다."""
 import sys
 from pathlib import Path
 
@@ -7,9 +7,9 @@ from wiki import write
 
 def create(root):
     if any((root / name).exists() for name in ("registry.json", "deps.json", "knowledge", "state")):
-        raise ValueError("기존 위키 자료가 있습니다. 빈 위키에서만 골격을 만들 수 있습니다.")
+        raise ValueError("기존 위키 자료가 있습니다. 빈 위키에서만 기본 구조를 만들 수 있습니다.")
     (root / "knowledge").mkdir()
-    (root / "knowledge/_index.md").write_text("# 도메인 목록\n\n[등록 레포](../registry.json) · [의존 지도](../deps.json)\n")
+    (root / "knowledge/_index.md").write_text("# 도메인 목록\n\n[등록 레포](../registry.json) · [레포 간 의존 관계](../deps.json)\n")
     write(root / "registry.json", {"repos": {}})
     write(root / "deps.json", {"edges": []})
 

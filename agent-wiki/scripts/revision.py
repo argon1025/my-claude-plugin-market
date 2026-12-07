@@ -1,4 +1,4 @@
-"""등록한 서비스 레포의 추적 브랜치를 fetch하고 읽을 커밋을 출력한다."""
+"""등록한 서비스 레포의 PR 대상 브랜치를 fetch하고 읽을 커밋을 출력한다."""
 import argparse
 from pathlib import Path
 from wiki import checkout_revision, read

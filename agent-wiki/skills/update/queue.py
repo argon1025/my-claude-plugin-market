@@ -1,4 +1,4 @@
-"""호스트에서 수집한 머지 PR을 고르고 검증 결과를 레포별 상태에 반영한다."""
+"""호스트에서 수집한 머지된 PR을 고르고 검증 결과를 레포별 처리 상태에 반영한다."""
 import argparse
 import copy
 import subprocess
@@ -13,13 +13,13 @@ def in_baseline(workspace, key, sha, baseline):
     result = subprocess.run(["git", "-C", str(workspace / key), "merge-base",
                              "--is-ancestor", sha, baseline], capture_output=True, text=True)
     if result.returncode not in (0, 1):
-        raise ValueError(f"{key}: 등록 경계 판본을 확인할 수 없음 {result.stderr.strip()}")
+        raise ValueError(f"{key}: 등록 당시 커밋을 확인할 수 없음 {result.stderr.strip()}")
     return result.returncode == 0
 
 
 def candidates(workspace, key, repo, state, page, cutoff):
     if page.get("complete") is not True or page["remote"] != repo["remote"] or page["branch"] != repo["defaultBranch"]:
-        raise ValueError(f"{key}: 추적 원격·브랜치의 전체 목록 필요")
+        raise ValueError(f"{key}: 등록한 원격·PR 대상 브랜치의 전체 PR 목록 필요")
     cursor = position(state["cursor"])
     rows = {row["number"]: dict(row) for row in state["deferred"]}
     seen = {}
@@ -31,7 +31,7 @@ def candidates(workspace, key, repo, state, page, cutoff):
             continue
         row = {field: raw[field] for field in ("number", "at", "url", "sha")}
         if number in seen and row != seen[number]:
-            raise ValueError(f"{key}: PR {number}의 수집 판본 불일치")
+            raise ValueError(f"{key}: PR {number}의 수집 정보가 서로 다릅니다")
         seen[number] = row
         previous = rows.get(number, {})
         baseline = previous.get("baseline")
@@ -58,7 +58,7 @@ def select(wiki, workspace, snapshot, limit=None):
     pages = snapshot["repos"]
     cutoff = instant(snapshot["until"]).replace(microsecond=0)
     if set(pages) != set(repos):
-        raise ValueError("모든 등록 레포의 조회 결과 또는 오류가 필요합니다")
+        raise ValueError("모든 등록 레포의 수집 결과 또는 오류가 필요합니다")
     work = {"until": snapshot["until"], "states": {}, "items": [], "skipped": {}}
     for key, repo in repos.items():
         component(key)
@@ -95,7 +95,7 @@ def apply(wiki, work, reviews):
         review = results[key, number]
         deferred = [r for r in state["deferred"] if r["number"] != number]
         if not item["sha"] and review["status"] == "done":
-            raise ValueError(f"{key} #{number}: 머지 판본 미확인, 보류 필요")
+            raise ValueError(f"{key} #{number}: 머지 결과 커밋 미확인, 보류 필요")
         if review["status"] == "deferred" and review.get("reason", "").strip():
             deferred.append({**{k: item[k] for k in ("number", "at", "url", "sha")},
                              **({"baseline": item["baseline"]} if item.get("baseline") else {}),
@@ -109,7 +109,7 @@ def apply(wiki, work, reviews):
                 del state["baseline"], state["baselineThrough"]
     for key in changed:
         if read(wiki / "state" / f"{key}.json") != work["states"][key]:
-            raise ValueError(f"{key}: 수집 뒤 상태 변경. 새 판본에서 재수집하세요.")
+            raise ValueError(f"{key}: 수집 뒤 처리 상태가 바뀌었습니다. 최신 위키 커밋에서 다시 수집하세요.")
     for key, state in changed.items():
         write(wiki / "state" / f"{key}.json", state)
 

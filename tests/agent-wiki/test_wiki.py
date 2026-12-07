@@ -53,7 +53,8 @@ class WikiTests(unittest.TestCase):
         service.mkdir()
         self.git(service, 'init', '-q', '-b', 'develop')
         self.git(service, 'commit', '-qm', 'initial', '--allow-empty')
-        self.run_script('skills/register/register.py', self.wiki, self.workspace, service, domain, 'develop')
+        self.run_script('skills/register/register.py', self.wiki, self.workspace, service, domain, 'develop',
+                        '--description', f'{domain} 업무')
         return service
 
     def topic(self, domain, name, description):
@@ -81,8 +82,16 @@ class WikiTests(unittest.TestCase):
             idx.write_text(bad)
             self.run_script('scripts/validate.py', self.wiki, success=False)
         idx.write_text(text)
+        listing = self.wiki / 'knowledge/_index.md'
+        domains = listing.read_text()
+        self.assertIn('- [cms](cms/_index.md) — cms 업무\n', domains)
+        listing.write_text(domains.replace(' — cms 업무', ''))
+        self.assertIn('담당 업무 설명 없음', self.run_script('scripts/validate.py', self.wiki, success=False).stderr)
+        listing.write_text(domains)
         self.dump(self.wiki / 'deps.json', {'edges': [{'from': 'unknown', 'to': 'shop', 'reason': '조회'}]})
         self.run_script('scripts/validate.py', self.wiki, success=False)
+        self.dump(self.wiki / 'deps.json', {'edges': [{'source': 'display', 'target': 'shop'}]})
+        self.assertIn('from·to·reason', self.run_script('scripts/validate.py', self.wiki, success=False).stderr)
 
     def test_registration_boundary_and_duplicate(self):
         self.setup_wiki()
@@ -95,6 +104,10 @@ class WikiTests(unittest.TestCase):
         self.run_script('skills/register/register.py', self.wiki, self.workspace, self.root / 'other/shop',
                         'cms', 'develop', success=False)
         self.assertEqual(json.loads((self.wiki / 'deps.json').read_text()), {'edges': []})
+        undescribed = self.run_script('skills/register/register.py', self.wiki, self.workspace, self.root / 'mall',
+                                      'mall', 'develop', success=False)
+        self.assertIn('--description', undescribed.stderr)
+        self.assertFalse((self.wiki / 'knowledge/mall').exists() or (self.state / 'mall.json').exists())
         self.run_script('scripts/skeleton.py', self.wiki, success=False)
 
     def test_queue_replay_across_hosts_and_retries(self):
@@ -180,12 +193,15 @@ class WikiTests(unittest.TestCase):
         context = hook(self.workspace / 'shop')['hookSpecificOutput']['additionalContext']
         self.assertIn('cms/_index.md', context)
         self.assertIn('다른 도메인', context)
+        self.assertEqual(context.splitlines()[-1], '위키는 현재보다 이전 시점의 정보를 담고 있으니 중요한 사실은 다시 확인하세요.')
         self.git(service, 'remote', 'add', 'origin', str(self.root / 'other/shop'))
         context = hook(service)['hookSpecificOutput']['additionalContext']
-        self.assertEqual(context.splitlines(), [f'위키 도메인 목록: {self.wiki}/knowledge/_index.md'])
+        self.assertEqual(context.splitlines(), [
+            f'서비스의 업무 규칙·정책을 확인할 때는 위키 도메인 목록 {self.wiki}/knowledge/_index.md에서 담당 도메인의 주제 목록을 여세요.',
+            '위키는 현재보다 이전 시점의 정보를 담고 있으니 중요한 사실은 다시 확인하세요.'])
         self.assertEqual(context, hook(self.root)['hookSpecificOutput']['additionalContext'])
         result = hook(service, 'startup')
-        self.assertIn('이전 사본', result['systemMessage'])
+        self.assertIn('이전 내용', result['systemMessage'])
         self.assertIn('hookSpecificOutput', result)
         config.write_text('{')
         self.assertIn('JSONDecodeError', hook(service)['systemMessage'])
@@ -235,6 +251,26 @@ class WikiTests(unittest.TestCase):
         self.git(stale, 'commit', '--allow-empty', '-qm', 'different result')
         self.run_script('scripts/publish.py', stale, 'main', base, success=False)
         self.assertTrue('결제' in self.git(remote, 'show', 'main:knowledge/cms/결제.md'))
+        # 위키 PR이 열린 뒤 직접 push가 같은 주제를 수정하면 그 주제만 함께 알린다.
+        start = self.git(self.wiki, 'rev-parse', 'HEAD')
+        proposal = self.root / 'proposal'
+        self.git(self.root, 'clone', str(remote), str(proposal))
+        for name in ('결제.md', '_index.md'):
+            with (proposal / 'knowledge/cms' / name).open('a') as output:
+                output.write('\n제안\n')
+        self.git(proposal, 'commit', '-qam', 'proposal')
+        heads = ['wiki-update/' + start, f'wiki-update/{start}-after-7']
+        self.git(proposal, 'push', '-q', 'origin', *('HEAD:refs/heads/' + head for head in heads))
+        with (self.wiki / 'knowledge/cms/결제.md').open('a') as output:
+            output.write('\n직접 게시\n')
+        self.topic('cms', '환불', '환불 기한')
+        self.git(self.wiki, 'add', '.')
+        self.git(self.wiki, 'commit', '-qm', 'add')
+        self.run_script('scripts/publish.py', self.wiki, 'main', start)
+        for head in heads:
+            self.dump(file, {'complete': True, 'pulls': [{'base': 'main', 'head': head, 'sameRepo': True,
+                                                           'url': 'existing'}]})
+            self.assertEqual(guard(), 'open existing\noverlap knowledge/cms/결제.md')
 
     def test_one_missing_revision_does_not_block_backlog(self):
         self.setup_wiki()
@@ -255,7 +291,7 @@ class WikiTests(unittest.TestCase):
         result = [{'repo': 'shop', 'number': r['number'], 'status': 'done'} for r in rows]
         review = self.dump(self.root / 'review.json', result)
         self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review, success=False)
-        result[0].update(status='deferred', reason='머지 판본 조회 실패')
+        result[0].update(status='deferred', reason='머지 결과 커밋 조회 실패')
         self.dump(review, result)
         self.run_script('skills/update/queue.py', 'apply', self.wiki, work, review)
         pages['shop']['pulls'][0]['sha'] = 'a' * 40

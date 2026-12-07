@@ -35,7 +35,7 @@ def links(path, root):
 def topic_description(path):
     lines = path.read_text().splitlines()
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
-        raise ValueError(f"{path}: 머리말 없음")
+        raise ValueError(f"{path}: frontmatter 없음")
     fields = {}
     for line in lines[1:lines.index("---", 1)]:
         key, sep, value = line.partition(":")
@@ -58,7 +58,7 @@ def validate(root):
         component(repo["domain"])
         origin = remote_key(repo["remote"])
         if origin in seen or not repo["defaultBranch"]:
-            raise ValueError(f"{key}: 원격 중복 또는 추적 브랜치 없음")
+            raise ValueError(f"{key}: 원격 중복 또는 PR 대상 브랜치 없음")
         seen.add(origin)
         state = read(root / "state" / f"{key}.json")
         position(state["cursor"])
@@ -67,18 +67,20 @@ def validate(root):
         for row in state["deferred"]:
             position(row)
             if not row["reason"] or not row["url"] or row["number"] <= 0:
-                raise ValueError(f"{key}: 보류 근거 없음")
+                raise ValueError(f"{key}: 보류 사유·PR 주소·번호 확인")
     if {p.stem for p in (root / "state").glob("*.json")} != set(repos):
         raise ValueError("등록 레포와 상태 파일 불일치")
     pairs = set()
     for edge in read(root / "deps.json")["edges"]:
+        if not isinstance(edge, dict) or not all(isinstance(edge.get(k), str) for k in ("from", "to", "reason")):
+            raise ValueError("deps.json: 의존 관계 항목은 from·to·reason이 필요합니다")
         pair = edge["from"], edge["to"]
         if not set(pair) <= repos.keys() or pair[0] == pair[1] or pair in pairs or not edge["reason"].strip():
             raise ValueError(f"의존 방향·이유 확인 {pair}")
         pairs.add(pair)
     knowledge = root / "knowledge"
     index = knowledge / "_index.md"
-    indexes = {target for target, _ in links(index, root)}
+    listed = list(links(index, root))
     domains = {p for p in knowledge.iterdir() if p.is_dir()}
     for repo in repos.values():
         if knowledge / repo["domain"] not in domains:
@@ -87,14 +89,17 @@ def validate(root):
         raise ValueError("주제 문서는 도메인 폴더에 둡니다")
     for folder in domains:
         domain_index = folder / "_index.md"
-        if domain_index not in indexes:
-            raise ValueError(f"{domain_index}: 전체 색인에 없음")
+        described = [text for target, text in listed if target == domain_index]
+        if not described:
+            raise ValueError(f"{domain_index}: 도메인 목록에 없음")
+        if any(not text.startswith("— ") or not text[2:].strip() for text in described):
+            raise ValueError(f"{index}: {folder.name} 담당 업무 설명 없음")
         entries = list(links(domain_index, root))
         if index not in {target for target, _ in entries}:
             raise ValueError(f"{domain_index}: 다른 도메인 보기 없음")
         for path in folder.iterdir():
             if path.is_dir():
-                raise ValueError(f"{path}: 주제 경로는 한 단계입니다")
+                raise ValueError(f"{path}: 주제 문서는 도메인 폴더 바로 아래에 둡니다")
             if path == domain_index or path.suffix != ".md":
                 continue
             expected = topic_description(path)

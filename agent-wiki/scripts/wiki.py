@@ -19,7 +19,7 @@ def write(path, value):
 
 def component(value):
     if not isinstance(value, str) or not re.fullmatch(r"[\w][\w.-]*", value):
-        raise ValueError(f"경로에 사용할 수 없는 식별자 {value!r}")
+        raise ValueError(f"경로에 사용할 수 없는 이름 {value!r}")
     return value
 
 
@@ -58,7 +58,7 @@ def checkout_revision(workspace, key, repo):
     if not clone.exists():
         git(workspace, "clone", "--no-checkout", "--", repo["remote"], str(clone.resolve()))
     if not (clone / ".git").exists() or remote_key(git(clone, "remote", "get-url", "origin")) != remote_key(repo["remote"]):
-        raise ValueError(f"등록 원격과 사본이 다름 {clone}")
+        raise ValueError(f"등록한 원격과 로컬 서비스 레포가 다름 {clone}")
     ref = f"refs/remotes/origin/{branch}"
     git(clone, "fetch", "origin", f"+refs/heads/{branch}:{ref}")
     return git(clone, "rev-parse", "--verify", f"{ref}^{{commit}}")
@@ -82,10 +82,13 @@ def position(row):
     return instant(row["at"]), number
 
 
-def ensure_domain(root, domain):
+def ensure_domain(root, domain, description=None):
     folder = root / "knowledge" / component(domain)
     if not folder.is_dir():
+        description = " ".join((description or "").split())
+        if not description:
+            raise ValueError(f"새 도메인 {domain}: --description으로 담당 업무 한 줄이 필요합니다")
         folder.mkdir()
         (folder / "_index.md").write_text(f"# {domain}\n\n[다른 도메인 보기](../_index.md)\n")
         with (folder.parent / "_index.md").open("a", encoding="utf-8") as index:
-            index.write(f"\n- [{domain}]({domain}/_index.md)\n")
+            index.write(f"\n- [{domain}]({domain}/_index.md) — {description}\n")
