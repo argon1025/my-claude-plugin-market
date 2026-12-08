@@ -13,7 +13,7 @@ def in_baseline(workspace, key, sha, baseline):
     result = subprocess.run(["git", "-C", str(workspace / key), "merge-base",
                              "--is-ancestor", sha, baseline], capture_output=True, text=True)
     if result.returncode not in (0, 1):
-        raise ValueError(f"{key}: 등록 당시 커밋을 확인할 수 없음 {result.stderr.strip()}")
+        raise ValueError(f"{key}: 레포 등록 당시 커밋을 확인할 수 없음 {result.stderr.strip()}")
     return result.returncode == 0
 
 
@@ -95,7 +95,7 @@ def apply(wiki, work, reviews):
         review = results[key, number]
         deferred = [r for r in state["deferred"] if r["number"] != number]
         if not item["sha"] and review["status"] == "done":
-            raise ValueError(f"{key} #{number}: 머지 결과 커밋 미확인, 보류 필요")
+            raise ValueError(f"{key} #{number}: PR 머지 결과 커밋 미확인, 보류 필요")
         if review["status"] == "deferred" and review.get("reason", "").strip():
             deferred.append({**{k: item[k] for k in ("number", "at", "url", "sha")},
                              **({"baseline": item["baseline"]} if item.get("baseline") else {}),

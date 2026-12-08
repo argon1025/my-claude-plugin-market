@@ -28,7 +28,7 @@ def register(args):
         raise ValueError(f"기존 처리 이력이 있습니다 {state}")
     if not (args.wiki / "knowledge" / domain).is_dir() and not (args.description or "").strip():
         raise ValueError(f"새 도메인 {domain}: --description으로 담당 업무 한 줄이 필요합니다")
-    # 등록 시각과 초 단위 호스트 시각이 같은 PR은 등록 당시 커밋의 포함 여부로 구별한다.
+    # 등록 시각과 초 단위 호스트 시각이 같은 PR은 레포 등록 당시 커밋의 포함 여부로 구별한다.
     at = utc_now("seconds")
     head = checkout_revision(args.workspace.expanduser(), key, node)
     ensure_domain(args.wiki, domain, args.description)

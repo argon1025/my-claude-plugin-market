@@ -89,6 +89,6 @@ def ensure_domain(root, domain, description=None):
         if not description:
             raise ValueError(f"새 도메인 {domain}: --description으로 담당 업무 한 줄이 필요합니다")
         folder.mkdir()
-        (folder / "_index.md").write_text(f"# {domain}\n\n[다른 도메인 보기](../_index.md)\n")
+        (folder / "_index.md").write_text(f"# {domain}\n\n[전체 인덱스로 돌아가기](../_index.md)\n")
         with (folder.parent / "_index.md").open("a", encoding="utf-8") as index:
             index.write(f"\n- [{domain}]({domain}/_index.md) — {description}\n")

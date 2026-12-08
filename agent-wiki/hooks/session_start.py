@@ -42,9 +42,9 @@ def main():
         warning = sync_wiki(base, wiki)
     index = base / "knowledge/_index.md"
     if not index.is_file():
-        return {"systemMessage": warning or "위키 도메인 목록이 없습니다. 새 위키는 agent-wiki:init으로 구성하세요."}
+        return {"systemMessage": warning or "전체 인덱스가 없습니다. 새 위키는 agent-wiki:init으로 구성하세요."}
     repos = read(base / "registry.json")["repos"]
-    indexes = "`knowledge/_index.md` (전체)"
+    indexes = "- **전체 인덱스**: `knowledge/_index.md`"
     result = subprocess.run(["git", "-C", project, "remote", "get-url", "origin"],
                             capture_output=True, text=True, timeout=3)
     if result.returncode == 0:
@@ -52,18 +52,19 @@ def main():
         for repo in repos.values():
             if remote_key(repo["remote"]) == origin:
                 domain = component(repo["domain"])
-                indexes = f"`knowledge/{domain}/_index.md` (현재 도메인) | {indexes}"
+                indexes = f"- **현재 도메인 인덱스**: `knowledge/{domain}/_index.md`\n{indexes}"
                 break
     context = f"""## LLM Wiki 컨텍스트
-- **인덱스**: {indexes}
-- **메타데이터**: `registry.json` (프로젝트 목록) | `deps.json` (레포 의존성)
+{indexes}
+- **등록 레포 목록**: `registry.json`
+- **레포 간 의존 관계**: `deps.json`
 모든 상대 경로는 `{wiki['baseRoot'].rstrip('/')}/` 기준
 
 ### 행동 원칙
-1. **선 조사, 후 질문**: 질문 전 위키와 관련 레포를 먼저 조사하세요.
-2. **동작·정책 교차 검증**: 위키는 후행적이므로 현재 동작은 **코드**에서, 정책 근거는 **위키·이슈·PR**에서 확인하세요.
-3. **계획 단계 (직접 독해)**: 프로젝트 목록과 의존성으로 영향 범위를 파악하고, 메인 에이전트가 핵심 위키·코드·근거를 직접 읽어 판단하세요.
-4. **수행 단계 (위임 후 재검증)**: 단순 조회는 직접 수행하고, 독립적인 위키·타 레포 조사는 서브에이전트에 위임해 **결론과 근거 경로**를 받으세요. 계획 변경이 필요하면 메인 에이전트가 원문을 직접 확인하세요."""
+1. **질문 전 확인**: 사용자에게 묻기 전에 위키와 관련 레포를 조사하세요.
+2. **동작·정책 교차 검증**: 위키에는 최근 변경이 빠져 있을 수 있으므로 현재 동작은 **코드**에서, 정책 근거는 **위키·이슈·PR**에서 확인하세요.
+3. **계획 단계 (직접 확인)**: 등록 레포 목록과 레포 간 의존 관계를 확인해 영향 범위를 파악하고, 메인 에이전트가 핵심 위키·코드·근거를 직접 읽어 판단하세요.
+4. **작업 단계 (조사 위임)**: 단순 조회는 직접 수행하고, 위키나 다른 레포에서 독립적으로 조사할 수 있는 일은 서브에이전트에 위임해 **결론과 출처**를 받으세요. 계획 변경이 필요하면 메인 에이전트가 원문을 직접 확인하세요."""
     out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}
     if warning:
         out["systemMessage"] = f"위키 동기화 실패, 이전 내용 사용 — {warning}"
