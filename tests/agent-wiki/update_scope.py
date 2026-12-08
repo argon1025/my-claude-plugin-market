@@ -37,15 +37,20 @@ HOLD = "knowledge/대출/예약-보관.md"
 LOAN_INDEX = "knowledge/대출/_index.md"
 
 
-def write_pages(wiki, pages_by_domain, case=None):
+def write_pages(wiki, pages_by_domain, case=None, *, sections=None):
     knowledge = wiki / "knowledge"
     domains = ["# 전체 인덱스"]
     for domain, pages in pages_by_domain.items():
         folder = knowledge / domain
         folder.mkdir(parents=True)
         domains.append(f"- [{domain}]({domain}/_index.md) — 도서관 {domain} 업무")
-        entries = [f"# {domain}", "[전체 인덱스](../_index.md)", "## 업무 안내"]
+        entries = [f"# {domain}", "[전체 인덱스](../_index.md)"]
+        current_section = None
         for name, description, body in pages:
+            section = sections[name] if sections else "업무 안내"
+            if section != current_section:
+                entries.append(f"## {section}")
+                current_section = section
             if case == "stale-index" and name == "예약-보관":
                 description = "모든 예약 도서에 적용되는 24시간 수령 기한을 확인한다."
             (folder / f"{name}.md").write_text(
