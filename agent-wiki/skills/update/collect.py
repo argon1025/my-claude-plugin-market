@@ -108,7 +108,7 @@ def since(state):
 
 
 def fallback(root, result, output):
-    """수집하지 못한 레포를 인증된 도구로 보완할 때 채울 형식과 범위."""
+    """PR 수집에 실패한 레포를 인증된 도구로 보완할 때 채울 형식과 범위."""
     repos = read(root / "registry.json")["repos"]
     lines = []
     for key, page in result["repos"].items():
@@ -120,7 +120,7 @@ def fallback(root, result, output):
         lines += [f'{key}: {page["error"]}', f"  {shape} ← {branch}에 {start} 이후(같은 시각 포함) 머지된 PR 전부"]
     if lines:
         lines.append(f"보완 방법: {output}에서 위 레포의 항목을 같은 형식으로 바꾼다. pulls의 각 항목은 "
-                     '{"at": "머지 시각", "number": 42, "url": "PR 주소", "sha": "머지 결과 커밋"}이다. '
+                     '{"at": "머지 시각", "number": 42, "url": "PR 주소", "sha": "PR 머지 결과 커밋"}이다. '
                      "값은 호스트의 PR 기록에서 읽고 수정 시각이나 커밋 제목으로 추측하지 않는다. "
                      "squash·rebase 머지도 PR 단위다. 목록을 끝까지 읽지 못한 레포는 오류로 둔다.")
     return lines

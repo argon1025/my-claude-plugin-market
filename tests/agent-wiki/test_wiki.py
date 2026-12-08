@@ -191,14 +191,15 @@ class WikiTests(unittest.TestCase):
                                     capture_output=True, check=True)
             return json.loads(result.stdout)
         registered = hook(self.workspace / 'shop')['hookSpecificOutput']['additionalContext']
-        current = '`knowledge/cms/_index.md` (현재 도메인) | '
-        self.assertIn(f'- **인덱스**: {current}`knowledge/_index.md` (전체)', registered.splitlines())
+        current = '- **현재 도메인 인덱스**: `knowledge/cms/_index.md`'
+        self.assertIn(current, registered.splitlines())
         self.git(service, 'remote', 'add', 'origin', str(self.root / 'other/shop'))
         context = hook(service)['hookSpecificOutput']['additionalContext']
-        self.assertEqual(context, registered.replace(current, ''))
-        for expected in (f'모든 상대 경로는 `{self.wiki}/` 기준', 'registry.json', 'deps.json',
-                         '선 조사, 후 질문', '동작·정책 교차 검증', '계획 단계 (직접 독해)',
-                         '수행 단계 (위임 후 재검증)', '서브에이전트', '결론과 근거 경로'):
+        self.assertEqual(context, registered.replace(current + '\n', ''))
+        for expected in (f'모든 상대 경로는 `{self.wiki}/` 기준', '- **전체 인덱스**: `knowledge/_index.md`',
+                         '- **등록 레포 목록**: `registry.json`', '- **레포 간 의존 관계**: `deps.json`',
+                         '질문 전 확인', '동작·정책 교차 검증', '계획 단계 (직접 확인)',
+                         '작업 단계 (조사 위임)', '서브에이전트', '결론과 출처'):
             self.assertIn(expected, context)
         self.assertEqual(context, hook(self.root)['hookSpecificOutput']['additionalContext'])
         result = hook(service, 'startup')

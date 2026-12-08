@@ -1,4 +1,4 @@
-"""호스트 페이지의 추적 브랜치·머지 경계와 부분 실패를 검증한다."""
+"""호스트 페이지의 PR 대상 브랜치·머지 경계와 부분 실패를 검증한다."""
 import importlib.util
 import json
 import subprocess

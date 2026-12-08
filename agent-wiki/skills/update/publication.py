@@ -10,7 +10,7 @@ from wiki import git, read
 
 
 def overlap(draft, branch, head):
-    """열린 위키 PR과 위키 기준 브랜치가 양쪽에서 수정한 주제. 시작 SHA를 알 수 없으면 비운다."""
+    """위키 PR과 기준 브랜치에서 모두 수정한 문서 경로. 위키 작업 시작 커밋의 SHA를 알 수 없으면 비운다."""
     start = re.fullmatch(r"wiki-update/([0-9a-f]{40})(?:-after-\d+)?", head)
     if not start:
         return []

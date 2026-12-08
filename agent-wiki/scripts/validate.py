@@ -63,7 +63,7 @@ def validate(root):
         state = read(root / "state" / f"{key}.json")
         position(state["cursor"])
         if not isinstance(state["deferred"], list):
-            raise ValueError(f"{key}: 보류 목록 형식 오류")
+            raise ValueError(f"{key}: 보류한 PR 목록 형식 오류")
         for row in state["deferred"]:
             position(row)
             if not row["reason"] or not row["url"] or row["number"] <= 0:
@@ -84,22 +84,22 @@ def validate(root):
     domains = {p for p in knowledge.iterdir() if p.is_dir()}
     for repo in repos.values():
         if knowledge / repo["domain"] not in domains:
-            raise ValueError(f"{repo['domain']}: 기본 도메인 없음")
+            raise ValueError(f"{repo['domain']}: 담당 도메인 폴더 없음")
     if set(knowledge.glob("*.md")) != {index}:
-        raise ValueError("주제 문서는 도메인 폴더에 둡니다")
+        raise ValueError("위키 문서는 도메인 폴더에 둡니다")
     for folder in domains:
         domain_index = folder / "_index.md"
         described = [text for target, text in listed if target == domain_index]
         if not described:
-            raise ValueError(f"{domain_index}: 도메인 목록에 없음")
+            raise ValueError(f"{domain_index}: 전체 인덱스에 링크 없음")
         if any(not text.startswith("— ") or not text[2:].strip() for text in described):
             raise ValueError(f"{index}: {folder.name} 담당 업무 설명 없음")
         entries = list(links(domain_index, root))
         if index not in {target for target, _ in entries}:
-            raise ValueError(f"{domain_index}: 다른 도메인 보기 없음")
+            raise ValueError(f"{domain_index}: 전체 인덱스로 돌아가는 링크 없음")
         for path in folder.iterdir():
             if path.is_dir():
-                raise ValueError(f"{path}: 주제 문서는 도메인 폴더 바로 아래에 둡니다")
+                raise ValueError(f"{path}: 위키 문서는 도메인 폴더 바로 아래에 둡니다")
             if path == domain_index or path.suffix != ".md":
                 continue
             expected = topic_description(path)
