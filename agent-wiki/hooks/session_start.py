@@ -9,7 +9,7 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parent.parent
 SCRIPTS = PLUGIN / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from wiki import component, read, remote_key
+from wiki import component, read, registry_repos, remote_key
 
 
 def read_event():
@@ -43,7 +43,7 @@ def main():
     index = base / "knowledge/_index.md"
     if not index.is_file():
         return {"systemMessage": warning or "전체 인덱스가 없습니다. 새 위키는 agent-wiki:init으로 구성하세요."}
-    repos = read(base / "registry.json")["repos"]
+    repos = registry_repos(read(base / "registry.json"))
     indexes = "- **전체 인덱스**: `knowledge/_index.md`"
     result = subprocess.run(["git", "-C", project, "remote", "get-url", "origin"],
                             capture_output=True, text=True, timeout=3)

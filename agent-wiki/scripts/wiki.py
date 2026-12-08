@@ -23,6 +23,31 @@ def component(value):
     return value
 
 
+def registry_repos(registry):
+    """도메인별 등록을 레포 ID로 조회한다. 상태 파일과 의존 관계는 ID를 공유한다."""
+    repos = {}
+    for domain, group in registry["domains"].items():
+        component(domain)
+        for key, node in group["repos"].items():
+            component(key)
+            if key in repos:
+                raise ValueError(f"{key}: 여러 도메인에 같은 레포 ID가 있습니다")
+            repos[key] = {**node, "domain": domain}
+    return repos
+
+
+def validate_metadata(node):
+    for key in ("stack", "responsibilities"):
+        items = node[key]
+        if not isinstance(items, list) or not all(isinstance(v, str) and v.strip() for v in items):
+            raise ValueError(f"{key}: 문자열 목록이 필요합니다")
+    if not isinstance(node["summary"], str) or not node["summary"].strip():
+        raise ValueError("summary: 레포가 담당하는 업무 설명이 필요합니다")
+    hosts = node["hosts"]
+    if not isinstance(hosts, dict) or not all(isinstance(v, str) and v.strip() for v in hosts.values()):
+        raise ValueError("hosts: 환경별 호스트 맵이 필요합니다")
+
+
 def remote_key(origin):
     """HTTPS, SSH, scp 및 Bitbucket Server의 clone 경로를 비교한다."""
     if "://" not in origin:

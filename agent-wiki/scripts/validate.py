@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from wiki import component, position, read, remote_key
+from wiki import position, read, registry_repos, remote_key, validate_metadata
 
 LINK = re.compile(r"\[([^\]]+)\]\((<[^>]+>|[^)\s]+)\)")
 
@@ -51,11 +51,18 @@ def topic_description(path):
 
 def validate(root):
     root = root.resolve()
-    repos = read(root / "registry.json")["repos"]
+    registry = read(root / "registry.json")
+    repos = registry_repos(registry)
+    for domain, group in registry["domains"].items():
+        if not isinstance(group["description"], str) or not group["description"].strip():
+            raise ValueError(f"{domain}: 도메인 설명 없음")
+        if not (root / "knowledge" / domain).is_dir():
+            raise ValueError(f"{domain}: 담당 도메인 폴더 없음")
     seen = set()
     for key, repo in repos.items():
-        component(key)
-        component(repo["domain"])
+        validate_metadata(repo)
+        if "status" in repo:
+            raise ValueError(f"{key}: 레포 등록에 status를 사용하지 않습니다")
         origin = remote_key(repo["remote"])
         if origin in seen or not repo["defaultBranch"]:
             raise ValueError(f"{key}: 원격 중복 또는 PR 대상 브랜치 없음")
@@ -82,9 +89,6 @@ def validate(root):
     index = knowledge / "_index.md"
     listed = list(links(index, root))
     domains = {p for p in knowledge.iterdir() if p.is_dir()}
-    for repo in repos.values():
-        if knowledge / repo["domain"] not in domains:
-            raise ValueError(f"{repo['domain']}: 담당 도메인 폴더 없음")
     if set(knowledge.glob("*.md")) != {index}:
         raise ValueError("위키 문서는 도메인 폴더에 둡니다")
     for folder in domains:

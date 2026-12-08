@@ -44,8 +44,10 @@ def prepare(root, case):
         ("예약-수령", "예약 도서를 찾을 때 필요한 증빙을 확인한다.", body),
         ("창구-안내", "창구 문의에 맞는 업무 안내를 찾는다.", guide),
     ]})
-    (wiki / "registry.json").write_text(json.dumps({"repos": {"demo-desk": {
-        "domain": "대출", "defaultBranch": "main", "remote": str(service.resolve())}}}))
+    desk = {"defaultBranch": "main", "remote": str(service.resolve()), "stack": ["Python"],
+            "summary": "창구 예약 대출", "responsibilities": ["예약 수령"], "hosts": {}}
+    registry = {"domains": {"대출": {"description": "창구 대출 업무", "repos": {"demo-desk": desk}}}}
+    (wiki / "registry.json").write_text(json.dumps(registry))
     (wiki / "deps.json").write_text('{"edges": []}\n')
     (wiki / "state").mkdir()
     (wiki / "state/demo-desk.json").write_text(

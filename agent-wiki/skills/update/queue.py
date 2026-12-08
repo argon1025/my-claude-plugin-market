@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from wiki import component, instant, position, read, write
+from wiki import component, instant, position, read, registry_repos, write
 
 
 def in_baseline(workspace, key, sha, baseline):
@@ -54,7 +54,7 @@ def candidates(workspace, key, repo, state, page, cutoff):
 def select(wiki, workspace, snapshot, limit=None):
     if limit is not None and limit < 0:
         raise ValueError("상한은 0 이상이어야 합니다")
-    repos = read(wiki / "registry.json")["repos"]
+    repos = registry_repos(read(wiki / "registry.json"))
     pages = snapshot["repos"]
     cutoff = instant(snapshot["until"]).replace(microsecond=0)
     if set(pages) != set(repos):

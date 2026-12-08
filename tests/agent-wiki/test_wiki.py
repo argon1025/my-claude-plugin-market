@@ -26,7 +26,7 @@ class WikiTests(unittest.TestCase):
     def test_empty_wiki(self):
         self.run_script('scripts/skeleton.py', self.root)
         self.run_script('scripts/validate.py', self.root)
-        self.assertEqual(json.loads((self.root / 'registry.json').read_text()), {'repos': {}})
+        self.assertEqual(json.loads((self.root / 'registry.json').read_text()), {'domains': {}})
         self.assertTrue((self.root / 'knowledge/_index.md').is_file())
 
     def dump(self, path, data):
@@ -53,8 +53,10 @@ class WikiTests(unittest.TestCase):
         service.mkdir()
         self.git(service, 'init', '-q', '-b', 'develop')
         self.git(service, 'commit', '-qm', 'initial', '--allow-empty')
+        metadata = self.dump(self.root / f'{name}-metadata.json', {
+            'stack': ['Python'], 'summary': f'{name} 업무', 'responsibilities': ['조회'], 'hosts': {}})
         self.run_script('skills/register/register.py', self.wiki, self.workspace, service, domain, 'develop',
-                        '--description', f'{domain} 업무')
+                        '--description', f'{domain} 업무', '--metadata', metadata)
         return service
 
     def topic(self, domain, name, description):
@@ -110,14 +112,41 @@ class WikiTests(unittest.TestCase):
         self.assertFalse((self.wiki / 'knowledge/mall').exists() or (self.state / 'mall.json').exists())
         self.run_script('scripts/skeleton.py', self.wiki, success=False)
 
+    def test_domain_registry_consumer_and_reregistration(self):
+        self.setup_wiki()
+        service = self.register()
+        self.register('desk')
+        def group():
+            return json.loads(self.registry.read_text())['domains']['cms']
+        self.assertEqual(set(group()['repos']), {'shop', 'desk'})
+        self.assertEqual(group()['description'], 'cms 업무')
+        node = group()['repos']['shop']
+        self.assertEqual(set(node), {'remote', 'defaultBranch', 'stack', 'summary', 'responsibilities', 'hosts'})
+        state = (self.state / 'shop.json').read_bytes()
+        self.run_script('skills/register/register.py', self.wiki, self.workspace, service, 'cms', 'develop')
+        self.assertEqual(group()['repos']['shop'], node)
+        metadata = {k: node[k] for k in ('stack', 'summary', 'responsibilities', 'hosts')}
+        metadata['hosts'] = {'qa': 'shop.example'}
+        path = self.dump(self.root / 'metadata.json', metadata)
+        self.run_script('skills/register/register.py', self.wiki, self.workspace, service, 'cms', 'develop',
+                        '--metadata', path)
+        self.assertEqual(group()['repos']['shop'], {**node, **metadata})
+        self.assertEqual((self.state / 'shop.json').read_bytes(), state)
+        self.run_script('scripts/validate.py', self.wiki)
+        registry = json.loads(self.registry.read_text())
+        registry['domains']['extra'] = {'description': '추가 업무', 'repos': {'shop': node}}
+        self.dump(self.registry, registry)
+        self.assertIn('같은 레포 ID', self.run_script('scripts/validate.py', self.wiki, success=False).stderr)
+
     def test_queue_replay_across_hosts_and_retries(self):
         self.setup_wiki()
         self.register()
         self.register('display', 'display')
-        repos = json.loads(self.registry.read_text())['repos']
+        registry = json.loads(self.registry.read_text())
+        repos = {k: repo for group in registry['domains'].values() for k, repo in group['repos'].items()}
         repos['shop']['remote'] = 'https://bitbucket.example/scm/team/shop.git'
         repos['display']['remote'] = 'https://github.com/team/display.git'
-        self.dump(self.registry, {'repos': repos})
+        self.dump(self.registry, registry)
         start = {'cursor': {'at': '2025-02-01T00:00:00Z', 'number': 0}, 'deferred': []}
         for key in repos:
             self.dump(self.state / (key + '.json'), start)

@@ -55,7 +55,7 @@ class HostTests(unittest.TestCase):
             for slug, remote in (("shop", "https://github.com/team/shop"), ("cms", "https://host/scm/team/shop")):
                 repos[slug] = {"remote": remote, "defaultBranch": "develop"}
                 (root / "state" / (slug + ".json")).write_text('{"cursor":{"at":"2025-01-01T00:00:00Z"},"deferred":[]}')
-            (root / "registry.json").write_text(json.dumps({"repos": repos}))
+            (root / "registry.json").write_text(json.dumps({"domains": {"sales": {"description": "Sales", "repos": repos}}}))
             with patch.object(collect, "github", return_value=[]), patch.object(
                     collect, "bitbucket_server", side_effect=OSError("offline")):
                 result = collect.collect(root, "2026-12-01T00:00:00Z")

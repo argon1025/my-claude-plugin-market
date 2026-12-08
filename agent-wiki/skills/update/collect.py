@@ -14,7 +14,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from wiki import component, instant, read, remote_key, write
+from wiki import component, instant, read, registry_repos, remote_key, write
 
 
 def github(host, project, branch, since):
@@ -109,7 +109,7 @@ def since(state):
 
 def fallback(root, result, output):
     """PR 수집에 실패한 레포를 인증된 도구로 보완할 때 채울 형식과 범위."""
-    repos = read(root / "registry.json")["repos"]
+    repos = registry_repos(read(root / "registry.json"))
     lines = []
     for key, page in result["repos"].items():
         if "error" not in page:
@@ -129,7 +129,7 @@ def fallback(root, result, output):
 def collect(root, until):
     instant(until)
     result = {"until": until, "repos": {}}
-    for key, repo in read(root / "registry.json")["repos"].items():
+    for key, repo in registry_repos(read(root / "registry.json")).items():
         component(key)
         remote, branch = repo["remote"], repo["defaultBranch"]
         state = read(root / "state" / f"{key}.json")
