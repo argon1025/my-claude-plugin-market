@@ -37,18 +37,10 @@ HOLD = "knowledge/대출/예약-보관.md"
 LOAN_INDEX = "knowledge/대출/_index.md"
 
 
-def prepare(root, case):
-    root.mkdir(parents=True, exist_ok=True)
-    if any(root.iterdir()):
-        raise ValueError("빈 폴더를 지정하세요.")
-    wiki = root / "wiki"
-    service = root / "demo-loan"
-    for repo in (wiki, service):
-        subprocess.run(["git", "init", "-qb", "main", str(repo)], check=True)
-
+def write_pages(wiki, pages_by_domain, case=None):
     knowledge = wiki / "knowledge"
     domains = ["# 전체 인덱스"]
-    for domain, pages in PAGES.items():
+    for domain, pages in pages_by_domain.items():
         folder = knowledge / domain
         folder.mkdir(parents=True)
         domains.append(f"- [{domain}]({domain}/_index.md) — 도서관 {domain} 업무")
@@ -61,8 +53,19 @@ def prepare(root, case):
             entries.append(f"- [{name}]({name}.md) — {description}")
         (folder / "_index.md").write_text("\n".join(entries) + "\n")
     (knowledge / "_index.md").write_text("\n".join(domains) + "\n")
-    commit(wiki, "변경 전 위키")
 
+
+def prepare(root, case):
+    root.mkdir(parents=True, exist_ok=True)
+    if any(root.iterdir()):
+        raise ValueError("빈 폴더를 지정하세요.")
+    wiki = root / "wiki"
+    service = root / "demo-loan"
+    for repo in (wiki, service):
+        subprocess.run(["git", "init", "-qb", "main", str(repo)], check=True)
+
+    write_pages(wiki, PAGES, case)
+    commit(wiki, "변경 전 위키")
     (service / "대출-규격-v1.md").write_text(
         "§1 일반 도서와 희귀본은 수령 통지 후 24시간 동안 보관한다.\n"
         "§2 미수령으로 기한이 만료되거나 예약자가 취소하면 다음 대기자에게 즉시 안내한다.\n"
