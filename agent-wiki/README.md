@@ -4,7 +4,7 @@
 
 | 작업 | 언제 쓰나 | 결과 |
 |---|---|---|
-| [register](skills/register/SKILL.md) | 저장소의 PR을 추적할 때 | 담당 도메인, 추적할 브랜치와 시작점을 등록한다. |
+| [register](skills/register/SKILL.md) | 저장소의 PR을 추적할 때 | 담당 도메인, PR 추적 브랜치·시작점과 확인한 레포 간 직접 의존을 등록한다. |
 | [init](skills/init/SKILL.md) | 기존 자료로 위키를 처음 구성할 때 | 자료를 주제별 문서로 정리하고 목록과 의존 관계를 만든다. |
 | [add](skills/add/SKILL.md) | 새로 정한 규칙이나 자료를 반영할 때 | 별도 검토를 거쳐 위키 기준 브랜치에 직접 반영한다. |
 | [update](skills/update/SKILL.md) | 머지된 PR을 위키에 반영할 때 | 관련 문서와 의존 관계의 변경을 위키 PR 한 건으로 제안한다. |
