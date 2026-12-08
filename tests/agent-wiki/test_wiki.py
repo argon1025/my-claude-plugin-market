@@ -280,6 +280,12 @@ class WikiTests(unittest.TestCase):
         self.assertEqual(marker.stat().st_mtime, 1000)
         self.run_script('hooks/sync_wiki.py', copy, self.wiki, 'main')
         self.assertGreater(marker.stat().st_mtime, 1000)
+        moved = self.root / 'moved'
+        self.git(self.root, 'init', '-b', 'main', str(moved))
+        self.git(moved, 'commit', '-q', '--allow-empty', '-m', 'moved')
+        self.run_script('hooks/sync_wiki.py', copy, moved, 'main')
+        self.assertEqual(self.git(copy, 'remote', 'get-url', 'origin'), str(moved))
+        self.assertEqual(self.git(copy, 'log', '-1', '--format=%s'), 'moved')
 
     def test_publication_and_concurrent_base(self):
         self.setup_wiki()
