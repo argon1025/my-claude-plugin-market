@@ -41,6 +41,27 @@ def sync_time(base):
     return f"마지막 동기화 {synced.month}월 {synced.day}일 {synced:%H:%M}"
 
 
+def project_domain(project, repos):
+    project_name = None
+    for remote in ("origin", "upstream"):
+        result = subprocess.run(["git", "-C", project, "remote", "get-url", remote],
+                                capture_output=True, text=True, timeout=3)
+        if result.returncode != 0:
+            continue
+        url = remote_key(result.stdout.strip())
+        if remote == "origin":
+            project_name = Path(url[1]).name
+        for key, repo in repos.items():
+            if remote_key(repo["remote"]) == url:
+                return key, component(repo["domain"])
+    if not project_name:
+        top = subprocess.run(["git", "-C", project, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, timeout=3)
+        if top.returncode == 0:
+            project_name = Path(top.stdout.strip()).name
+    return project_name, None
+
+
 def main():
     wiki = read(PLUGIN / "config.json")["wiki"]
     base = Path(wiki["baseRoot"]).expanduser()
@@ -59,31 +80,17 @@ def main():
     repos = registry_repos(registry)
     synced = sync_time(base)
     message = f"전체 도메인 목록이 로드되었습니다. (도메인 {len(registry['domains'])}개 · {synced})"
-    project_name = None
     indexes = "- **전체 인덱스**: `knowledge/_index.md`"
-    result = subprocess.run(["git", "-C", project, "remote", "get-url", "origin"],
-                            capture_output=True, text=True, timeout=3)
-    if result.returncode == 0:
-        origin = remote_key(result.stdout.strip())
-        project_name = Path(origin[1]).name
-        for key, repo in repos.items():
-            if remote_key(repo["remote"]) == origin:
-                domain = component(repo["domain"])
-                folder = base / "knowledge" / domain
-                if not (folder / "_index.md").is_file():
-                    raise ValueError(f"{domain} 도메인 인덱스가 없습니다.")
-                count = sum(p.is_file() for p in folder.glob("*.md") if p.name != "_index.md")
-                message = (f"{domain}/{key} 프로젝트 위키가 로드되었습니다. "
-                           f"(도메인 문서 {count}건 · {synced})")
-                project_name = None
-                indexes = f"- **현재 도메인 인덱스**: `knowledge/{domain}/_index.md`\n{indexes}"
-                break
-    else:
-        top = subprocess.run(["git", "-C", project, "rev-parse", "--show-toplevel"],
-                             capture_output=True, text=True, timeout=3)
-        if top.returncode == 0:
-            project_name = Path(top.stdout.strip()).name
-    if project_name:
+    project_name, domain = project_domain(project, repos)
+    if domain:
+        folder = base / "knowledge" / domain
+        if not (folder / "_index.md").is_file():
+            raise ValueError(f"{domain} 도메인 인덱스가 없습니다.")
+        count = sum(p.is_file() for p in folder.glob("*.md") if p.name != "_index.md")
+        message = (f"{domain}/{project_name} 프로젝트 위키가 로드되었습니다. "
+                   f"(도메인 문서 {count}건 · {synced})")
+        indexes = f"- **현재 도메인 인덱스**: `knowledge/{domain}/_index.md`\n{indexes}"
+    elif project_name:
         message = (f"현재 프로젝트({project_name})는 위키에 등록되어 있지 않습니다. {message}\n"
                    "이 레포를 위키에 등록하려면 /agent-wiki:register를 실행하세요.")
     context = f"""## LLM Wiki 컨텍스트
