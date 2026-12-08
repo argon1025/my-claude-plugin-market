@@ -219,23 +219,58 @@ class WikiTests(unittest.TestCase):
                                     input=json.dumps({'cwd': str(project), 'source': source}), text=True,
                                     capture_output=True, check=True)
             return json.loads(result.stdout)
-        registered = hook(self.workspace / 'shop')['hookSpecificOutput']['additionalContext']
+        self.topic('cms', '상품', '판매 상태')
+        manifest = installed / '.claude-plugin/plugin.json'
+        self.dump(manifest, {**json.loads(manifest.read_text()), 'version': '9.8.7'})
+        header = '에이전트 위키 v9.8.7'
+        result = hook(self.workspace / 'shop')
+        self.assertEqual(result['systemMessage'].splitlines(), [
+            header, 'cms/shop 프로젝트 위키가 로드되었습니다. (도메인 문서 1건 · 동기화 기록 없음)'])
+        registered = result['hookSpecificOutput']['additionalContext']
+        self.assertIn('현재 프로젝트(shop)', hook(service)['systemMessage'])
         current = '- **현재 도메인 인덱스**: `knowledge/cms/_index.md`'
         self.assertIn(current, registered.splitlines())
         self.git(service, 'remote', 'add', 'origin', str(self.root / 'other/shop'))
-        context = hook(service)['hookSpecificOutput']['additionalContext']
+        result = hook(service)
+        self.assertEqual(result['systemMessage'].splitlines(), [header,
+            '현재 프로젝트(shop)는 위키에 등록되어 있지 않습니다. 전체 도메인 목록이 로드되었습니다. (도메인 1개 · 동기화 기록 없음)',
+            '이 레포를 위키에 등록하려면 /agent-wiki:register를 실행하세요.'])
+        context = result['hookSpecificOutput']['additionalContext']
         self.assertEqual(context, registered.replace(current + '\n', ''))
         for expected in (f'모든 상대 경로는 `{self.wiki}/` 기준', '- **전체 인덱스**: `knowledge/_index.md`',
                          '- **등록 레포 목록**: `registry.json`', '- **레포 간 의존 관계**: `deps.json`',
                          '질문 전 확인', '동작·정책 교차 검증', '계획 단계 (직접 확인)',
                          '작업 단계 (조사 위임)', '서브에이전트', '결론과 출처'):
             self.assertIn(expected, context)
-        self.assertEqual(context, hook(self.root)['hookSpecificOutput']['additionalContext'])
+        outside = hook(self.root)
+        self.assertEqual(outside['systemMessage'].splitlines(), [
+            header, '전체 도메인 목록이 로드되었습니다. (도메인 1개 · 동기화 기록 없음)'])
+        self.assertEqual(context, outside['hookSpecificOutput']['additionalContext'])
         result = hook(service, 'startup')
-        self.assertIn('이전 내용', result['systemMessage'])
+        self.assertIn('최신 위키를 가져오지 못해 이전 사본을 사용합니다.', result['systemMessage'])
         self.assertIn('hookSpecificOutput', result)
+        (self.wiki / 'knowledge/_index.md').unlink()
+        missing = hook(service, 'startup')
+        self.assertTrue(missing['systemMessage'].startswith(header + '\n위키 로드에 실패했습니다.'))
+        self.assertNotIn('hookSpecificOutput', missing)
         config.write_text('{')
         self.assertIn('JSONDecodeError', hook(service)['systemMessage'])
+
+    def test_last_sync_tracks_successful_clone_and_refresh(self):
+        import os
+        self.setup_wiki()
+        self.git(self.wiki, 'init', '-b', 'main')
+        self.git(self.wiki, 'add', '.')
+        self.git(self.wiki, 'commit', '-qm', 'wiki')
+        copy = self.root / 'cache'
+        self.run_script('hooks/sync_wiki.py', copy, self.wiki, 'main')
+        marker = copy / '.git/agent-wiki-last-sync'
+        self.assertTrue(marker.is_file())
+        os.utime(marker, (1000, 1000))
+        self.run_script('hooks/sync_wiki.py', copy, self.wiki, 'missing', success=False)
+        self.assertEqual(marker.stat().st_mtime, 1000)
+        self.run_script('hooks/sync_wiki.py', copy, self.wiki, 'main')
+        self.assertGreater(marker.stat().st_mtime, 1000)
 
     def test_publication_and_concurrent_base(self):
         self.setup_wiki()
