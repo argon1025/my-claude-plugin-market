@@ -20,7 +20,9 @@ def sync(root, remote, branch):
 
 if __name__ == "__main__":
     try:
-        sync(Path(sys.argv[1]).expanduser().resolve(), sys.argv[2], sys.argv[3])
+        root = Path(sys.argv[1]).expanduser().resolve()
+        sync(root, sys.argv[2], sys.argv[3])
+        (root / ".git/agent-wiki-last-sync").touch()
     except (OSError, ValueError) as exc:
         print(f"fail {exc}")
         sys.exit(1)
