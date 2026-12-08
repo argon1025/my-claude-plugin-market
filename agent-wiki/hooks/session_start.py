@@ -44,7 +44,7 @@ def main():
     if not index.is_file():
         return {"systemMessage": warning or "위키 도메인 목록이 없습니다. 새 위키는 agent-wiki:init으로 구성하세요."}
     repos = read(base / "registry.json")["repos"]
-    lines = ["## LLM Wiki 컨텍스트", ""]
+    indexes = "`knowledge/_index.md` (전체)"
     result = subprocess.run(["git", "-C", project, "remote", "get-url", "origin"],
                             capture_output=True, text=True, timeout=3)
     if result.returncode == 0:
@@ -52,23 +52,19 @@ def main():
         for repo in repos.values():
             if remote_key(repo["remote"]) == origin:
                 domain = component(repo["domain"])
-                lines.append(f"- **현재 도메인 문서 목록**: `knowledge/{domain}/_index.md`")
+                indexes = f"`knowledge/{domain}/_index.md` (현재 도메인) | {indexes}"
                 break
-    lines.extend([
-        "- **전체 도메인 목록**: `knowledge/_index.md`",
-        "- **전체 프로젝트 목록**: `registry.json`",
-        "- **프로젝트 간 의존 관계**: `deps.json`",
-        "",
-        f"모든 경로는 `{base}` 기준입니다.",
-        "",
-        "### 행동 원칙",
-        "",
-        "1. 사용자에게 묻기 전에 위키와 관련 프로젝트의 코드에서 답을 찾으세요.",
-        "2. 위키는 코드보다 늦게 갱신될 수 있습니다. 실제 동작은 현재 코드로, 정책은 결정을 기록한 문서·이슈·PR로 확인하세요.",
-        "3. 간단한 조회는 직접 하세요. 읽을 자료가 많고 나눠서 조사할 수 있으면 서브에이전트에 맡기세요. "
-        "결론과 근거 경로를 받아 핵심 조건은 원문과 대조하세요.",
-    ])
-    out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}
+    context = f"""## LLM Wiki 컨텍스트
+- **인덱스**: {indexes}
+- **메타데이터**: `registry.json` (프로젝트 목록) | `deps.json` (레포 의존성)
+모든 상대 경로는 `{wiki['baseRoot'].rstrip('/')}/` 기준
+
+### 행동 원칙
+1. **선 조사, 후 질문**: 질문 전 위키와 관련 레포를 먼저 조사하세요.
+2. **동작·정책 교차 검증**: 위키는 후행적이므로 현재 동작은 **코드**에서, 정책 근거는 **위키·이슈·PR**에서 확인하세요.
+3. **계획 단계 (직접 독해)**: 프로젝트 목록과 의존성으로 영향 범위를 파악하고, 메인 에이전트가 핵심 위키·코드·근거를 직접 읽어 판단하세요.
+4. **수행 단계 (위임 후 재검증)**: 단순 조회는 직접 수행하고, 독립적인 위키·타 레포 조사는 서브에이전트에 위임해 **결론과 근거 경로**를 받으세요. 계획 변경이 필요하면 메인 에이전트가 원문을 직접 확인하세요."""
+    out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}
     if warning:
         out["systemMessage"] = f"위키 동기화 실패, 이전 내용 사용 — {warning}"
     return out
