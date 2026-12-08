@@ -190,15 +190,15 @@ class WikiTests(unittest.TestCase):
                                     input=json.dumps({'cwd': str(project), 'source': source}), text=True,
                                     capture_output=True, check=True)
             return json.loads(result.stdout)
-        context = hook(self.workspace / 'shop')['hookSpecificOutput']['additionalContext']
-        self.assertIn('cms/_index.md', context)
-        self.assertIn('다른 도메인', context)
-        self.assertEqual(context.splitlines()[-1], '위키는 현재보다 이전 시점의 정보를 담고 있으니 중요한 사실은 다시 확인하세요.')
+        registered = hook(self.workspace / 'shop')['hookSpecificOutput']['additionalContext']
+        domain_index = '- **현재 도메인 문서 목록**: `knowledge/cms/_index.md`'
+        self.assertIn(domain_index, registered.splitlines())
         self.git(service, 'remote', 'add', 'origin', str(self.root / 'other/shop'))
         context = hook(service)['hookSpecificOutput']['additionalContext']
-        self.assertEqual(context.splitlines(), [
-            f'서비스의 업무 규칙·정책을 확인할 때는 위키 도메인 목록 {self.wiki}/knowledge/_index.md에서 담당 도메인의 주제 목록을 여세요.',
-            '위키는 현재보다 이전 시점의 정보를 담고 있으니 중요한 사실은 다시 확인하세요.'])
+        self.assertEqual(context.splitlines(), [line for line in registered.splitlines() if line != domain_index])
+        for expected in (str(self.wiki), 'knowledge/_index.md', 'registry.json', 'deps.json',
+                         '사용자에게', '현재 코드', '결정', '서브에이전트', '근거 경로'):
+            self.assertIn(expected, context)
         self.assertEqual(context, hook(self.root)['hookSpecificOutput']['additionalContext'])
         result = hook(service, 'startup')
         self.assertIn('이전 내용', result['systemMessage'])

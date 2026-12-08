@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""세션의 기본 도메인과 게시된 목록 경로를 안내한다."""
+"""세션에서 참고할 위키 경로와 조사 원칙을 안내한다."""
 import json
 import os
 import subprocess
@@ -44,7 +44,7 @@ def main():
     if not index.is_file():
         return {"systemMessage": warning or "위키 도메인 목록이 없습니다. 새 위키는 agent-wiki:init으로 구성하세요."}
     repos = read(base / "registry.json")["repos"]
-    context = f"서비스의 업무 규칙·정책을 확인할 때는 위키 도메인 목록 {index}에서 담당 도메인의 주제 목록을 여세요."
+    lines = ["## LLM Wiki 컨텍스트", ""]
     result = subprocess.run(["git", "-C", project, "remote", "get-url", "origin"],
                             capture_output=True, text=True, timeout=3)
     if result.returncode == 0:
@@ -52,12 +52,23 @@ def main():
         for repo in repos.values():
             if remote_key(repo["remote"]) == origin:
                 domain = component(repo["domain"])
-                context = (f"기본 도메인 {domain}의 주제 목록: {index.parent / domain / '_index.md'}\n"
-                           f"여기서 답을 찾지 못했거나 다른 도메인이 담당하는 업무면 도메인 목록 {index}에서 "
-                           "담당 도메인의 주제 목록을 열어 규칙과 출처를 확인하세요.")
+                lines.append(f"- **현재 도메인 문서 목록**: `knowledge/{domain}/_index.md`")
                 break
-    context += "\n위키는 현재보다 이전 시점의 정보를 담고 있으니 중요한 사실은 다시 확인하세요."
-    out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}
+    lines.extend([
+        "- **전체 도메인 목록**: `knowledge/_index.md`",
+        "- **전체 프로젝트 목록**: `registry.json`",
+        "- **프로젝트 간 의존 관계**: `deps.json`",
+        "",
+        f"모든 경로는 `{base}` 기준입니다.",
+        "",
+        "### 행동 원칙",
+        "",
+        "1. 사용자에게 묻기 전에 위키와 관련 프로젝트의 코드에서 답을 찾으세요.",
+        "2. 위키는 코드보다 늦게 갱신될 수 있습니다. 실제 동작은 현재 코드로, 정책은 결정을 기록한 문서·이슈·PR로 확인하세요.",
+        "3. 간단한 조회는 직접 하세요. 읽을 자료가 많고 나눠서 조사할 수 있으면 서브에이전트에 맡기세요. "
+        "결론과 근거 경로를 받아 핵심 조건은 원문과 대조하세요.",
+    ])
+    out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}
     if warning:
         out["systemMessage"] = f"위키 동기화 실패, 이전 내용 사용 — {warning}"
     return out
