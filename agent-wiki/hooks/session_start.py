@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
-# SessionStart 훅: 새 세션(startup·resume·clear)이면 위키 트리를 강제 정리(최대 3초 대기)한 뒤 등록 레포면 그 레포의 위키 주입 텍스트를, 아니면 도메인 개요 주입 텍스트를 출력한다.
-# 주입 텍스트는 scripts/generate_*.py 출력을 순서대로 합친 것이며, 등록 레포면 같은 생성기의 --full 출력으로 세션마다 {baseRoot}/.local/index/{domain}/에 문서 색인({slug}.md)과 레포 책임 색인({slug}.repos.md)을 쓴다.
-# 어떤 실패에서도 종료 코드 0으로 끝내고, 로드 상태와 실패는 사용자 알림(systemMessage)으로 알린다.
+"""세션에서 참고할 위키 경로와 조사 원칙을 안내한다."""
 import json
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime
@@ -12,9 +9,8 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
 SCRIPTS = PLUGIN / "scripts"
-LIMIT = 10000
-FAIL = "위키 로드에 실패했습니다."
-REGISTER = "위키 대상 레포라면 'agent-wiki의 register 스킬'로 등록하세요"
+sys.path.insert(0, str(SCRIPTS))
+from wiki import component, read, registry_repos, remote_key
 
 
 def read_event():
@@ -26,117 +22,94 @@ def read_event():
 
 
 def sync_wiki(base, wiki):
-    p = subprocess.Popen([sys.executable, str(SCRIPTS / "sync_wiki.py"), str(base), wiki["remote"], wiki["baseBranch"]],
+    p = subprocess.Popen([sys.executable, str(PLUGIN / "hooks/sync_wiki.py"), str(base), wiki["remote"], wiki["baseBranch"]],
                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True)
     try:
         out, _ = p.communicate(timeout=3)
     except subprocess.TimeoutExpired:
-        return "3초 초과, 이전 사본으로 로드함"
+        return "3초 초과"
     if p.returncode == 0:
         return None
     return next((l.removeprefix("fail ").strip() for l in out.splitlines() if l.strip()), "") or f"exit {p.returncode}"
 
 
-def generate(name, *args):
+def sync_time(base):
     try:
-        g = subprocess.run([sys.executable, str(SCRIPTS / name), *map(str, args)], capture_output=True, text=True, timeout=5)
-    except subprocess.TimeoutExpired:
-        return None
-    return g.stdout.strip() if g.returncode == 0 else None
-
-
-def write_index(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
-
-
-def notice(first, warnings):
-    return "\n".join([first, *(f"- {w}" for w in warnings)])
-
-
-def synced_at(base):
-    try:
-        t = datetime.fromtimestamp((base / ".git" / "FETCH_HEAD").stat().st_mtime)
-    except OSError:
-        return "위키 동기화 기록 없음"
-    return f"위키 동기화 {t.month}월 {t.day}일 {t:%H:%M}"
-
-
-def origin_slug(project):
-    r = subprocess.run(["git", "-C", str(project), "remote", "get-url", "origin"], capture_output=True, text=True, timeout=5)
-    url = r.stdout.strip().rstrip("/") if r.returncode == 0 else ""
-    return re.split(r"[/:]", url)[-1].lower().removesuffix(".git") if url else None
-
-
-def label(project):
-    try:
-        return str("~" / project.relative_to(Path.home()))
-    except ValueError:
-        return str(project)
+        synced = datetime.fromtimestamp((base / ".git/agent-wiki-last-sync").stat().st_mtime)
+    except FileNotFoundError:
+        return "동기화 기록 없음"
+    return f"마지막 동기화 {synced.month}월 {synced.day}일 {synced:%H:%M}"
 
 
 def main():
-    config = json.loads((PLUGIN / "config.json").read_text())
-    base, ws = Path(config["wiki"]["baseRoot"]).expanduser(), Path(config["workspace"]["root"]).expanduser()
+    wiki = read(PLUGIN / "config.json")["wiki"]
+    base = Path(wiki["baseRoot"]).expanduser()
     event = read_event()
-    project = Path(event.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
-    sync_fail = None
-    if (event.get("source") or "startup") in ("startup", "resume", "clear") and (base / ".git").exists():
-        sync_fail = sync_wiki(base, config["wiki"])
-    warnings = [f"위키 최신화 실패 : {sync_fail}"] if sync_fail else []
-    if not (base / "registry.json").exists():
-        return "", notice(FAIL, [*warnings, "'agent-wiki의 init 스킬'을 실행해 위키 초기 세팅을 진행하세요"])
-    domains = json.loads((base / "registry.json").read_text())["domains"]
-    if not domains:
-        return "", notice(FAIL, [*warnings, "위키에 등록된 도메인이 없습니다. 위키 대상 레포라면 'agent-wiki의 register 스킬'로 등록하세요"])
-    slug = origin_slug(project)
-    domain = next((d for d, g in domains.items() if slug in g.get("repos", {})), None)
-    index_failed = False
-    if domain is None:
-        shown = slug or label(project)
-        blocks = {"도메인 개요": generate("generate_domain_overview.py", base, shown)}
-        first = f"현재 프로젝트({shown})는 위키 대상이 아닙니다. 도메인 개요만 로드되었습니다. (도메인 {len(domains)}개 · {synced_at(base)})"
+    project = event.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    warning = None
+    if event.get("source", "startup") in ("startup", "resume", "clear"):
+        warning = sync_wiki(base, wiki)
+    index = base / "knowledge/_index.md"
+    if not index.is_file():
+        message = "위키 로드에 실패했습니다. 전체 인덱스가 없습니다. 새 위키는 agent-wiki:init으로 구성하세요."
+        if warning:
+            message += f"\n위키 동기화 실패 — {warning}"
+        return {"systemMessage": message}
+    registry = read(base / "registry.json")
+    repos = registry_repos(registry)
+    synced = sync_time(base)
+    message = f"전체 도메인 목록이 로드되었습니다. (도메인 {len(registry['domains'])}개 · {synced})"
+    project_name = None
+    indexes = "- **전체 인덱스**: `knowledge/_index.md`"
+    result = subprocess.run(["git", "-C", project, "remote", "get-url", "origin"],
+                            capture_output=True, text=True, timeout=3)
+    if result.returncode == 0:
+        origin = remote_key(result.stdout.strip())
+        project_name = Path(origin[1]).name
+        for key, repo in repos.items():
+            if remote_key(repo["remote"]) == origin:
+                domain = component(repo["domain"])
+                folder = base / "knowledge" / domain
+                if not (folder / "_index.md").is_file():
+                    raise ValueError(f"{domain} 도메인 인덱스가 없습니다.")
+                count = sum(p.is_file() for p in folder.glob("*.md") if p.name != "_index.md")
+                message = (f"{domain}/{key} 프로젝트 위키가 로드되었습니다. "
+                           f"(도메인 문서 {count}건 · {synced})")
+                project_name = None
+                indexes = f"- **현재 도메인 인덱스**: `knowledge/{domain}/_index.md`\n{indexes}"
+                break
     else:
-        key, folder = f"{domain}/{slug}", base / ".local" / "index" / domain
-        # 문서를 고를 때 레포 책임까지 읽지 않도록 색인을 두 파일로 나눈다.
-        index = {"문서 색인": (folder / f"{slug}.md", generate("generate_document_list.py", base, key, "--full")),
-                 "레포 책임": (folder / f"{slug}.repos.md", generate("generate_repository_map.py", base, ws, key, "--full"))}
-        try:
-            for title, (path, body) in index.items():
-                write_index(path, "\n\n".join(filter(None, [f"# 위키 {title} — {key}", body])) + "\n")
-            paths = [path for path, _ in index.values()]
-        except OSError:
-            paths = []
-        blocks = {"위키 규칙": generate("generate_wiki_rules.py", key, *paths),
-                  "레포 지도": generate("generate_repository_map.py", base, ws, key),
-                  "문서 위치": generate("generate_document_list.py", base, key)}
-        index_failed = not paths or any(body is None for _, body in index.values())
-        docs = base / "knowledge" / domain
-        counts = [sum(f.is_file() for f in folder.glob("*.md")) for folder in (docs, docs / slug)]
-        first = (f"{key} 프로젝트 위키가 로드되었습니다. "
-                 f"(도메인 문서 {counts[0]}건 · 프로젝트 전용 문서 {counts[1]}건 · {synced_at(base)})")
-    text = "\n\n".join(filter(None, blocks.values()))
-    failed = [name for name, b in blocks.items() if b is None] + (["색인 파일"] if index_failed else [])
-    if len(text) > LIMIT:
-        warnings.append(f"위키 세션훅 주입 한도 초과 상태({len(text):,}자 / {LIMIT:,}자)")
-    if failed:
-        warnings.append(f"위키 작동 실패 : {'·'.join(failed)} 생성 실패")
-    if domain is None and slug:
-        warnings.append(REGISTER)
-    return (text, notice(first, warnings)) if text else ("", notice(FAIL, warnings))
+        top = subprocess.run(["git", "-C", project, "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, timeout=3)
+        if top.returncode == 0:
+            project_name = Path(top.stdout.strip()).name
+    if project_name:
+        message = (f"현재 프로젝트({project_name})는 위키에 등록되어 있지 않습니다. {message}\n"
+                   "이 레포를 위키에 등록하려면 /agent-wiki:register를 실행하세요.")
+    context = f"""## LLM Wiki 컨텍스트
+{indexes}
+- **등록 레포 목록**: `registry.json`
+- **레포 간 의존 관계**: `deps.json`
+모든 상대 경로는 `{wiki['baseRoot'].rstrip('/')}/` 기준
+
+### 행동 원칙
+1. **질문 전 확인**: 사용자에게 묻기 전에 위키와 관련 레포를 조사하세요.
+2. **동작·정책 교차 검증**: 위키에는 최근 변경이 빠져 있을 수 있으므로 현재 동작은 **코드**에서, 정책 근거는 **위키·이슈·PR**에서 확인하세요. 근거를 찾지 못하면 확인한 범위만 밝히세요.
+3. **계획 단계 (직접 확인)**: 등록 레포 목록과 레포 간 의존 관계를 확인해 영향 범위를 파악하고, 메인 에이전트가 핵심 위키·코드·근거를 직접 읽어 판단하세요.
+4. **작업 단계 (조사 위임)**: 단순 조회는 직접 수행하고, 위키나 다른 레포에서 독립적으로 조사할 수 있는 일은 서브에이전트에 위임해 **결론과 출처**를 받으세요. 계획 변경이 필요하면 메인 에이전트가 원문을 직접 확인하세요."""
+    if warning:
+        message += f"\n최신 위키를 가져오지 못해 이전 사본을 사용합니다. ({warning})"
+    return {"systemMessage": message,
+            "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}
 
 
 if __name__ == "__main__":
+    header = "에이전트 위키"
     try:
-        text, message = main()
-    except Exception as e:
-        text, message = "", notice(FAIL, [f"위키 작동 실패 : {type(e).__name__}: {(str(e).splitlines() or [''])[0][:200]}"])
-    out = {}
-    if message:
-        out["systemMessage"] = message
-    if text:
-        out["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": text}
-    if out:
-        print(json.dumps(out, ensure_ascii=False))
+        version = read(PLUGIN / ".claude-plugin/plugin.json")["version"]
+        header += f" v{version}"
+        result = main()
+    except Exception as exc:
+        result = {"systemMessage": f"위키 로드에 실패했습니다. ({type(exc).__name__}: {exc})"}
+    result["systemMessage"] = header + "\n" + result["systemMessage"]
+    print(json.dumps(result, ensure_ascii=False))

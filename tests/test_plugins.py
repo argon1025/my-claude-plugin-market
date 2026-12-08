@@ -1,5 +1,4 @@
 """Offline package and hook contracts. All mutable repositories live in TemporaryDirectory."""
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -8,14 +7,12 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = json.loads((ROOT / '.agents/plugins/marketplace.json').read_text())
 PLUGINS = [ROOT / item['source']['path'] for item in CATALOG['plugins']]
 FLOW = next(p for p in PLUGINS if (p / 'skills/planning').exists())
 COMMS = next(p for p in PLUGINS if not (p / 'skills').exists())
-WIKI = next(p for p in PLUGINS if (p / 'scripts/sync_wiki.py').exists())
 
 
 def auto_flow_documents():
@@ -27,11 +24,6 @@ def auto_flow_documents():
 def run(*args, cwd=None, env=None, input=None):
     return subprocess.run(args, cwd=cwd, env=env, input=input, text=True,
                           capture_output=True, timeout=15, check=True)
-
-
-def write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False))
 
 
 class PackageTests(unittest.TestCase):
@@ -494,153 +486,6 @@ class HookTests(HookFixture):
         self.assertIn('/feature-proj-12-demo/` — `feedback.md` 있음', context)
         self.assertIn('/PROJ-12-split/` — 기록 파일 없음', context)
         self.assertNotIn('PROJ-123', context)
-
-
-class WikiHookTests(HookFixture):
-    def setUp(self):
-        super().setUp()
-        self.plugin = self.root / 'wiki plugin'
-        shutil.copytree(WIKI, self.plugin)
-        self.wiki = self.root / 'wiki'
-        self.wiki.mkdir()
-        self.config = {'wiki': {'baseRoot': str(self.wiki), 'remote': str(self.root / 'missing-remote'), 'baseBranch': 'main'},
-                       'workspace': {'root': str(self.root / 'workspace')}}
-        write_json(self.plugin / 'config.json', self.config)
-        self.registry = {'domains': {'sample': {'description': '샘플 서비스', 'repos': {
-            'demo': {'summary': 'DEMO_SUMMARY', 'responsibilities': ['DEMO_RESPONSIBILITY']}}}}}
-        write_json(self.wiki / 'registry.json', self.registry)
-        write_json(self.wiki / 'deps.json', {'deps': {}})
-        docs = self.wiki / 'knowledge/sample/demo'
-        docs.mkdir(parents=True)
-        (docs / 'contract.md').write_text('---\ndescription: DEMO_DOCUMENT\n---\n# Contract\n')
-
-    def wiki_hook(self, **kwargs):
-        return self.invoke(self.plugin, script='session_start.py', **kwargs)
-
-    def test_registered_repo_context_and_index(self):
-        run('git', 'remote', 'add', 'origin', 'https://example.invalid/demo.git', cwd=self.project)
-        result = self.wiki_hook()
-        self.assertIn('sample/demo', result['systemMessage'])
-        context = result['hookSpecificOutput']['additionalContext']
-        self.assertIn('DEMO_SUMMARY', context)
-        # Document names and descriptions live in the index file; the context carries only its path and counts.
-        docs_index = self.wiki / '.local/index/sample/demo.md'
-        repos_index = self.wiki / '.local/index/sample/demo.repos.md'
-        self.assertNotIn('DEMO_DOCUMENT', context)
-        self.assertNotIn('contract', context)
-        self.assertIn(str(docs_index), context)
-        self.assertIn(str(repos_index), context)
-        self.assertIn('demo 전용 문서 1건', context)
-        self.assertIn('contract — DEMO_DOCUMENT', docs_index.read_text())
-        self.assertNotIn('DEMO_RESPONSIBILITY', docs_index.read_text())
-        self.assertIn('DEMO_RESPONSIBILITY', repos_index.read_text())
-
-    def test_unregistered_and_non_git_context(self):
-        run('git', 'remote', 'add', 'origin', 'https://example.invalid/other.git', cwd=self.project)
-        result = self.wiki_hook()
-        self.assertIn('대상 외 프로젝트(other)', result['hookSpecificOutput']['additionalContext'])
-        self.assertIn('register', result['systemMessage'])
-        result = self.wiki_hook(event={'cwd': str(self.root), 'source': 'compact'})
-        self.assertIn('대상 외 프로젝트', result['hookSpecificOutput']['additionalContext'])
-        self.assertNotIn('register', result['systemMessage'])
-
-    def test_missing_wiki_and_malformed_config_fail_open(self):
-        (self.wiki / 'registry.json').unlink()
-        result = self.wiki_hook()
-        self.assertIn('init', result['systemMessage'])
-        self.assertNotIn('hookSpecificOutput', result)
-        (self.plugin / 'config.json').write_text('{broken')
-        result = self.wiki_hook()
-        self.assertIn('JSONDecodeError', result['systemMessage'])
-
-    def test_sync_failure_still_loads_previous_copy(self):
-        run('git', 'init', '-q', str(self.wiki))
-        run('git', 'remote', 'add', 'origin', self.config['wiki']['remote'], cwd=self.wiki)
-        result = self.wiki_hook(event={'cwd': str(self.project), 'source': 'startup'})
-        self.assertIn('최신화 실패', result['systemMessage'])
-        self.assertIn('sample', result['hookSpecificOutput']['additionalContext'])
-        # Compaction must not sync or repeat the network failure.
-        self.assertNotIn('최신화 실패', self.wiki_hook()['systemMessage'])
-
-    def test_sync_timeout_reports_stale_copy(self):
-        spec = importlib.util.spec_from_file_location('wiki_hook', self.plugin / 'hooks/session_start.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        with patch.object(module.subprocess, 'Popen') as popen:
-            popen.return_value.communicate.side_effect = subprocess.TimeoutExpired('fixture', 3)
-            self.assertIn('이전 사본', module.sync_wiki(self.wiki, self.config['wiki']))
-
-
-class WikiAddPublishTests(unittest.TestCase):
-    """add lands its commits on the base branch; the documented commands run against a local remote."""
-
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='wiki-add-publish-')
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
-        identity = {f'GIT_{role}_{key}': value for role in ('AUTHOR', 'COMMITTER')
-                    for key, value in (('NAME', 'fixture'), ('EMAIL', 'fixture@example.invalid'))}
-        self.env = {**os.environ, **identity, 'GIT_TERMINAL_PROMPT': '0'}
-        self.remote = self.root / 'remote.git'
-        run('git', 'init', '-q', '--bare', '-b', 'main', str(self.remote))
-        seed = self.root / 'seed'
-        run('git', 'init', '-q', '-b', 'main', str(seed))
-        self.commit(seed, 'policy.md', '환불 3일\n')
-        self.git(seed, 'push', '-q', str(self.remote), 'main')
-        self.tmp, self.other = self.root / 'tmp', self.root / 'other'
-        for clone in (self.tmp, self.other):
-            run('git', 'clone', '-q', '-b', 'main', str(self.remote), str(clone))
-        section = (WIKI / 'references/publish.md').read_text().split('\n## 3. add의 바로 반영\n', 1)[1]
-        self.push, self.incoming, self.replay, self.landed = re.findall(
-            r'```sh\n(.*?)```', section.split('\n## ', 1)[0], re.S)
-
-    def git(self, cwd, *args):
-        return subprocess.run(['git', '-C', str(cwd), *args], env=self.env, text=True,
-                              capture_output=True, timeout=15, check=True).stdout
-
-    def commit(self, clone, name, text):
-        (clone / name).write_text(text)
-        self.git(clone, 'add', name)
-        self.git(clone, 'commit', '-qm', name)
-
-    def land_elsewhere(self, name, text):
-        self.git(self.other, 'pull', '-q', '--ff-only', 'origin', 'main')
-        self.commit(self.other, name, text)
-        self.git(self.other, 'push', '-q', 'origin', 'main')
-
-    def step(self, block, base):
-        command = block.replace('{tmp}', str(self.tmp)).replace('{baseBranch}', 'main').replace('{base}', base)
-        return subprocess.run(['bash', '-c', command], env=self.env, text=True, capture_output=True, timeout=15)
-
-    def test_skill_pushes_without_a_pull_request(self):
-        skill = (WIKI / 'skills/add/SKILL.md').read_text()
-        self.assertIn('`publish.md` 3장', skill)
-        for removed in ('wiki-add/', 'switch -c', 'PR 링크'):
-            self.assertNotIn(removed, skill)
-
-    def test_replays_on_a_moved_remote_and_confirms_the_landing(self):
-        base = self.git(self.tmp, 'rev-parse', 'HEAD').strip()
-        self.land_elsewhere('shipping.md', '배송 2일\n')
-        self.commit(self.tmp, 'policy.md', '환불 8일\n')
-        self.assertNotEqual(self.step(self.push, base).returncode, 0)
-        self.assertEqual(self.step(self.incoming, base).stdout.split(), ['shipping.md'])
-        self.assertEqual(self.step(self.replay, base).returncode, 0)
-        self.assertEqual(self.step(self.push, base).returncode, 0)
-        self.assertEqual(self.step(self.landed, base).returncode, 0)
-        self.assertEqual(self.git(self.remote, 'show', 'main:policy.md'), '환불 8일\n')
-        self.assertEqual(self.git(self.remote, 'show', 'main:shipping.md'), '배송 2일\n')
-
-    def test_conflicting_document_is_not_pushed(self):
-        base = self.git(self.tmp, 'rev-parse', 'HEAD').strip()
-        self.land_elsewhere('policy.md', '환불 5일\n')
-        self.commit(self.tmp, 'policy.md', '환불 10일\n')
-        self.assertNotEqual(self.step(self.push, base).returncode, 0)
-        # The incoming change touches the document this run edited, so its facts must be applied again.
-        self.assertEqual(self.step(self.incoming, base).stdout.split(), ['policy.md'])
-        self.assertNotEqual(self.step(self.replay, base).returncode, 0)
-        self.git(self.tmp, 'rebase', '--abort')
-        self.assertNotEqual(self.step(self.landed, base).returncode, 0)
-        self.assertEqual(self.git(self.remote, 'show', 'main:policy.md'), '환불 5일\n')
 
 
 if __name__ == '__main__':

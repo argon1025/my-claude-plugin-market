@@ -1,53 +1,11 @@
 ---
 name: init
-description: Create the wiki skeleton if the configured remote is empty, then force-sync the read-only local wiki copy.
+description: 지정한 문서·폴더·이슈·과거 PR로 위키의 최초 도메인 문서와 레포 간 의존 관계를 구성한다.
 disable-model-invocation: true
 ---
 
-먼저 [실행 환경 연결](../../references/runtime.md)을 읽고 패키지 경로·질문·위임 도구를 확정합니다.
+[위키 작업 준비](../../references/workspace.md)대로 새 위키 작업 폴더를 만든다. 빈 위키 저장소는 임시 clone에서 `python3 scripts/skeleton.py <위키 작업 폴더>`로 기본 구조를 만든다. 이미 구성한 위키에서는 등록·처리 이력을 유지한다.
 
-`{PLUGIN_ROOT}/config.json`의 `wiki` 값(`baseRoot`·`remote`·`baseBranch`)을 사용합니다. git 명령은 모두 `GIT_TERMINAL_PROMPT=0`을 붙여 실행합니다.
+사용자가 지정한 범위와 거기서 인용한 원문을 읽는다. 자료 범위가 주어지지 않으면 최초 구성에 사용할 자료를 묻는다. [작성 원칙](../../references/writing.md)에 따라 도메인별 문서와 인덱스를 구성한다.
 
-## 1. 빈 원격 확인
-
-원격에 `baseBranch`가 있는지 확인합니다.
-
-```
-git ls-remote --heads {remote} {baseBranch}
-```
-
-출력이 비면 2절, 있으면 3절로 갑니다.
-
-## 2. 골격 생성
-
-`mktemp -d`가 출력한 경로를 `{tmp}`로 쓰고, 임시 clone에서 골격을 커밋해 push합니다.
-
-```
-git clone {remote} {tmp}
-bash {PLUGIN_ROOT}/scripts/write_skeleton.sh {tmp}
-git -C {tmp} add -A
-git -C {tmp} commit -m "chore(init): 위키 골격"
-git -C {tmp} branch -M {baseBranch}
-git -C {tmp} push -u origin {baseBranch}
-rm -rf {tmp}
-```
-
-`write_skeleton.sh`가 종료 코드 1이면 기존 파일이 있다는 의미이므로 중단 후 보고합니다.
-
-## 3. 위키 동기화
-
-`baseRoot`를 clone하거나 원격 `baseBranch`로 강제 정리합니다.
-
-```
-python3 {PLUGIN_ROOT}/scripts/sync_wiki.py {baseRoot} {remote} {baseBranch}
-```
-
-`fail`이면 원인을 보고하고 중단합니다.
-
-## 4. 실패 처리
-
-인증·네트워크 오류면 사용자가 `! git ls-remote {remote}`로 인증을 마친 뒤 다시 실행하도록 안내합니다. 그 밖의 실패는 해소하지 않고 원인만 보고합니다.
-
-## 5. 보고
-
-위키 경로, 수행 결과, `git -C {baseRoot} log -1 --oneline`을 보고합니다.
+등록 레포 간 의존 관계를 기준 커밋에서 확인해 기록한다. 문서를 원문·코드와 대조하고 독립 검토와 파일 구조 검사를 마치면 위키 기준 브랜치에 직접 push한다. 사용한 자료·보류·push한 위키 커밋을 알린다.
