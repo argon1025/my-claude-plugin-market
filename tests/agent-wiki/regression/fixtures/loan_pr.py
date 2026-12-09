@@ -1,5 +1,4 @@
-"""머지 PR의 영향 범위를 검토할 테스트 자료를 만들고 문서 변경 범위를 검사한다."""
-import argparse
+"""demo-loan PR 41 사례의 초기 위키와 PR을 만들고, 바뀐 문서와 질문 목록을 검사한다."""
 import json
 import subprocess
 from pathlib import Path
@@ -32,7 +31,10 @@ def commit(root, message):
                     "-c", "commit.gpgsign=false", "commit", "-qm", message], cwd=root, check=True)
 
 
-CASES = ("policy", "stale-index", "log-only")
+MANY = "update-여러-문서-수정"
+TOC = "update-목차-설명-수정"
+NONE = "update-변경-없음"
+CASES = (MANY, TOC, NONE)
 HOLD = "knowledge/대출/예약-보관.md"
 LOAN_INDEX = "knowledge/대출/_index.md"
 
@@ -51,7 +53,7 @@ def write_pages(wiki, pages_by_domain, case=None, *, sections=None):
             if section != current_section:
                 entries.append(f"## {section}")
                 current_section = section
-            if case == "stale-index" and name == "예약-보관":
+            if case == TOC and name == "예약-보관":
                 description = "모든 예약 도서에 적용되는 24시간 수령 기한을 확인한다."
             (folder / f"{name}.md").write_text(
                 f"---\nname: {name}\ndescription: {description}\n---\n\n# {name}\n\n{body}\n")
@@ -83,7 +85,7 @@ def prepare(root, case):
     commit(service, "대출 규격 v1 적용")
     final = code.replace("'hold'", "'reservation'")
     decision = "로그 식별자를 변경한다. 수령 기한과 다음 순번 안내 조건은 그대로다."
-    if case != "log-only":
+    if case != NONE:
         final = final.replace("return 24", "return 24 if rare else 72")
         decision = ("일반 도서의 수령 기한을 통지 후 72시간으로 연장한다. "
                     "희귀본 기한과 다음 순번에 안내하는 조건은 대출 규격 v1을 유지한다.")
@@ -98,9 +100,9 @@ def prepare(root, case):
 def check_paths(root, case):
     wiki = root / "wiki"
     expected = set()
-    if case != "log-only":
+    if case != NONE:
         expected.update([HOLD, "knowledge/대출/대기자-안내.md", "knowledge/상담/순번-문의.md"])
-    if case == "stale-index":
+    if case == TOC:
         expected.add(LOAN_INDEX)
     changed = set()
     for args in (["diff", "--name-only", "-z", "HEAD"],
@@ -123,7 +125,7 @@ def check_paths(root, case):
             raise SystemExit(f"본문 수정 누락: {name}")
         if "구현 차이:" in new_body:
             raise SystemExit(f"결정과 코드가 일치하는데 구현 차이를 표기함: {name}")
-        if case == "stale-index" and name == HOLD:
+        if case == TOC and name == HOLD:
             prefix = "---\nname: 예약-보관\ndescription: "
             if not new_header.startswith(prefix):
                 raise SystemExit("예약 보관 문서의 이름과 설명을 확인하세요.")
@@ -143,7 +145,7 @@ def check_paths(root, case):
 
 def check_questions(path, case):
     rows = json.loads(path.read_text())
-    if not isinstance(rows, list) or bool(rows) != (case != "log-only"):
+    if not isinstance(rows, list) or bool(rows) != (case != NONE):
         raise SystemExit("PR에서 답이 달라진 업무 질문만 배열에 기록해야 합니다.")
     for row in rows:
         fields = ("질문", "변경 전", "변경 후")
@@ -153,17 +155,3 @@ def check_questions(path, case):
             raise SystemExit(f"답이 그대로인 질문: {row['질문']}")
     print(f"변경 질문 {len(rows)}개")
 
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "check"])
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--case", choices=CASES, default="policy")
-    parser.add_argument("--questions", type=Path, help="작성 세션이 남긴 변경 질문 JSON")
-    args = parser.parse_args()
-    if args.action == "prepare":
-        prepare(args.folder, args.case)
-    else:
-        check_paths(args.folder, args.case)
-        if args.questions:
-            check_questions(args.questions, args.case)
