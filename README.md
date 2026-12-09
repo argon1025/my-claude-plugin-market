@@ -4,11 +4,11 @@ argon1025의 개인 Claude Code·Codex 플러그인 마켓플레이스입니다.
 
 ## Claude Code 설치
 
-저장소 루트에서 마켓을 등록하고 이슈 루프와 위키 플러그인 두 개를 설치합니다.
+저장소 루트에서 마켓을 등록하고 이슈 작업 스킬과 위키 플러그인 두 개를 설치합니다.
 
 ```
 /plugin marketplace add .
-/plugin install auto-flow@my-claude-plugin-market
+/plugin install pancake@my-claude-plugin-market
 /plugin install agent-wiki@my-claude-plugin-market
 ```
 
@@ -19,25 +19,8 @@ argon1025의 개인 Claude Code·Codex 플러그인 마켓플레이스입니다.
 | 플러그인 | 설명 | 요구 사항 |
 | --- | --- | --- |
 | [better-communication](./better-communication/README.md) | 간결하고 이해하기 쉬운 한국어 응답 규칙과 작업 중 질문 규칙을 세션에 자동 주입 | `python3` |
-| [pr-workflow](./pr-workflow/README.md) | PR 생성·AI 코드리뷰·리뷰 반영 스킬 3종(create·review·fix), 스킬 호출 시에만 동작 | `gh`·`glab`·PR 호스트 MCP 중 1종 |
-| [plan-workflow](./plan-workflow/README.md) | 이슈 여러 개를 분류해 한 결정씩 합의하고 이슈별 계획 승인 뒤 실행까지 잇는 planning·execute 스킬, 기록은 `.ai-docs/workspace/{이슈 키}/` | `python3`, `git` |
-| [auto-flow](./auto-flow/README.md) | 이슈 하나를 검토중·검토완료·개발완료 순서로 진행하는 스킬 2종(plan-issue·resolve-issue). 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하며 스킬 호출 시에만 동작 | 이슈·PR 플랫폼 도구(MCP, `gh`, `glab` 등), `git` |
 | [agent-wiki](./agent-wiki/README.md) | 에이전트 위키 | `git`, `python3` |
 | [pancake](./pancake/README.md) | 이슈 사전검토(`pre-review`), 레포별 구현 계획(`recipe`), 구현과 검증(`cook`), PR 생성(`pr-create`), 리뷰(`pr-review`), 리뷰 반영(`pr-fix`). 각 스킬을 독립적으로 호출 | 이슈·PR 호스트 도구, `git` |
-
-
-auto-flow는 plan-workflow와 pr-workflow를 설치하지 않은 상태에서 씁니다. plan-workflow의 세션 훅은 계획을 저장소의 `plan.md`에 기록하라고 주입하고, 두 플러그인의 스킬은 같은 요청 문장에 auto-flow의 스킬과 함께 반응합니다. 두 플러그인은 기존 사용자를 위해 그대로 둡니다.
-
-## 이슈 루프
-
-auto-flow는 이슈 하나를 검토중, 검토완료, 개발완료 순서로 진행합니다. 요구사항과 외부 계약을 이슈 본문에 확정하고, 그 요구사항대로 동작하는 변경을 가능한 범위에서 검증해 PR을 생성하는 데까지 담당합니다. 계획과 진행은 이슈 본문에, 구현 결과와 검증은 PR에 기록하므로 다음 작업자는 사용자든 에이전트든 이슈와 PR만 읽고 이어서 작업합니다. 본문 첫 줄의 상태가 어느 스킬이 본문을 수정할지를 결정하고, 스킬은 자기 담당 상태가 아닌 이슈를 수정하지 않습니다. 사용자를 기다리는 시점은 질문의 답변, 선행조건으로 지정된 사용자 작업, PR 머지뿐입니다.
-
-| 스킬 | 언제 호출하는가 | 한 번의 호출 결과 |
-| --- | --- | --- |
-| [plan-issue](./auto-flow/skills/plan-issue/SKILL.md) | 검토중인 이슈의 계획을 세우거나 미결 사항의 답변을 반영할 때 | 요청을 출처가 적힌 완료 조건으로 작성하고, 외부 계약과 작업·선행조건을 결정합니다. 사용자가 결정해야 하는 것은 대화에서 질문하거나 미결 사항에 적고, 남은 것이 없으면 바뀐 정책을 위키에 반영하고 검토완료로 바꿉니다. 내부 설계와 검증 방법은 결정하지 않습니다. |
-| [resolve-issue](./auto-flow/skills/resolve-issue/SKILL.md) | 검토완료인 이슈를 구현할 때 | 선행조건이 충족된 작업을 구현하고, 가능한 범위까지 검증해 승인 없이 PR을 생성합니다. 확인하지 못한 것은 PR과 실행 보고에 미확인으로 남깁니다. 완료 조건이나 외부 계약을 바꿔야 하면 사유를 적어 검토중으로 되돌리고, 필요한 PR을 모두 생성하면 개발완료로 바꿉니다. |
-
-직접 쓸 때는 `plan-issue`로 계획을 세우고 `resolve-issue`로 개발합니다. 봇에게 맡길 때는 계획 봇에 `plan-issue`, 개발 봇에 `resolve-issue`를 줍니다. PR의 리뷰와 머지는 사용자가 담당합니다. 담당 스킬은 본문의 상태 줄이 결정합니다. 이슈·PR·대화 도구와 관계자 조회 위치처럼 환경마다 다른 것은 [환경 문서](./auto-flow/references/environment.md) 한 장에 있으며, 이 배포판의 값은 GitHub 기준입니다. 어떤 이슈를 고를지와 실행 주기는 봇의 지침에 둡니다. 호출 예와 봇 구성은 [auto-flow 안내](./auto-flow/README.md)에, 이슈 본문의 형식은 [이슈 템플릿](./auto-flow/references/issue-template.md)에, PR의 형식은 [PR 양식](./auto-flow/references/pr-template.md)에 있습니다.
 
 ## agent-wiki · 도메인 업무 위키
 
@@ -49,19 +32,16 @@ auto-flow는 이슈 하나를 검토중, 검토완료, 개발완료 순서로 �
 
 ~~~bash
 codex plugin marketplace add .
-codex plugin add auto-flow@my-claude-plugin-market
+codex plugin add pancake@my-claude-plugin-market
 codex plugin add agent-wiki@my-claude-plugin-market
 ~~~
 
-새 세션에서 `$` 선택기로 auto-flow의 스킬을 고르고 이슈 키를 함께 적습니다. 예를 들어 `plan-issue`를 고른 뒤 `ABC-123 계획 세워줘`라고 적습니다.
+새 세션에서 `$` 선택기로 pancake의 스킬을 고르고 이슈 키를 함께 적습니다. 예를 들어 `recipe`를 고른 뒤 `ABC-123 계획 세워줘`라고 적습니다.
 
 다른 플러그인도 함께 쓰려면 같은 마켓에서 원하는 패키지를 추가합니다.
 
 ~~~bash
 codex plugin add better-communication@my-claude-plugin-market
-codex plugin add pr-workflow@my-claude-plugin-market
-codex plugin add plan-workflow@my-claude-plugin-market
-codex plugin add pancake@my-claude-plugin-market
 ~~~
 
 변경이 원격에 게시된 뒤에는 첫 명령 대신 다음 Git 소스를 등록할 수 있습니다.
@@ -80,11 +60,9 @@ agent-wiki의 init·register·update는 명시 호출 전용입니다. add는 �
 
 - Claude는 .claude-plugin/plugin.json, Codex는 .codex-plugin/plugin.json을 사용하며 skills·references·scripts는 공유합니다.
 - Codex CLI 0.166.0에서 루트 portable plugin.json이 있으면 훅이 누락되는 현상을 재현해, 이 배포에는 루트 manifest를 두지 않습니다. CLI 버전이 바뀌어도 실제 hooks/list 또는 /hooks로 등록을 확인한 뒤 형식을 변경합니다.
-- 계획 플러그인의 훅은 두 클라이언트 모두 SessionStart만 사용합니다. 계획 승인과 스냅샷은 공통 planning 스킬이 담당하며, 도구 호출이나 계획 모드 전환을 사용자 승인으로 판정하지 않습니다.
 - hooks·git·bash·python3가 있는 로컬 실행 환경이 대상입니다. Cloud·웹과 Windows 셸 호환성은 검증 범위 밖입니다.
 - 자동 검사: python3 -m unittest discover -s tests -p 'test_*.py'
 - 실제 Codex 로더 검사(모델 호출 없음): python3 tests/check_codex.py
-- `agent-wiki`와 `auto-flow`만 설치한 로더는 `python3 tests/check_codex.py --auto-flow-only`로 확인합니다. 이슈 루프의 절차는 과거에 해결된 실제 이슈 넷으로 가상 실행해 점검했으며, 결과는 [계획 기록](.devcenter/workspace/progress/issue-loop-rearchitecture/plan.md)의 `확인한 사실`에 있습니다.
 - 실제 클라이언트 검증과 한계는 [검증 기록](.ai-docs/workspace/codex-plugin-support/validation.md)에 있습니다. 설치 성공을 전체 업무·원격 게시 성공으로 간주하지 않습니다.
 
 ## 라이선스

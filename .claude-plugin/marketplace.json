@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code·Codex 공용 플러그인 마켓플레이스",
-    "version": "4.39.0"
+    "version": "5.0.0"
   },
   "plugins": [
     {
@@ -21,28 +21,6 @@
       ]
     },
     {
-      "name": "pr-workflow",
-      "source": "./pr-workflow",
-      "description": "PR 워크플로 — PR 생성·AI 코드리뷰·리뷰 반영 스킬 3종(create·review·fix), gh·glab·PR 호스트 MCP 중 세션에 있는 도구 사용",
-      "category": "workflow",
-      "tags": [
-        "pull-request",
-        "code-review",
-        "git"
-      ]
-    },
-    {
-      "name": "plan-workflow",
-      "source": "./plan-workflow",
-      "description": "계획 워크플로 — 이슈 여러 개를 분류해 한 결정씩 합의하고 이슈별 계획 승인 뒤 실행까지 잇는 planning·execute 스킬과 작업 기록 규약",
-      "category": "workflow",
-      "tags": [
-        "planning",
-        "workflow",
-        "git"
-      ]
-    },
-    {
       "name": "agent-wiki",
       "source": "./agent-wiki",
       "description": "도메인별 업무 규칙과 출처를 조회하고 자료와 머지된 PR로 위키를 갱신",
@@ -51,17 +29,6 @@
         "wiki",
         "knowledge",
         "git"
-      ]
-    },
-    {
-      "name": "auto-flow",
-      "source": "./auto-flow",
-      "description": "이슈 루프 — 본문 첫 줄의 상태(검토중·검토완료·개발완료)로 차례를 정해 계획은 이슈 본문에, 구현 결과와 검증은 PR에 기록하는 스킬 2종(plan-issue·resolve-issue)",
-      "category": "workflow",
-      "tags": [
-        "planning",
-        "issue",
-        "workflow"
       ]
     },
     {
