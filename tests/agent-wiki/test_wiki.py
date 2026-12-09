@@ -246,6 +246,15 @@ class WikiTests(unittest.TestCase):
         self.assertEqual(outside['systemMessage'].splitlines(), [
             header, '전체 도메인 목록이 로드되었습니다. (도메인 1개 · 동기화 기록 없음)'])
         self.assertEqual(context, outside['hookSpecificOutput']['additionalContext'])
+        self.git(service, 'remote', 'add', 'upstream', str(service))
+        fork = hook(service)
+        self.assertEqual(fork['hookSpecificOutput']['additionalContext'], registered)
+        self.assertIn('cms/shop 프로젝트 위키', fork['systemMessage'])
+        self.git(service, 'remote', 'remove', 'origin')
+        self.assertIn('cms/shop 프로젝트 위키', hook(service)['systemMessage'])
+        display = self.register('display', 'display')
+        self.git(service, 'remote', 'add', 'origin', str(display))
+        self.assertIn('display/display 프로젝트 위키', hook(service)['systemMessage'])
         result = hook(service, 'startup')
         self.assertIn('최신 위키를 가져오지 못해 이전 사본을 사용합니다.', result['systemMessage'])
         self.assertIn('hookSpecificOutput', result)
@@ -271,6 +280,12 @@ class WikiTests(unittest.TestCase):
         self.assertEqual(marker.stat().st_mtime, 1000)
         self.run_script('hooks/sync_wiki.py', copy, self.wiki, 'main')
         self.assertGreater(marker.stat().st_mtime, 1000)
+        moved = self.root / 'moved'
+        self.git(self.root, 'init', '-b', 'main', str(moved))
+        self.git(moved, 'commit', '-q', '--allow-empty', '-m', 'moved')
+        self.run_script('hooks/sync_wiki.py', copy, moved, 'main')
+        self.assertEqual(self.git(copy, 'remote', 'get-url', 'origin'), str(moved))
+        self.assertEqual(self.git(copy, 'log', '-1', '--format=%s'), 'moved')
 
     def test_publication_and_concurrent_base(self):
         self.setup_wiki()
