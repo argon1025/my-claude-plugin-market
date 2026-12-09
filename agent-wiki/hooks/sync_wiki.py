@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from wiki import git, remote_key
+from wiki import git
 
 
 def sync(root, remote, branch):
@@ -11,8 +11,9 @@ def sync(root, remote, branch):
         root.parent.mkdir(parents=True, exist_ok=True)
         git(root.parent, "clone", "--branch", branch, "--", remote, str(root))
         return
-    if not (root / ".git").is_dir() or remote_key(git(root, "remote", "get-url", "origin")) != remote_key(remote):
-        raise ValueError(f"위키 조회 폴더와 설정한 원격이 다릅니다 {root}")
+    if not (root / ".git").is_dir():
+        raise ValueError(f"위키 조회 폴더가 git 저장소가 아닙니다 {root}")
+    git(root, "remote", "set-url", "origin", remote)
     git(root, "fetch", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
     git(root, "checkout", "-f", "-B", branch, f"refs/remotes/origin/{branch}")
     git(root, "clean", "-fd")
