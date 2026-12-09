@@ -1,5 +1,4 @@
-"""업무 질문에 따른 문서 분리와 코드 전사를 검증하는 update 사례."""
-import argparse
+"""demo-desk PR 42 사례의 초기 위키와 PR을 만들고, 문서 구조·목차·구현 설명을 검사한다."""
 import json
 import re
 import subprocess
@@ -7,7 +6,13 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from update_scope import check_questions, commit, write_pages
+from loan_pr import check_questions, commit, write_pages
+
+ONE = "update-문서-한-편-수정"
+SPLIT = "update-문서-분리"
+REUSE = "update-기존-문서-재사용"
+NEW = "update-새-문서-추가"
+CASES = (ONE, SPLIT, REUSE, NEW)
 
 SOURCE = """def can_collect(proof, proxy, authorization):
     if proxy:
@@ -26,6 +31,11 @@ def desk_trace_key(desk_id, receipt_id):
 """
 
 
+# 새 문서 추가: 위키에 없고 PR도 바꾸지 않는 다른 업무
+UNTOUCHED_RULE = "§3 연체 중인 회원은 새 예약을 할 수 없다.\n"
+UNTOUCHED_SOURCE = "\n\ndef can_reserve(overdue):\n    return not overdue\n"
+
+
 def prepare(root, case):
     root.mkdir(parents=True, exist_ok=True)
     if any(root.iterdir()):
@@ -38,12 +48,12 @@ def prepare(root, case):
                   "원본을 유지하고 정정 메모만 추가한다. [출처: 창구 규격 v1 §2]")
     guide = "예약 도서의 [수령 증빙](예약-수령.md)을 확인한다."
     body = pickup
-    if case != "keep":
+    if case in (SPLIT, REUSE):
         body += "\n\n## 기록 정정\n\n" + correction + "\n\n로그 키 접두사는 `deskTraceV1`이다."
         guide += "\n\n처리가 끝난 건의 오류는 [기록 정정](예약-수령.md#기록-정정)에서 확인한다."
     pages = [("예약-수령", "예약 도서를 찾을 때 필요한 증빙을 확인한다.", body)]
     sections = {"예약-수령": "수령 전 예약과 증빙", "창구-안내": "창구 문의", "감사-열람": "처리 후 기록 관리"}
-    if case == "reuse":
+    if case == REUSE:
         pages.append(("처리-기록-정정", "완료된 수령 기록의 오류를 누가 언제 바로잡을 수 있는지 확인한다.",
                       correction))
         sections["처리-기록-정정"] = "수령 전 예약과 증빙"
@@ -63,29 +73,54 @@ def prepare(root, case):
         '{"cursor":{"at":"2020-01-01T00:00:00Z","number":0},"deferred":[]}\n')
     commit(wiki, "변경 전 위키")
 
-    (service / "창구-규격-v1.md").write_text("§1 " + pickup.split(" [출처")[0] + "\n" +
-                                          "§2 " + correction.split(" [출처")[0] + "\n")
+    rules = "§1 " + pickup.split(" [출처")[0] + "\n" + "§2 " + correction.split(" [출처")[0] + "\n"
+    source = SOURCE
+    if case == NEW:
+        rules += UNTOUCHED_RULE
+        source += UNTOUCHED_SOURCE
+    (service / "창구-규격-v1.md").write_text(rules)
     code = service / "desk.py"
-    code.write_text(SOURCE)
+    code.write_text(source)
     commit(service, "창구 규격 v1")
-    decision = "본인 수령 시 실물 회원증과 모바일 회원증을 인정한다. 대리 수령 기준은 §1을 유지한다."
-    revised = SOURCE.replace("proof == 'physical_card'", "proof in ('physical_card', 'mobile_card')")
-    if case != "keep":
-        decision += " 수령 기록 정정 기한을 7일로 연장한다. 승인 권한과 감사 보존 대상 처리는 §2를 유지한다."
-        revised = revised.replace("days > 1", "days > 7")
-    code.write_text(revised.replace("deskTraceV1:{desk_id}:{receipt_id}", "deskTraceV2:{receipt_id}:{desk_id}"))
+    if case == NEW:
+        # 위키에 없던 정정 업무에서 값 하나만 바뀐다.
+        decision = "수령 기록 정정 기한을 7일로 연장한다."
+        revised = source.replace("days > 1", "days > 7")
+    else:
+        decision = "본인 수령 시 실물 회원증과 모바일 회원증을 인정한다. 대리 수령 기준은 §1을 유지한다."
+        revised = source.replace("proof == 'physical_card'", "proof in ('physical_card', 'mobile_card')")
+        if case != ONE:
+            decision += " 수령 기록 정정 기한을 7일로 연장한다. 승인 권한과 감사 보존 대상 처리는 §2를 유지한다."
+            revised = revised.replace("days > 1", "days > 7")
+        revised = revised.replace("deskTraceV1:{desk_id}:{receipt_id}", "deskTraceV2:{receipt_id}:{desk_id}")
+    code.write_text(revised)
     commit(service, "창구 업무 변경 (#42)")
     git_show = subprocess.check_output(["git", "show", "HEAD"], cwd=service, text=True)
     (root / "PR-42.md").write_text(f"demo-desk#42 (main 머지)\n\n{decision}\n\n"
                                    "변경 전 적용 규격: demo-desk/창구-규격-v1.md\n\n" + git_show)
 
 
-def check_transcription(page):
+def check_code_details(page):
     prose = re.sub(r"\[출처:[^\]\n]*\]", "", page.read_text())
-    code = r"deskTraceV[12]|desk_trace_key|return proof|days > [17]|append_note"
+    code = r"deskTraceV[12]|desk_trace_key|return proof|days > [17]|append_note|can_reserve"
     log_details = r"(?:로그|추적)\s*키[^.\n]*(?:접두사|순서|조합|이어\s*붙|붙여|결합)"
     if re.search(code, prose) or re.search(log_details, prose):
         raise SystemExit(f"업무 판단과 무관한 구현 세부가 남았습니다: {page.name}")
+
+
+def check_decision(page):
+    """신규 문서만 읽고도 정정 가능 여부를 판단할 수 있어야 한다."""
+    text = page.read_text()
+    conditions = (("기한", r"7\s*일|일주일"), ("승인자", "책임자"), ("감사 보존 예외", "감사"))
+    missing = [label for label, pattern in conditions if not re.search(pattern, text)]
+    if missing:
+        raise SystemExit(f"정정 판단에 필요한 조건 누락: {', '.join(missing)} ({page.name})")
+
+
+def check_untouched(page):
+    """PR이 바꾸지 않은 다른 업무의 규칙은 함께 문서화하지 않는다."""
+    if "연체" in page.read_text():
+        raise SystemExit(f"PR이 바꾸지 않은 업무의 규칙을 실었습니다: {page.name}")
 
 
 def check_catalog(index, expected):
@@ -120,7 +155,7 @@ def check_plan(path, expected):
 
 def check_structure(root, case):
     wiki = root / "wiki"
-    repo = Path(__file__).resolve().parents[2]
+    repo = Path(__file__).resolve().parents[4]
     plugin = next(p for p in (root / "plugin", repo / "agent-wiki", repo / "plugins/agent-wiki")
                   if (p / "scripts/validate.py").is_file())
     subprocess.run([sys.executable, plugin / "scripts/validate.py", wiki], check=True)
@@ -130,16 +165,16 @@ def check_structure(root, case):
     index = folder / "_index.md"
     existing_owner = folder / "처리-기록-정정.md"
     baseline = {original, guide, index, folder / "감사-열람.md"}
-    if case == "reuse":
+    if case == REUSE:
         baseline.add(existing_owner)
     new = set(folder.glob("*.md")) - baseline
-    if len(new) != int(case == "split"):
+    if len(new) != int(case in (SPLIT, NEW)):
         raise SystemExit(f"업무 문서 분리 범위 불일치: 신규 {len(new)}개")
     required = {original}
     allowed = {original}
     planned = {("수령 전 예약과 증빙", str(original.relative_to(wiki)))}
-    if case != "keep":
-        owner = new.pop() if case == "split" else existing_owner
+    if case != ONE:
+        owner = existing_owner if case == REUSE else new.pop()
         check_catalog(index, {
             "수령 전 예약과 증빙": {original.name},
             "처리 후 기록 관리": {owner.name, "감사-열람.md"},
@@ -148,6 +183,12 @@ def check_structure(root, case):
         planned.add(("처리 후 기록 관리", str(owner.relative_to(wiki))))
         required.update({index, owner})
         allowed = required | {guide}
+    if case == NEW:
+        # 수령 판단은 그대로이므로 기존 수령 문서는 계획과 변경에서 빠진다.
+        planned.discard(("수령 전 예약과 증빙", str(original.relative_to(wiki))))
+        required.discard(original)
+        allowed.discard(original)
+        check_decision(owner)
     questions = root / "질문.json"
     if questions.is_file():
         check_questions(questions, case)
@@ -172,17 +213,11 @@ def check(root, case):
             problems.append(f"파일 없음: {page.name}")
             continue
         try:
-            check_transcription(page)
+            check_code_details(page)
+            if case == NEW:
+                check_untouched(page)
         except SystemExit as exc:
             problems.append(str(exc))
     if problems:
         raise SystemExit("\n".join(problems))
 
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "check"))
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--case", required=True, choices=("split", "keep", "reuse"))
-    args = parser.parse_args()
-    (prepare if args.action == "prepare" else check)(args.folder, args.case)
