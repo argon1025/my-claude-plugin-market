@@ -1,0 +1,18 @@
+{
+  "name": "align",
+  "description": "새 요구와 변경 사항을 정리하고 문제별 해결 방법과 작업 범위를 사용자와 합의",
+  "version": "1.0.0",
+  "author": {
+    "name": "argon1025",
+    "email": "argon1025@gmail.com"
+  },
+  "keywords": [
+    "requirements",
+    "scope",
+    "communication",
+    "요구사항",
+    "합의"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
+}

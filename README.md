@@ -4,7 +4,7 @@
 
 | 플러그인 | 기능 | 필요한 도구 |
 | --- | --- | --- |
-| [better-communication](better-communication/README.md) | 한국어 답변과 문서를 결론부터 간결하게 작성 | Bash, Python 3 |
+| [align](align/skills/requirements/SKILL.md) | 새 요청과 변경 사항을 정리하고 해결 방법과 범위를 합의 · [회귀 테스트](align/skills/requirements/regression.md) | Python 3 |
 | [agent-wiki](agent-wiki/README.md) | 업무 규칙과 출처 조회, 문서와 PR로 위키 갱신 | Git, Python 3 |
 | [pancake](pancake/README.md) | 이슈 검토, 구현·테스트, PR 작성과 코드 리뷰 | Git, GitHub CLI |
 
@@ -14,12 +14,12 @@
 
 ```sh
 codex plugin marketplace add argon1025/my-claude-plugin-market
-codex plugin add better-communication@my-claude-plugin-market
+codex plugin add align@my-claude-plugin-market
 codex plugin add agent-wiki@my-claude-plugin-market
 codex plugin add pancake@my-claude-plugin-market
 ```
 
-새 세션에서 `better-communication`과 `agent-wiki`의 훅을 검토하고 허용하세요.
+`align`이나 `agent-wiki`를 설치했다면 새 세션에서 훅을 검토하고 허용하세요.
 CLI에서는 `/hooks`, 데스크톱 앱에서는 설정의 `Hooks` 메뉴를 사용합니다.
 
 ## Claude Code 설치
@@ -28,7 +28,7 @@ CLI에서는 `/hooks`, 데스크톱 앱에서는 설정의 `Hooks` 메뉴를 사
 
 ```text
 /plugin marketplace add argon1025/my-claude-plugin-market
-/plugin install better-communication@my-claude-plugin-market
+/plugin install align@my-claude-plugin-market
 /plugin install agent-wiki@my-claude-plugin-market
 /plugin install pancake@my-claude-plugin-market
 ```

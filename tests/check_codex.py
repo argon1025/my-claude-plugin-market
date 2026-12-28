@@ -83,21 +83,22 @@ def main():
                     for path in (ROOT / item['source']['path']).glob('skills/*/SKILL.md')}
         assert {s['name'] for s in loaded} == expected, loaded
         configured = [h for row in hooks['data'] for h in row['hooks'] if h.get('pluginId') in ids]
-        assert len(configured) == 3, configured
-        assert sorted(h['eventName'] for h in configured) == ['sessionStart'] * 2 + ['userPromptSubmit']
+        wiki_id = 'agent-wiki@' + catalog['name']
+        align_id = 'align@' + catalog['name']
+        expected_hooks = [(wiki_id, 'sessionStart'), (align_id, 'sessionStart')]
+        assert sorted((h['pluginId'], h['eventName']) for h in configured) == sorted(expected_hooks), configured
         assert all(h['trustStatus'] == 'untrusted' for h in configured), configured
         assert not any(row.get('errors') for row in hooks['data']), hooks
-        comms = next(item['name'] for item in catalog['plugins']
-                     if not (ROOT / item['source']['path'] / 'skills').exists())
         config_path = home / 'config.toml'
         config = config_path.read_text()
-        section = f'[plugins."{comms}@{catalog["name"]}"]\nenabled = true'
+        section = f'[plugins."{align_id}"]\nenabled = true'
         assert section in config, 'Expected installed plugin configuration'
         config_path.write_text(config.replace(section, section.replace('true', 'false')))
         _, disabled = inspect(env, cwd)
         active = [h for row in disabled['data'] for h in row['hooks'] if h.get('pluginId') in ids]
-        assert len(active) == 1, active
-        print(f'{version}: {len(loaded)} skills, {len(configured)} untrusted hooks; disable removes both communication hooks')
+        assert not any(row.get('errors') for row in disabled['data']), disabled
+        assert [(h['pluginId'], h['eventName']) for h in active] == [(wiki_id, 'sessionStart')], active
+        print(f'{version}: {len(loaded)} skills, 2 untrusted session hooks; disabling align leaves agent-wiki')
 
 
 if __name__ == '__main__':
