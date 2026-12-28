@@ -6,18 +6,18 @@
   },
   "metadata": {
     "description": "Claude Code·Codex 공용 플러그인 마켓플레이스",
-    "version": "5.0.0"
+    "version": "6.0.0"
   },
   "plugins": [
     {
-      "name": "better-communication",
-      "source": "./better-communication",
-      "description": "간결하고 이해하기 쉬운 한국어 응답과, 그 메시지만 읽고 답할 수 있는 작업 중 질문 — 응답·질문 규칙을 세션에 자동 주입",
+      "name": "align",
+      "source": "./align",
+      "description": "새 요구와 변경 사항을 정리하고 문제별 해결 방법과 작업 범위를 사용자와 합의",
       "category": "productivity",
       "tags": [
-        "communication",
-        "style",
-        "korean"
+        "requirements",
+        "scope",
+        "communication"
       ]
     },
     {
