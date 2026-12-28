@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "better-communication",
+      "name": "align",
       "source": {
         "source": "local",
-        "path": "./better-communication"
+        "path": "./align"
       },
       "policy": {
         "installation": "AVAILABLE",
